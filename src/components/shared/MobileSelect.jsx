@@ -93,8 +93,8 @@ export default function MobileSelect({
               <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
             </div>
 
-            {/* Options list */}
-            <div className="overflow-y-auto px-4 pb-8 space-y-1 pt-2">
+            {/* Options list (the bottom padding keeps the last option clear of the home bar) */}
+            <div className="overflow-y-auto px-4 pb-[calc(1rem+var(--bottom-inset))] space-y-1 pt-2">
               {options.map(opt => {
                 const isSelected = opt.value === value;
                 return (

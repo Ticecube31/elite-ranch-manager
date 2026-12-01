@@ -8,7 +8,14 @@
   :root {
     --font-heading: 'Outfit', sans-serif;
     --font-body: 'Inter', sans-serif;
+    /* AppLayout replaces this with the header's measured height */
     --app-header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
+    /* Room for the Base44 badge while it shows (set by AppLayout) */
+    --badge-space: 0px;
+    /* What must stay clear at the bottom of the screen: the iPhone home bar, or the badge */
+    --bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--badge-space));
+    /* Height of the bottom tab bar on phones (no tab bar on wider screens) */
+    --tabbar-h: calc(4rem + var(--bottom-inset));
 
     --background: 40 20% 97%;
     --foreground: 150 20% 10%;
@@ -53,6 +60,12 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --tabbar-h: 0px;
+    }
   }
 
   .dark {
@@ -142,6 +155,34 @@
   .safe-top {
     padding-top: env(safe-area-inset-top);
   }
+}
+
+/* ── Phone layout: bars and panels that screens pin to the edges ─────────────
+   Several screens pin an action bar to the bottom of the screen or open a full-screen
+   panel inside the page. These rules keep them clear of the tab bar, the notch and the
+   home bar, so each screen does not have to. */
+
+/* Action bars sit on top of the tab bar instead of under it */
+main .fixed.bottom-0,
+main .fixed.bottom-16 {
+  bottom: var(--tabbar-h);
+}
+main .fixed.bottom-0.safe-bottom {
+  padding-bottom: 1rem;
+}
+
+/* Panels and pop-ups opened inside a page cover the header and the tab bar */
+main .fixed.inset-0.z-50 {
+  z-index: 60;
+}
+/* Full-screen panels keep their controls out from under the notch and the home bar */
+main .fixed.inset-0.z-50.flex-col {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: var(--bottom-inset);
+}
+/* Bottom sheets stop above the home bar */
+main .fixed.inset-0.z-50.items-end {
+  padding-bottom: var(--bottom-inset);
 }
 
 /* Hide scrollbar but keep scrolling */

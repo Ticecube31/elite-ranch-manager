@@ -54,6 +54,9 @@ const SheetContent = React.forwardRef(({ side = "right", className, children, ..
         <span className="sr-only">Close</span>
       </SheetPrimitive.Close>
       {children}
+      {/* Keeps the last buttons of a bottom sheet clear of the iPhone home bar (and the Base44 badge).
+          A spacer rather than padding, because sheets set their own bottom padding. */}
+      {side === "bottom" && <div aria-hidden="true" className="shrink-0" style={{ height: "var(--bottom-inset)" }} />}
     </SheetPrimitive.Content>
   </SheetPortal>
 ))
