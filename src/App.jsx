@@ -108,7 +108,7 @@ function App() {
           </ThemeProvider>
         </Router>
         <Toaster />
-        <SonnerToaster position="top-center" richColors closeButton />
+        <SonnerToaster position="top-center" offset={64} richColors closeButton />
       </QueryClientProvider>
     </AuthProvider>
   )
