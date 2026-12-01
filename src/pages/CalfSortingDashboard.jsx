@@ -33,7 +33,7 @@ function SessionCard({ session, onResume, onFinish, onEdit, onDelete }) {
     <div className="bg-card rounded-2xl border border-blue-100 p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex-1">
-          <h3 className="font-heading font-bold text-lg" style={{ color: BLUE_DARK }}>
+          <h3 className="font-heading font-bold text-lg" style={{ color: 'hsl(var(--primary))' }}>
             {session.session_name}
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -213,10 +213,10 @@ export default function CalfSortingDashboard() {
          {currentSession && (
            <div className="bg-card rounded-2xl border border-blue-100 shadow-sm p-5">
              <div className="flex items-center justify-between mb-4">
-               <h3 className="font-heading font-bold text-lg" style={{ color: BLUE_DARK }}>
+               <h3 className="font-heading font-bold text-lg" style={{ color: 'hsl(var(--primary))' }}>
                  {currentSession.session_name}
                </h3>
-               <span className="text-xs font-bold px-3 py-1 rounded-full" style={{ background: BLUE_LIGHT, color: BLUE_DARK }}>
+               <span className="text-xs font-bold px-3 py-1 rounded-full" style={{ background: BLUE_LIGHT, color: 'hsl(var(--primary))' }}>
                  Live
                </span>
              </div>
@@ -233,7 +233,7 @@ export default function CalfSortingDashboard() {
                <button
                  onClick={() => handleFinish(currentSession.id)}
                  className="flex-1 h-10 rounded-lg font-bold text-sm text-white flex items-center justify-center gap-1"
-                 style={{ background: '#4CAF50' }}
+                 style={{ background: 'hsl(var(--primary))' }}
                >
                  <Check className="w-4 h-4" />
                  Complete

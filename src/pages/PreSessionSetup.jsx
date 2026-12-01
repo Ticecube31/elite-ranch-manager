@@ -160,7 +160,7 @@ export default function PreSessionSetup() {
 
         {/* ── Assign Pens to Sexes (MAIN SECTION) ────────── */}
          <div className="space-y-4">
-           <h2 className="font-heading font-black text-xl" style={{ color: BLUE_DARK }}>Assign pens to sexes</h2>
+           <h2 className="font-heading font-black text-xl" style={{ color: 'hsl(var(--primary))' }}>Assign pens to sexes</h2>
 
            <div className="grid grid-cols-2 gap-4">
              {/* Left Pen */}
@@ -195,10 +195,10 @@ export default function PreSessionSetup() {
            {/* Live Preview */}
            <div className="mt-4 rounded-2xl p-4 border-2 border-blue-200" style={{ background: BLUE_LIGHT }}>
              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Preview</p>
-             <p className="font-heading font-bold text-base" style={{ color: BLUE_DARK }}>
+             <p className="font-heading font-bold text-base" style={{ color: 'hsl(var(--primary))' }}>
                {leftLabel} = {leftSexDisplay}
              </p>
-             <p className="font-heading font-bold text-base mt-1" style={{ color: BLUE_DARK }}>
+             <p className="font-heading font-bold text-base mt-1" style={{ color: 'hsl(var(--primary))' }}>
                {rightLabel} = {rightSexDisplay}
              </p>
            </div>

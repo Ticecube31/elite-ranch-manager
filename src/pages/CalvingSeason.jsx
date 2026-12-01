@@ -378,12 +378,12 @@ export default function CalvingSeason() {
 
         {/* ── ANALYTICS CARD ──────────────────────────── */}
         <div className="bg-card rounded-2xl shadow-sm border border-primary/10 overflow-hidden">
-          <div className="px-5 py-3 border-b border-primary/5" style={{ background: '#E8F5E9' }}>
+          <div className="px-5 py-3 border-b border-primary/5" style={{ background: 'hsl(var(--primary-soft))' }}>
             <p className="font-bold text-sm text-primary">Season Overview</p>
           </div>
           <div className="grid grid-cols-3 divide-x divide-primary/10">
             <div className="px-4 py-5 text-center">
-              <p className="font-heading font-black text-4xl" style={{ color: GREEN_DARK }}>{calves.length}</p>
+              <p className="font-heading font-black text-4xl" style={{ color: 'hsl(var(--primary))' }}>{calves.length}</p>
               <p className="text-xs text-muted-foreground mt-1 font-medium">Total Calves</p>
             </div>
             <div className="px-4 py-5 text-center">
@@ -421,7 +421,7 @@ export default function CalvingSeason() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
-                      style={{ background: entry.action === 'Added' ? '#E8F5E9' : '#FFF3E0' }}>
+                      style={{ background: entry.action === 'Added' ? 'hsl(var(--primary-soft))' : '#FFF3E0' }}>
                       <EventIcon type={entry.action === 'Added' ? 'birth' : 'note'} />
                     </div>
                     <div>

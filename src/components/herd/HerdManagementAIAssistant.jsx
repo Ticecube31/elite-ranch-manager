@@ -42,7 +42,7 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
                 onClick={() => onOpenDetail(a.id)}
                 className="w-full flex items-start justify-between gap-3 p-3 rounded-xl hover:bg-primary/5 active:bg-primary/10 text-left transition-colors border border-primary/5">
                 <div className="flex-1 min-w-0">
-                  <p className="font-heading font-black text-lg" style={{ color: PURPLE_DARK }}>#{a.tag_number}</p>
+                  <p className="font-heading font-black text-lg" style={{ color: 'hsl(var(--primary))' }}>#{a.tag_number}</p>
                   <p className="text-sm text-muted-foreground mt-0.5">{a.animal_type} • {a.sex} • {a.status}</p>
                 </div>
                 <Eye className="w-4 h-4 text-muted-foreground/60 shrink-0 mt-1" />
@@ -62,7 +62,7 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
               {response.data.history.slice(0, 8).map((h, i) => (
                 <div key={h.id || i} className="flex items-start justify-between gap-2 p-3 rounded-xl" style={{ background: PURPLE_LIGHT }}>
                   <div className="flex-1 min-w-0">
-                    <p className="font-heading font-black text-sm" style={{ color: PURPLE_DARK }}>
+                    <p className="font-heading font-black text-sm" style={{ color: 'hsl(var(--primary))' }}>
                       {h.old_tag_number || '(original)'} → #{h.new_tag_number}
                     </p>
                     {h.reason && <p className="text-xs text-muted-foreground mt-0.5">{h.reason}</p>}
@@ -84,7 +84,7 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
           <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-border">
             {Object.entries(response.data).map(([key, value]) => (
               <div key={key} className="rounded-2xl py-4 px-3 text-center" style={{ background: PURPLE_LIGHT }}>
-                <p className="font-heading font-black text-3xl" style={{ color: PURPLE_DARK }}>{value}</p>
+                <p className="font-heading font-black text-3xl" style={{ color: 'hsl(var(--primary))' }}>{value}</p>
                 <p className="text-xs font-bold text-muted-foreground mt-1 leading-tight">{key}</p>
               </div>
             ))}
@@ -96,7 +96,7 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
           <div className="flex gap-2 pt-3 border-t border-border">
             <button onClick={() => onOpenDetail(response.data.animal_id)}
               className="flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-sm font-bold"
-              style={{ background: PURPLE_LIGHT, color: PURPLE_DARK }}>
+              style={{ background: PURPLE_LIGHT, color: 'hsl(var(--primary))' }}>
               <Eye className="w-4 h-4" /> View Detail
             </button>
             <button onClick={() => onOpenSpreadsheet(response.data.animal_id)}

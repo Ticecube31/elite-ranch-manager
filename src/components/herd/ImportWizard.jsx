@@ -88,7 +88,7 @@ function StepUpload({ onContinue }) {
     <div className="space-y-6 py-6">
       <div className="text-center">
         <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wide mb-2">Step 1 of 3</p>
-        <h2 className="font-heading font-black text-2xl" style={{ color: PURPLE_DARK }}>Upload File</h2>
+        <h2 className="font-heading font-black text-2xl" style={{ color: 'hsl(var(--primary))' }}>Upload File</h2>
       </div>
 
       <div className="rounded-2xl border-2 border-dashed border-primary/20 p-8 text-center">
@@ -128,7 +128,7 @@ function StepPreview({ fileName, rows, headers, onContinue }) {
     <div className="space-y-6 py-6">
       <div className="text-center">
         <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wide mb-2">Step 2 of 3</p>
-        <h2 className="font-heading font-black text-2xl" style={{ color: PURPLE_DARK }}>Preview Data</h2>
+        <h2 className="font-heading font-black text-2xl" style={{ color: 'hsl(var(--primary))' }}>Preview Data</h2>
         <p className="text-xs text-muted-foreground mt-1">{fileName} • {rows.length} rows total</p>
       </div>
 
@@ -196,7 +196,7 @@ function StepMapping({ headers, rows, onImport, importing }) {
     <div className="space-y-6 py-6">
       <div className="text-center">
         <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wide mb-2">Step 3 of 3</p>
-        <h2 className="font-heading font-black text-2xl" style={{ color: PURPLE_DARK }}>Match Your Columns</h2>
+        <h2 className="font-heading font-black text-2xl" style={{ color: 'hsl(var(--primary))' }}>Match Your Columns</h2>
         <p className="text-xs text-muted-foreground mt-1">Tell us which app field each column represents</p>
       </div>
 
@@ -253,10 +253,10 @@ function StepSuccess({ count, onClose, onViewSpreadsheet }) {
   return (
     <div className="space-y-6 py-10 text-center">
       <div className="flex justify-center">
-        <CheckCircle2 className="w-16 h-16" style={{ color: '#2E7D32' }} />
+        <CheckCircle2 className="w-16 h-16" style={{ color: 'hsl(var(--primary))' }} />
       </div>
       <div>
-        <h2 className="font-heading font-black text-2xl mb-2" style={{ color: PURPLE_DARK }}>
+        <h2 className="font-heading font-black text-2xl mb-2" style={{ color: 'hsl(var(--primary))' }}>
           Import Complete!
         </h2>
         <p className="text-muted-foreground text-base font-semibold">
@@ -275,7 +275,7 @@ function StepSuccess({ count, onClose, onViewSpreadsheet }) {
         <button
           onClick={onClose}
           className="w-full h-14 rounded-xl border-2 border-primary/20 font-bold text-base"
-          style={{ color: PURPLE_DARK }}
+          style={{ color: 'hsl(var(--primary))' }}
         >
           Close
         </button>
@@ -292,7 +292,7 @@ function StepError({ error, onBack }) {
         <AlertCircle className="w-16 h-16 text-red-500" />
       </div>
       <div>
-        <h2 className="font-heading font-black text-2xl mb-2" style={{ color: PURPLE_DARK }}>
+        <h2 className="font-heading font-black text-2xl mb-2" style={{ color: 'hsl(var(--primary))' }}>
           Import Failed
         </h2>
         <p className="text-muted-foreground text-sm">{error}</p>
@@ -300,7 +300,7 @@ function StepError({ error, onBack }) {
       <button
         onClick={onBack}
         className="w-full h-14 rounded-xl border-2 border-primary/20 font-bold text-base"
-        style={{ color: PURPLE_DARK }}
+        style={{ color: 'hsl(var(--primary))' }}
       >
         Try Again
       </button>
@@ -419,7 +419,7 @@ export default function ImportWizard({ onClose, onSuccess }) {
       <div className="bg-card rounded-t-3xl w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-primary/10 shrink-0">
-          <h1 className="font-heading font-black text-lg" style={{ color: PURPLE_DARK }}>
+          <h1 className="font-heading font-black text-lg" style={{ color: 'hsl(var(--primary))' }}>
             Import Animals
           </h1>
           <button onClick={onClose} className="p-2 -mr-2 rounded-lg hover:bg-muted">

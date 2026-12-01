@@ -9,7 +9,7 @@ import { useTheme } from '@/lib/ThemeContext';
 import { toast } from 'sonner';
 
 const SECTION_COLORS = [
-  { key: 'calving',  label: 'Calving Season',      default: '#4CAF50', desc: 'Fresh green — new life' },
+  { key: 'calving',  label: 'Calving Season',      default: 'hsl(var(--primary))', desc: 'Fresh green — new life' },
   { key: 'sorting',  label: 'Calf Sorting',         default: '#2196F3', desc: 'Sky blue — sorting pen' },
   { key: 'pastures', label: 'Pasture Management',   default: '#8D6E63', desc: 'Earth brown — land & grazing' },
 ];

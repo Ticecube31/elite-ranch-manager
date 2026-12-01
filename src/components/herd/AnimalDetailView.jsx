@@ -18,7 +18,7 @@ const PURPLE_BG = 'hsl(var(--background))';
 const PURPLE_LIGHT = 'hsl(var(--primary-soft))';
 
 const STATUS_STYLE = {
-  Alive:   { bg: '#E8F5E9', color: '#2E7D32', label: 'Alive' },
+  Alive:   { bg: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))', label: 'Alive' },
   Sold:    { bg: '#E3F2FD', color: '#1565C0', label: 'Sold' },
   Died:    { bg: '#FFEBEE', color: '#C62828', label: 'Died' },
   Missing: { bg: '#FFF8E1', color: '#F57F17', label: 'Missing' },
@@ -33,7 +33,7 @@ function Section({ title, icon, children }) {
     <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
       <div className="flex items-center gap-2 px-5 py-3 border-b border-primary/5" style={{ background: PURPLE_LIGHT }}>
         {icon && <span className="text-base">{icon}</span>}
-        <p className="font-heading font-bold text-sm uppercase tracking-wide" style={{ color: PURPLE_DARK }}>{title}</p>
+        <p className="font-heading font-bold text-sm uppercase tracking-wide" style={{ color: 'hsl(var(--primary))' }}>{title}</p>
       </div>
       <div className="px-5 py-4">{children}</div>
     </div>
@@ -42,9 +42,9 @@ function Section({ title, icon, children }) {
 
 function InfoRow({ label, value, accent }) {
   return (
-    <div className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+    <div className="flex items-center justify-between py-2 border-b border-border last:border-0">
       <span className="text-sm text-muted-foreground font-semibold">{label}</span>
-      <span className="text-sm font-bold text-right" style={accent ? { color: accent } : { color: '#1A1A1A' }}>{value || '—'}</span>
+      <span className="text-sm font-bold text-right" style={accent ? { color: accent } : { color: 'hsl(var(--foreground))' }}>{value || '—'}</span>
     </div>
   );
 }
@@ -320,14 +320,14 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
           </div>
           <div className="text-right">
             <p className="text-xs font-semibold text-muted-foreground">Tag #</p>
-            <p className="font-heading font-black text-3xl" style={{ color: PURPLE_DARK }}>#{animal.tag_number}</p>
+            <p className="font-heading font-black text-3xl" style={{ color: 'hsl(var(--primary))' }}>#{animal.tag_number}</p>
           </div>
         </div>
 
         {/* ── Basic Info ─────────────────────────────────────── */}
         <Section title="Basic Info" icon={<SectionIcon name="info" />}>
           <InfoRow label="Sex" value={animal.sex === 'Male' ? '♂ Male' : '♀ Female'} accent={animal.sex === 'Male' ? '#1565C0' : '#C2185B'} />
-          <InfoRow label="Animal Type" value={animal.animal_type} accent={PURPLE_DARK} />
+          <InfoRow label="Animal Type" value={animal.animal_type} accent="hsl(var(--primary))" />
           <InfoRow label="Birth Year" value={animal.birth_year || (animal.date_of_birth ? parseDate(animal.date_of_birth).getFullYear() : null)} />
           <InfoRow label="Date Tagged" value={animal.date_of_birth ? format(parseDate(animal.date_of_birth), 'MMMM d, yyyy') : null} />
           <InfoRow label="Location" value={getPastureName(animal.pasture_id)} />
@@ -349,7 +349,7 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
                 <div className="flex items-center gap-3">
                   {mother.photo_url ? <img src={mother.photo_url} className="w-10 h-10 rounded-xl object-cover" alt="" /> : <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style={{ background: PURPLE_LIGHT }}><SectionIcon name="herd" /></div>}
                   <div className="text-left">
-                    <p className="font-heading font-bold text-base" style={{ color: PURPLE_DARK }}>#{mother.tag_number}</p>
+                    <p className="font-heading font-bold text-base" style={{ color: 'hsl(var(--primary))' }}>#{mother.tag_number}</p>
                     <p className="text-xs text-muted-foreground">{mother.animal_type} · {mother.status}</p>
                   </div>
                 </div>
@@ -380,7 +380,7 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
                     </span>
                     {i === 0 && <span className="text-xs font-bold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">Latest</span>}
                   </div>
-                  <div className="flex items-center gap-2 text-base font-black" style={{ color: PURPLE_DARK }}>
+                  <div className="flex items-center gap-2 text-base font-black" style={{ color: 'hsl(var(--primary))' }}>
                     <span className="line-through text-muted-foreground">{h.old_tag_number || '(original)'}</span>
                     <span className="text-muted-foreground/60">→</span>
                     <span>#{h.new_tag_number}</span>

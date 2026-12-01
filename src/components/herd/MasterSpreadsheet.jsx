@@ -169,7 +169,7 @@ function BulkBar({ count, pastures, onChangeStatus, onChangeLocation, onExport, 
           <div className="grid grid-cols-4 gap-1">
             {STATUSES.map(s => (
               <button key={s} onClick={() => { onChangeStatus(s); setShowStatus(false); }}
-                className="h-9 rounded-lg bg-card text-xs font-bold" style={{ color: PURPLE_DARK }}>{s}</button>
+                className="h-9 rounded-lg bg-card text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>{s}</button>
             ))}
           </div>
         )}
@@ -177,7 +177,7 @@ function BulkBar({ count, pastures, onChangeStatus, onChangeLocation, onExport, 
           <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto">
             {pastures.map(p => (
               <button key={p.id} onClick={() => { onChangeLocation(p.id, p.pasture_name); setShowLocation(false); }}
-                className="h-9 rounded-lg bg-card text-xs font-bold text-left px-2" style={{ color: PURPLE_DARK }}>{p.pasture_name}</button>
+                className="h-9 rounded-lg bg-card text-xs font-bold text-left px-2" style={{ color: 'hsl(var(--primary))' }}>{p.pasture_name}</button>
             ))}
           </div>
         )}
@@ -256,7 +256,7 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-4">
       <div className="bg-card rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h3 className="font-heading font-bold text-xl" style={{ color: PURPLE_DARK }}>Add New Animal</h3>
+          <h3 className="font-heading font-bold text-xl" style={{ color: 'hsl(var(--primary))' }}>Add New Animal</h3>
           <button onClick={onClose}><X className="w-6 h-6 text-muted-foreground" /></button>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -951,7 +951,7 @@ export default function MasterSpreadsheet({ onBack }) {
                 return (
                   <div
                     key={col.key}
-                    style={{ width, minWidth: width, maxWidth: width, borderRight: '1px solid #ccc', opacity: draggedCol === col.key ? 0.5 : 1, background: draggedCol === col.key ? '#f3e8f0' : 'rgb(249, 240, 245)' }}
+                    style={{ width, minWidth: width, maxWidth: width, borderRight: '1px solid #ccc', opacity: draggedCol === col.key ? 0.5 : 1, background: draggedCol === col.key ? 'hsl(var(--primary-soft))' : 'rgb(249, 240, 245)' }}
                     className="relative shrink-0 group flex items-center select-none bg-muted hover:bg-muted transition-all"
                     draggable
                     onDragStart={(e) => handleColDragStart(e, col.key)}

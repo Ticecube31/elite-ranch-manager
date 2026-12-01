@@ -32,7 +32,7 @@ export default function AISearchBar({ headerStyle = {}, onCalvingAI, onHerdAI })
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       className={`
-        flex items-center gap-2 flex-1 max-w-xs sm:max-w-sm
+        flex items-center gap-2 flex-1 min-w-0 max-w-xs sm:max-w-sm
         h-9 px-3 rounded-xl border transition-all
         text-left text-sm font-medium
         ${isLight

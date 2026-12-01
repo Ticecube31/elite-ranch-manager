@@ -105,7 +105,7 @@ INSTRUCTIONS:
 `.trim();
 }
 
-function StatCard({ label, value, sub, color = GREEN_DARK }) {
+function StatCard({ label, value, sub, color = 'hsl(var(--primary))' }) {
   return (
     <div className="bg-card rounded-2xl px-5 py-4 shadow-sm border border-primary/10 flex items-center gap-4">
       <div>
@@ -125,8 +125,8 @@ function parseStatsFromResponse(text) {
     { re: /(\d+)\s*female/i,   label: 'Female Calves',  color: '#E91E8C' },
     { re: /(\d+)\s*twin/i,     label: 'Twins',          color: '#7B1FA2' },
     { re: /(\d+)\s*died?/i,    label: 'Died',           color: '#C62828' },
-    { re: /(\d+)%\s*survival/i,label: 'Survival Rate',  color: GREEN_DARK, suffix: '%' },
-    { re: /(\d+)\s*total\s*calf/i, label: 'Total Calves', color: GREEN_DARK },
+    { re: /(\d+)%\s*survival/i,label: 'Survival Rate',  color: 'hsl(var(--primary))', suffix: '%' },
+    { re: /(\d+)\s*total\s*calf/i, label: 'Total Calves', color: 'hsl(var(--primary))' },
   ];
   patterns.forEach(({ re, label, color, suffix }) => {
     const m = text.match(re);

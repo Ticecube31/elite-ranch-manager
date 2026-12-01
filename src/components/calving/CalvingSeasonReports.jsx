@@ -268,7 +268,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
           style={{ background: 'rgba(255,255,255,0.2)' }}
         >
           {seasons.map(s => (
-            <option key={s.id} value={s.id} style={{ background: '#2E7D32', color: 'white' }}>
+            <option key={s.id} value={s.id} style={{ background: 'hsl(var(--primary))', color: 'white' }}>
               {s.label || `Calving Season ${s.year}`}
             </option>
           ))}
@@ -301,13 +301,13 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
 
         {/* 1. Season Summary Card */}
         <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
-          <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
+          <div className="px-6 py-4" style={{ background: 'hsl(var(--primary-soft))' }}>
             <p className="font-heading font-bold text-lg text-foreground">Season Summary</p>
           </div>
           <div className="px-6 py-8 space-y-6">
             <div>
               <p className="text-sm text-muted-foreground font-semibold mb-1">Total Calves Born</p>
-              <p className="font-heading font-black text-5xl" style={{ color: GREEN_DARK }}>{totalCalves}</p>
+              <p className="font-heading font-black text-5xl" style={{ color: 'hsl(var(--primary))' }}>{totalCalves}</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -320,7 +320,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
               </div>
             </div>
             <div className="pt-4 border-t-2 border-primary/10">
-              <p className="font-heading font-black text-4xl mb-2" style={{ color: GREEN_DARK }}>{twinCount}</p>
+              <p className="font-heading font-black text-4xl mb-2" style={{ color: 'hsl(var(--primary))' }}>{twinCount}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Twins are automatically counted when the same mother has 2 or more calves in this exact calving season
               </p>
@@ -330,7 +330,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
 
         {/* 2. Breakdown by Sex Card */}
         <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
-          <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
+          <div className="px-6 py-4" style={{ background: 'hsl(var(--primary-soft))' }}>
             <p className="font-heading font-bold text-lg text-foreground">Breakdown by Sex</p>
           </div>
           <div className="px-6 py-8">
@@ -360,7 +360,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
 
         {/* 3. Breakdown by Time Card */}
         <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
-          <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
+          <div className="px-6 py-4" style={{ background: 'hsl(var(--primary-soft))' }}>
             <p className="font-heading font-bold text-lg text-foreground">Breakdown by Time</p>
           </div>
           <div className="px-6 py-8 space-y-8">
@@ -397,7 +397,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
 
         {/* 4. Breakdown by Location Card */}
         <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
-          <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
+          <div className="px-6 py-4" style={{ background: 'hsl(var(--primary-soft))' }}>
             <p className="font-heading font-bold text-lg text-foreground">Breakdown by Location</p>
           </div>
           <div className="px-6 py-8">
@@ -409,7 +409,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
                   <div key={idx} className="bg-muted rounded-xl p-4 border border-border">
                     <div className="flex items-start justify-between mb-2">
                       <p className="font-bold text-foreground">{loc.location}</p>
-                      <p className="font-bold" style={{ color: GREEN_DARK }}>{loc.total} calves</p>
+                      <p className="font-bold" style={{ color: 'hsl(var(--primary))' }}>{loc.total} calves</p>
                     </div>
                     <div className="flex gap-3 text-xs">
                       <span className="text-primary">✓ {loc.alive} survived</span>

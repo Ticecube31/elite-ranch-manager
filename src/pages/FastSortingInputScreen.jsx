@@ -289,12 +289,12 @@ export default function FastSortingInputScreen() {
         {/* ── COUNT DISPLAY (tap to view log) ──────────────────────── */}
         <div className="bg-card rounded-2xl border-2 border-blue-300 p-3 flex items-center justify-between">
           <div className="flex-1 flex items-center justify-center">
-            <p className="font-heading font-black text-3xl" style={{ color: BLUE_DARK }}>{session.total_sorted || 0}</p>
+            <p className="font-heading font-black text-3xl" style={{ color: 'hsl(var(--primary))' }}>{session.total_sorted || 0}</p>
           </div>
           <button
             onClick={() => navigate(`/sorting/${sessionId}/log`)}
             className="text-xs font-bold px-3 py-1.5 rounded-lg border-2 active:scale-95 transition-all"
-            style={{ borderColor: BLUE_DARK, color: BLUE_DARK }}
+            style={{ borderColor: BLUE_DARK, color: 'hsl(var(--primary))' }}
           >
             View Log
           </button>
@@ -335,7 +335,7 @@ export default function FastSortingInputScreen() {
           <div>
             <div className="bg-card rounded-2xl border-2 border-blue-300 p-3 text-center h-full flex flex-col items-center justify-center">
               <p className="text-xs text-muted-foreground font-semibold">Year</p>
-              <p className="font-heading font-black text-2xl" style={{ color: BLUE_DARK }}>
+              <p className="font-heading font-black text-2xl" style={{ color: 'hsl(var(--primary))' }}>
                 {matchedAnimal ? getCowBirthYear(matchedAnimal) : '—'}
               </p>
             </div>
@@ -363,7 +363,7 @@ export default function FastSortingInputScreen() {
 
         {matchedAnimal && (
           <div className="text-center bg-card rounded-2xl border-2 border-primary/30 p-4">
-            <p className="font-heading font-black text-lg" style={{ color: GREEN_DARK }}>
+            <p className="font-heading font-black text-lg" style={{ color: 'hsl(var(--primary))' }}>
               ✓ #{matchedAnimal.tag_number}
             </p>
             <p className="text-sm text-muted-foreground mt-1">{matchedAnimal.animal_type}</p>

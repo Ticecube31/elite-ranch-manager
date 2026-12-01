@@ -63,10 +63,10 @@ export default function SortedAnimalsTable() {
 
       {/* Pen labels */}
       <div className="flex gap-3 px-4 pt-4 pb-2 max-w-2xl mx-auto w-full">
-        <div className="flex-1 bg-card rounded-xl border border-blue-200 px-3 py-2 text-center text-sm font-bold" style={{ color: BLUE_DARK }}>
+        <div className="flex-1 bg-card rounded-xl border border-blue-200 px-3 py-2 text-center text-sm font-bold" style={{ color: 'hsl(var(--primary))' }}>
           ← {session.left_pen_label || 'Left'}: {session.left_count || 0}
         </div>
-        <div className="flex-1 bg-card rounded-xl border border-blue-200 px-3 py-2 text-center text-sm font-bold" style={{ color: BLUE_DARK }}>
+        <div className="flex-1 bg-card rounded-xl border border-blue-200 px-3 py-2 text-center text-sm font-bold" style={{ color: 'hsl(var(--primary))' }}>
           {session.right_pen_label || 'Right'}: {session.right_count || 0} →
         </div>
       </div>
@@ -91,7 +91,7 @@ export default function SortedAnimalsTable() {
               {rows.map((row, idx) => (
                 <div key={idx} className="px-4 py-3">
                   <div className="grid grid-cols-[1fr_1.5fr_1fr] items-center">
-                    <span className="font-heading font-black text-base" style={{ color: BLUE_DARK }}>#{row.animal_number || row.tag_number}</span>
+                    <span className="font-heading font-black text-base" style={{ color: 'hsl(var(--primary))' }}>#{row.animal_number || row.tag_number}</span>
                     <span className="text-sm text-muted-foreground">{row.animal_type || '—'}</span>
                     <span className={`text-sm font-bold ${row.direction === 'Left' ? 'text-blue-700' : 'text-primary'}`}>
                       {row.direction === 'Left' ? `← ${session.left_pen_label || 'Left'}` : `${session.right_pen_label || 'Right'} →`}

@@ -87,7 +87,7 @@ function AddRowModal({ onSave, onClose, existingYears }) {
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-0 pb-0">
       <div className="bg-card rounded-t-3xl p-6 w-full max-w-lg shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-heading font-bold text-xl" style={{ color: PURPLE_DARK }}>Add Calving Season</h3>
+          <h3 className="font-heading font-bold text-xl" style={{ color: 'hsl(var(--primary))' }}>Add Calving Season</h3>
           <button onClick={onClose}><X className="w-6 h-6 text-muted-foreground" /></button>
         </div>
         <div>
@@ -351,7 +351,7 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
                     <button
                       onClick={() => handleSort(col.key)}
                       className="w-full text-left text-xs font-bold px-2 py-3 uppercase tracking-wide overflow-hidden cursor-pointer hover:bg-muted"
-                      style={{ color: PURPLE_DARK }}
+                      style={{ color: 'hsl(var(--primary))' }}
                     >
                       {col.label} <SortIcon col={col.key} />
                     </button>
@@ -405,7 +405,7 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
                     </div>
 
                     {visibleCols.has('year') && (
-                      <div style={{ width: getColWidth('year'), minWidth: getColWidth('year'), maxWidth: getColWidth('year'), borderRight: '1px solid #ccc', color: PURPLE_DARK }} className="px-2 py-2 shrink-0 font-bold text-sm overflow-hidden flex items-center">
+                      <div style={{ width: getColWidth('year'), minWidth: getColWidth('year'), maxWidth: getColWidth('year'), borderRight: '1px solid #ccc', color: 'hsl(var(--primary))' }} className="px-2 py-2 shrink-0 font-bold text-sm overflow-hidden flex items-center">
                         <CellNumber value={season.year} onCommit={v => handleCellUpdate(season, 'year', v)} />
                       </div>
                     )}

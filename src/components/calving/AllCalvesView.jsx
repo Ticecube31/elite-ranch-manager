@@ -356,7 +356,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
             </p>
           </div>
         ) : (
-          <div className="bg-card rounded-2xl border border-primary/10 overflow-hidden shadow-sm mt-2 divide-y divide-gray-50">
+          <div className="bg-card rounded-2xl border border-primary/10 overflow-hidden shadow-sm mt-2 divide-y divide-border">
             {paginated.map(a => {
               const pasture = pastures.find(p => p.id === a.pasture_id);
               const locationLabel = pasture?.pasture_name || 'Unknown';

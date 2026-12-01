@@ -91,7 +91,7 @@ export default function TagSearchBar({ animals, onSelect }) {
             <button
               key={animal.id}
               onClick={() => handleSelect(animal)}
-              className="w-full text-left px-3 py-2.5 hover:bg-primary/5 flex items-center justify-between gap-2 border-b border-gray-50 last:border-0"
+              className="w-full text-left px-3 py-2.5 hover:bg-primary/5 flex items-center justify-between gap-2 border-b border-border last:border-0"
             >
               <div>
                 <span className="font-heading font-bold text-sm text-foreground">#{animal.tag_number}</span>

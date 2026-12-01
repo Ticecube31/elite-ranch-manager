@@ -277,7 +277,7 @@ export default function PregChecking() {
           <button
             onClick={() => handleMark('PREGNANT')}
             className="h-24 rounded-2xl flex flex-col items-center justify-center gap-2 font-heading font-black text-xl text-white shadow-lg active:scale-95 transition-transform"
-            style={{ background: 'linear-gradient(135deg,#16a34a,#14532d)' }}
+            style={{ background: 'linear-gradient(135deg,#16a34a,hsl(var(--primary)))' }}
           >
             <CheckCircle2 className="w-8 h-8" />
             PREGNANT

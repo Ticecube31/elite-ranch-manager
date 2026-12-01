@@ -98,7 +98,7 @@ export default function PastureDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: '#d4e8f7' }}>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--background))' }}>
         <div className="w-8 h-8 border-4 border-blue-300 border-t-blue-500 rounded-full animate-spin" />
       </div>
     );
@@ -106,7 +106,7 @@ export default function PastureDetail() {
 
   if (!pasture) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: '#d4e8f7' }}>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: 'hsl(var(--background))' }}>
         <p className="font-heading font-bold text-xl text-white">Pasture not found</p>
         <Button variant="outline" onClick={() => navigate('/pastures')}>Back to Pastures</Button>
       </div>
@@ -118,18 +118,18 @@ export default function PastureDetail() {
   const sortedMovements = [...movements].sort((a, b) => parseDate(b.move_date) - parseDate(a.move_date));
 
   return (
-    <div className="min-h-screen pb-32" style={{ background: '#d4e8f7' }}>
+    <div className="min-h-screen pb-32" style={{ background: 'hsl(var(--background))' }}>
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <div
         className="sticky top-[var(--app-header-h)] z-20 px-4 h-14 flex items-center justify-between"
-        style={{ background: '#d4e8f7', borderBottom: '1px solid rgba(0,0,0,0.1)' }}
+        style={{ background: 'hsl(var(--background))', borderBottom: '1px solid rgba(0,0,0,0.1)' }}
       >
-        <button onClick={() => navigate('/pastures')} className="text-[#1e3a6e]/70 hover:text-[#1e3a6e] p-2 -ml-2">
+        <button onClick={() => navigate('/pastures')} className="text-[hsl(var(--foreground))]/70 hover:text-[hsl(var(--foreground))] p-2 -ml-2">
           <ArrowLeft className="w-6 h-6" />
         </button>
-        <p className="font-heading font-bold text-[#1e3a6e] text-lg truncate max-w-[60%] text-center">{pasture.pasture_name}</p>
-        <button onClick={() => setShowEdit(true)} className="text-[#1e3a6e]/70 hover:text-[#1e3a6e] p-2 -mr-2">
+        <p className="font-heading font-bold text-[hsl(var(--foreground))] text-lg truncate max-w-[60%] text-center">{pasture.pasture_name}</p>
+        <button onClick={() => setShowEdit(true)} className="text-[hsl(var(--foreground))]/70 hover:text-[hsl(var(--foreground))] p-2 -mr-2">
           <Edit2 className="w-5 h-5" />
         </button>
       </div>
@@ -139,7 +139,7 @@ export default function PastureDetail() {
         {/* ── Current Status ─────────────────────────────────────── */}
         <div
           className="rounded-2xl p-5 text-white"
-          style={{ background: isActive ? 'linear-gradient(135deg,#1e4d9a,#2563b8)' : 'linear-gradient(135deg,#1e3a6e,#243f7a)', border: isActive ? '1px solid rgba(100,160,255,0.5)' : '1px solid rgba(255,255,255,0.2)' }}
+          style={{ background: isActive ? 'linear-gradient(135deg,hsl(var(--primary-deep)),hsl(var(--primary)))' : 'linear-gradient(135deg,hsl(var(--foreground)),hsl(var(--primary-deep)))', border: isActive ? '1px solid rgba(100,160,255,0.5)' : '1px solid rgba(255,255,255,0.2)' }}
         >
           <div className="flex items-center justify-between mb-3">
             <StatusBadge status={pasture.status} />
@@ -226,7 +226,7 @@ export default function PastureDetail() {
             <div className="space-y-2">
               {sortedMovements.map((m, i) => (
                 <div key={m.id || i} className="flex items-start gap-3 py-2 last:border-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                  <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: '#1976d2' }} />
+                  <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: 'hsl(var(--primary))' }} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white">#{m.animal_number} → {m.to_location}</p>
                      {m.move_reason && <p className="text-xs font-semibold" style={{ color: 'rgba(255,255,255,0.65)' }}>{m.move_reason}</p>}
@@ -250,7 +250,7 @@ export default function PastureDetail() {
         <button
           onClick={() => setShowMove(true)}
           className="flex-1 h-14 rounded-2xl flex items-center justify-center gap-2 font-heading font-bold text-white shadow-lg active:scale-95 transition-transform"
-          style={{ background: 'linear-gradient(135deg, #1565c0, #1976d2)', boxShadow: '0 4px 20px rgba(21,101,192,0.4)' }}
+          style={{ background: 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))', boxShadow: '0 4px 20px rgba(21,101,192,0.4)' }}
         >
           <ArrowRightLeft className="w-5 h-5" /> Move Animals
         </button>

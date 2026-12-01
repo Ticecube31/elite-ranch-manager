@@ -11,7 +11,7 @@ export default function PastureCard({ pasture, daysValue, isActive }) {
       className="w-full text-left rounded-2xl active:scale-[0.98] transition-transform"
       style={{
         background: isActive
-          ? 'linear-gradient(160deg, #5ba3ff 0%, #2979ff 40%, #1a56d6 100%)'
+          ? 'linear-gradient(160deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 40%, hsl(var(--primary-deep)) 100%)'
           : 'linear-gradient(135deg, #6b7280 0%, #4b5563 60%, #374151 100%)',
         border: isActive ? '2px solid rgba(200,225,255,0.8)' : '1px solid rgba(255,255,255,0.15)',
         boxShadow: isActive
@@ -46,7 +46,7 @@ export default function PastureCard({ pasture, daysValue, isActive }) {
           </span>
           <div
             className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, #1565c0, #1976d2)' }}
+            style={{ background: 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))' }}
           >
             <ArrowRight className="w-5 h-5 text-white" />
           </div>

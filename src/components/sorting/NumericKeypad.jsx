@@ -43,8 +43,8 @@ export default function NumericKeypad({ value, onInput, onBackspace, onSubmit, d
                   style={{
                     background: 'linear-gradient(180deg, #22c55e 0%, #15803d 100%)',
                     color: '#fff',
-                    boxShadow: '0 6px 0 #14532d, 0 8px 12px rgba(0,0,0,0.35)',
-                    border: '1px solid #14532d',
+                    boxShadow: '0 6px 0 hsl(var(--primary)), 0 8px 12px rgba(0,0,0,0.35)',
+                    border: '1px solid hsl(var(--primary))',
                   }}
                   title="Done"
                 >

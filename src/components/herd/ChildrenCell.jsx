@@ -69,7 +69,7 @@ export default function ChildrenCell({ animalId, animals, onAddChild, onRemoveCh
               <div
                 key={calf.id}
                 className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full whitespace-nowrap"
-                style={{ background: '#E8F5E9', color: '#2E7D32' }}
+                style={{ background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))' }}
               >
                 #{calf.tag_number}
                 <button

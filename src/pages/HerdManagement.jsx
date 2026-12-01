@@ -256,7 +256,7 @@ export default function HerdManagement() {
             <div className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <h1 className="font-heading font-black text-3xl" style={{ color: PURPLE_DARK }}>#{selectedAnimal.tag_number}</h1>
+                  <h1 className="font-heading font-black text-3xl" style={{ color: 'hsl(var(--primary))' }}>#{selectedAnimal.tag_number}</h1>
                   <p className="text-muted-foreground text-sm mt-0.5">{selectedAnimal.animal_type} · {selectedAnimal.sex}</p>
                 </div>
                 <Badge variant="outline" className={statusColors[selectedAnimal.status] || ''}>{selectedAnimal.status}</Badge>
@@ -421,7 +421,7 @@ export default function HerdManagement() {
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-heading font-bold text-lg truncate" style={{ color: PURPLE_DARK }}>#{animal.tag_number}</h3>
+                      <h3 className="font-heading font-bold text-lg truncate" style={{ color: 'hsl(var(--primary))' }}>#{animal.tag_number}</h3>
                       <Badge variant="outline" className={`text-[10px] shrink-0 ${statusColors[animal.status] || ''}`}>{animal.status}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-0.5">{animal.animal_type} · {animal.sex}</p>
@@ -457,8 +457,8 @@ export default function HerdManagement() {
         <div>
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Summary</p>
           <div className="grid grid-cols-2 gap-3">
-            <SummaryCard emoji={<SectionIcon name="herd" />} label="Total Animals" value={total} accent={PURPLE_DARK} />
-            <SummaryCard emoji={<SectionIcon name="info" />} label="Active (Alive)" value={alive} accent="#2E7D32" />
+            <SummaryCard emoji={<SectionIcon name="herd" />} label="Total Animals" value={total} accent="hsl(var(--primary))" />
+            <SummaryCard emoji={<SectionIcon name="info" />} label="Active (Alive)" value={alive} accent="hsl(var(--primary))" />
             <SummaryCard emoji={<SectionIcon name="herd" />} label="Cows & Heifers" value={cowsAndHeifers} accent="#C2185B" />
             <SummaryCard emoji={<SectionIcon name="herd" />} label="Steers & Bulls" value={steersAndBulls} accent="#1565C0" />
           </div>
