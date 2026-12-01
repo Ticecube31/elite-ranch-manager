@@ -47,8 +47,11 @@ export function tagConflict(animals, candidate) {
   if (!tag || !isActive(candidate)) return null;
   const shown = String(candidate.tag_number).trim();
   const candidateIsCalf = isCalf(candidate);
-  for (const other of animals) {
-    if (other.id === candidate.id || !isActive(other) || normalTag(other.tag_number) !== tag) continue;
+  // Adults first, so the message names the animal that holds the tag
+  const holders = animals
+    .filter((other) => other.id !== candidate.id && isActive(other) && normalTag(other.tag_number) === tag)
+    .sort((a, b) => Number(isCalf(a)) - Number(isCalf(b)));
+  for (const other of holders) {
     const otherIsCalf = isCalf(other);
     if (!candidateIsCalf && !otherIsCalf) {
       return 'Tag #' + shown + ' is already on ' + describe(other) + '. Only one adult can hold a tag.';

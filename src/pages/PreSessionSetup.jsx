@@ -56,8 +56,8 @@ export default function PreSessionSetup() {
   }, [seasons, sessionDate]);
 
   // Display current sex assignment
-  const leftSexDisplay = leftSex === 'Male' ? '♂ Male / Steer' : '♀ Female / Heifer';
-  const rightSexDisplay = rightSex === 'Male' ? '♂ Male / Steer' : '♀ Female / Heifer';
+  const leftSexDisplay = !leftSex ? 'not assigned' : leftSex === 'Male' ? '♂ Male / Steer' : '♀ Female / Heifer';
+  const rightSexDisplay = !rightSex ? 'not assigned' : rightSex === 'Male' ? '♂ Male / Steer' : '♀ Female / Heifer';
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.SortingSessions.create(data),
@@ -72,24 +72,16 @@ export default function PreSessionSetup() {
     },
   });
 
+  // Picking a sex for one pen gives the other pen the opposite sex. Tapping the
+  // highlighted choice again keeps it, so confirming a pen never clears both.
   const handleLeftSexChange = (sex) => {
-    if (leftSex === sex) {
-      setLeftSex(null);
-      setRightSex(null);
-    } else {
-      setLeftSex(sex);
-      setRightSex(sex === 'Male' ? 'Female' : 'Male');
-    }
+    setLeftSex(sex);
+    setRightSex(sex === 'Male' ? 'Female' : 'Male');
   };
 
   const handleRightSexChange = (sex) => {
-    if (rightSex === sex) {
-      setLeftSex(null);
-      setRightSex(null);
-    } else {
-      setRightSex(sex);
-      setLeftSex(sex === 'Male' ? 'Female' : 'Male');
-    }
+    setRightSex(sex);
+    setLeftSex(sex === 'Male' ? 'Female' : 'Male');
   };
 
   const isReady = leftSex !== null && rightSex !== null && leftSex !== rightSex;
