@@ -1,0 +1,74 @@
+{
+  "name": "AnimalEvents",
+  "type": "object",
+  "properties": {
+    "animal_id": {
+      "type": "string",
+      "description": "Record id of the Animals record this event belongs to. Events are never linked by tag number."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "Born",
+        "Added",
+        "Retagged",
+        "Stage",
+        "Status",
+        "Moved",
+        "Sorted",
+        "Preg Check",
+        "Family",
+        "Note"
+      ],
+      "description": "What happened. Born/Added = record created; Retagged = tag number changed; Stage = life stage changed; Status = alive/sold/died/missing changed; Moved = pasture changed; Sorted = sorted in a sorting session; Preg Check = pregnancy check result; Family = mother link changed."
+    },
+    "event_date": {
+      "type": "string",
+      "description": "When it happened: an ISO timestamp, or YYYY-MM-DD for dated events such as births and preg checks."
+    },
+    "summary": {
+      "type": "string",
+      "description": "One-line description shown in the animal's history."
+    },
+    "from_value": {
+      "type": "string",
+      "description": "Value before the change (old tag, old stage, old status, or previous pasture id)."
+    },
+    "to_value": {
+      "type": "string",
+      "description": "Value after the change (new tag, new stage, new status, or new pasture id)."
+    },
+    "result": {
+      "type": "string",
+      "description": "Outcome for Sorted (Left/Right) and Preg Check (OPEN/PREGNANT) events."
+    },
+    "related_animal_id": {
+      "type": "string",
+      "description": "Record id of a second animal involved, such as the mother for a Born or Sorted event."
+    },
+    "session_id": {
+      "type": "string",
+      "description": "ID of the SortingSessions record for Sorted events."
+    },
+    "calving_season_id": {
+      "type": "string",
+      "description": "ID of the CalvingSeasons record the event relates to, when it has one."
+    },
+    "pasture_id": {
+      "type": "string",
+      "description": "ID of the Pastures record the event relates to, when it has one."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Reason or free-text note recorded with the event."
+    },
+    "recorded_by": {
+      "type": "string",
+      "description": "Email of the user who recorded the event."
+    }
+  },
+  "required": [
+    "animal_id",
+    "event_type"
+  ]
+}
