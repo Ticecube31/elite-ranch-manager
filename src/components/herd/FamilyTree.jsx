@@ -1,3 +1,4 @@
+import { motherOf, calvesOf } from '@/lib/herd';
 import React from 'react';
 
 const STATUS_COLOR = {
@@ -63,19 +64,12 @@ function AnimalNode({ animal, onNavigate, offspring = null, isMother = false }) 
 }
 
 export default function FamilyTree({ animal, animals = [], onNavigateToAnimal }) {
-  // Find mother
-  const mother = animals.find(
-    a => a.tag_number === animal.mother_animal_number
-  );
+  // Family is linked by record id only
+  const mother = motherOf(animals, animal);
 
-  // Find all calves
-  const calves = animals
-    .filter(
-      a =>
-        a.mother_id === animal.id ||
-        a.mother_animal_number === animal.tag_number
-    )
-    .sort((a, b) => (b.date_of_birth || '') - (a.date_of_birth || ''));
+  // Find all calves, newest first
+  const calves = calvesOf(animals, animal)
+    .sort((a, b) => String(b.date_of_birth || '').localeCompare(String(a.date_of_birth || '')));
 
   const offspringCount = calves.length;
 

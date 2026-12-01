@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Upload, X, ChevronRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { logTagHistory } from '@/lib/tagHistoryLogger';
+import { createAnimal } from '@/lib/herd';
 
 const PURPLE = '#6B2D5E';
 const PURPLE_DARK = '#4A1F40';
@@ -346,7 +346,7 @@ export default function ImportWizard({ onClose, onSuccess }) {
           }
 
           // Create animal
-          await base44.entities.Animals.create({
+          await createAnimal({
             ...newRecord,
             status: newRecord.status || 'Alive',
             is_archived: false,

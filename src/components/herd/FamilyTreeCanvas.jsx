@@ -45,7 +45,7 @@ function buildLayout(animals, allAnimals) {
     const yearAnimals = byYear[y];
     const groups = {};
     yearAnimals.forEach(a => {
-      const key = a.mother_id || a.mother_animal_number || '__no_mother__';
+      const key = a.mother_id || '__no_mother__';
       if (!groups[key]) groups[key] = [];
       groups[key].push(a);
     });
@@ -75,7 +75,7 @@ function buildLayout(animals, allAnimals) {
     // Insert small gap between mother groups
     let prevMotherKey = null;
     row.forEach((animal, i) => {
-      const key = animal.mother_id || animal.mother_animal_number || '__no_mother__';
+      const key = animal.mother_id || '__no_mother__';
       if (prevMotherKey !== null && key !== prevMotherKey) {
         xCursor += 24; // extra gap between mother groups
       }
@@ -94,18 +94,10 @@ function buildLayout(animals, allAnimals) {
   // Build edges: mother → calf (only if mother node is in the layout)
   const edges = [];
   animals.forEach(animal => {
-    if (!animal.mother_id && !animal.mother_animal_number) return;
-    // Try to find mother in current view
-    let motherNode = null;
-    if (animal.mother_id) {
-      motherNode = nodeMap[animal.mother_id];
-    }
-    if (!motherNode && animal.mother_animal_number) {
-      // fallback: find by tag_number among all animals
-      const motherAnimal = allAnimals.find(a => a.tag_number === animal.mother_animal_number);
-      if (motherAnimal) motherNode = nodeMap[motherAnimal.id];
-    }
-    if (!motherNode) return;
+      // Family is linked by record id only
+      if (!animal.mother_id) return;
+      const motherNode = nodeMap[animal.mother_id];
+      if (!motherNode) return;
     const childNode = nodeMap[animal.id];
     if (!childNode) return;
     edges.push({ from: motherNode, to: childNode });

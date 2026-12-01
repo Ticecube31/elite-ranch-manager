@@ -1,3 +1,4 @@
+import { createAnimal } from '@/lib/herd';
 import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -14,7 +15,7 @@ const GREEN_DARK = '#2E7D32';
 
 export default function QuickCalfForm({ animals = [], seasons = [], pastures = [], defaultSeasonId, isTwinDefault = false, onSave, onCancel, onAnimalsRefresh }) {
   const validMothers = animals.filter(
-    a => a.sex === 'Female' && ['Cow', '1st Calf Heifer'].includes(a.animal_type)
+    a => a.sex === 'Female' && ['Cow', '1st Calf Heifer', 'Heifer'].includes(a.animal_type)
   );
 
   const [sex, setSex] = useState('');
@@ -58,7 +59,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
   }, [dateOfBirth, seasons]);
 
   const duplicates = animals.filter(
-    a => a.tag_number === tagNumber && a.id !== undefined && !['Cow', '1st Calf Heifer', 'Bull'].includes(a.animal_type)
+    a => a.tag_number === tagNumber && a.id !== undefined && !['Cow', '1st Calf Heifer', 'Heifer', 'Bull'].includes(a.animal_type)
   );
   const isDuplicate = duplicates.length > 0 && !twin;
 
@@ -95,7 +96,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
     }
     
     try {
-      const created = await base44.entities.Animals.create({
+      const created = await createAnimal({
         tag_number: newCowForm.tag_number.trim(),
         sex: 'Female',
         animal_type: newCowForm.animal_type,
@@ -437,7 +438,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
               <div>
                 <Label className="text-sm font-semibold">Type *</Label>
                 <div className="grid grid-cols-2 gap-3 mt-1">
-                  {['Cow', '1st Calf Heifer'].map(t => (
+                  {['Cow', '1st Calf Heifer', 'Heifer'].map(t => (
                     <button
                       key={t}
                       type="button"

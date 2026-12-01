@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import QuickCalfForm from '@/components/calving/QuickCalfForm';
-import { logTagHistory } from '@/lib/tagHistoryLogger';
+import { createAnimal, updateAnimal } from '@/lib/herd';
 import AnimalForm from '@/components/calving/AnimalForm';
 import AllCalvesView from '@/components/calving/AllCalvesView';
 import CalvingSeasonReports from '@/components/calving/CalvingSeasonReports';
@@ -102,7 +102,7 @@ export default function CalvingSeason() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.Animals.create(data),
+    mutationFn: (data) => createAnimal(data),
     onMutate: async (data) => {
       await queryClient.cancelQueries({ queryKey: ['animals'] });
       const previous = queryClient.getQueryData(['animals']) ?? [];
@@ -115,7 +115,6 @@ export default function CalvingSeason() {
       queryClient.invalidateQueries({ queryKey: ['animals-stats'] });
       setLastAdded(data);
       logAudit({ action: 'Created', entityType: 'Animal', entityId: created.id, entityLabel: `Animal #${data.tag_number}`, changeSummary: `New ${data.animal_type} (${data.sex}) created`, newValue: data, user: currentUser });
-      logTagHistory({ animalId: created.id, oldTagNumber: null, newTagNumber: data.tag_number, reason: 'Calf tagging — same tag as mother per ranch rules', user: currentUser });
       toast.success(`Calf #${data.tag_number} added!`);
       setView('success');
     },
@@ -126,7 +125,7 @@ export default function CalvingSeason() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Animals.update(id, data),
+    mutationFn: ({ id, data }) => updateAnimal(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['animals'] });
       const previous = queryClient.getQueryData(['animals']) ?? [];
@@ -168,16 +167,6 @@ export default function CalvingSeason() {
   const handleEditSave = async (formData) => {
     const { id, created_date, updated_date, created_by, ...data } = formData;
     await updateMutation.mutateAsync({ id: editAnimal.id, data });
-    // Log tag change if tag number changed
-    if (data.tag_number && data.tag_number !== editAnimal.tag_number) {
-      logTagHistory({
-        animalId: editAnimal.id,
-        oldTagNumber: editAnimal.tag_number,
-        newTagNumber: data.tag_number,
-        reason: 'Manual correction in Calving Season edit',
-        user: currentUser,
-      });
-    }
   };
 
   const selectedSeason = seasons.find(s => s.id === selectedSeasonId);

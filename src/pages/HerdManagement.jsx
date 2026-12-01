@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { format, subDays } from 'date-fns';
 import AnimalForm from '@/components/calving/AnimalForm';
 import { toast } from 'sonner';
-import { logTagHistory } from '@/lib/tagHistoryLogger';
+import { updateAnimal, motherOf, fetchEvents, fetchTagHistory, timelineFor } from '@/lib/herd';
 import CalvingSeasonSpreadsheet from '@/components/herd/CalvingSeasonSpreadsheet';
 
 const PURPLE = '#6B2D5E';
@@ -34,7 +34,7 @@ const statusColors = {
 };
 
 const typeEmoji = {
-  'Cow': '🐮', '1st Calf Heifer': '🐮', 'Calf - Heifer': '🐄', 'Bull': '🐂', 'Calf - Steer': '🐂',
+  'Cow': '🐮', '1st Calf Heifer': '🐮', 'Heifer': '🐮', 'Calf - Heifer': '🐄', 'Bull': '🐂', 'Calf - Steer': '🐂',
 };
 
 // ── Summary Card ─────────────────────────────────────────────
@@ -106,12 +106,18 @@ export default function HerdManagement() {
 
   const { data: tagHistoryAll = [] } = useQuery({
     queryKey: ['tag-history'],
-    queryFn: () => base44.entities.TagHistory.list('-change_date'),
+    queryFn: () => fetchTagHistory(),
+    initialData: [],
+  });
+
+  const { data: allEvents = [] } = useQuery({
+    queryKey: ['animal-events'],
+    queryFn: () => fetchEvents(),
     initialData: [],
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Animals.update(id, data),
+    mutationFn: ({ id, data }) => updateAnimal(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['animals'] });
       const previous = queryClient.getQueryData(['animals']) ?? [];
@@ -132,16 +138,6 @@ export default function HerdManagement() {
 
   const handleSave = async (formData) => {
     const { id, created_date, updated_date, created_by, ...data } = formData;
-    if (data.tag_number && data.tag_number !== selectedAnimal.tag_number) {
-      logTagHistory({
-        animalId: selectedAnimal.id,
-        oldTagNumber: selectedAnimal.tag_number,
-        newTagNumber: data.tag_number,
-        reason: 'Manual correction in Herd Management',
-        user: currentUser,
-      });
-      queryClient.invalidateQueries({ queryKey: ['tag-history'] });
-    }
     await updateMutation.mutateAsync({ id: selectedAnimal.id, data });
   };
 
@@ -173,31 +169,10 @@ export default function HerdManagement() {
   });
 
   // ── Timeline for detail view ──────────────────────────────
+  // History is read from the herd events table by the animal's record id
   const buildTimeline = (animal) => {
     if (!animal) return [];
-    const events = [];
-    if (animal.date_of_birth) events.push({ date: animal.date_of_birth, type: 'birth', label: `Born / Tagged — ${animal.animal_type} #${animal.tag_number}` });
-    tagHistoryAll.filter(h => h.animal_id === animal.id).forEach(h => {
-      const label = h.old_tag_number
-        ? `Tag changed: #${h.old_tag_number} → #${h.new_tag_number}${h.reason ? ` (${h.reason})` : ''}${h.changed_by ? ` by ${h.changed_by}` : ''}`
-        : `Initial tag assigned: #${h.new_tag_number}${h.reason ? ` — ${h.reason}` : ''}`;
-      events.push({ date: h.change_date, type: 'tag', label });
-    });
-    sortingSessions.forEach(ss => {
-      const entry = ss.sorted_animals?.find(e => e.tag_number === animal.tag_number);
-      if (entry) events.push({ date: entry.timestamp || ss.session_date, type: 'sort', label: `Sorted ${entry.direction} — "${ss.session_name}"` });
-    });
-    if (animal.notes) {
-      animal.notes.split('\n').forEach(line => {
-        if (line.startsWith('Preg Check')) events.push({ date: null, type: 'preg', label: line });
-      });
-    }
-    events.sort((a, b) => {
-      if (!a.date) return 1;
-      if (!b.date) return -1;
-      return parseDate(b.date) - parseDate(a.date);
-    });
-    return events;
+    return timelineFor(allEvents, animal.id);
   };
 
   // ── SPREADSHEET VIEW ──────────────────────────────────────
@@ -260,7 +235,7 @@ export default function HerdManagement() {
   // ── DETAIL VIEW ───────────────────────────────────────────
   if (view === 'detail' && selectedAnimal) {
     const timeline = buildTimeline(selectedAnimal);
-    const mother = animals.find(a => a.tag_number === selectedAnimal.mother_animal_number);
+    const mother = motherOf(animals, selectedAnimal);
     return (
       <div className="min-h-screen" style={{ background: PURPLE_BG }}>
         <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14"
@@ -342,7 +317,7 @@ export default function HerdManagement() {
                 {timeline.map((ev, i) => (
                   <div key={i} className="flex items-start gap-3 bg-white border border-purple-100 rounded-xl px-4 py-3">
                     <span className="text-lg shrink-0">
-                      {ev.type === 'birth' ? '🐣' : ev.type === 'tag' ? '🏷️' : ev.type === 'sort' ? '🔀' : ev.type === 'preg' ? '🤰' : '📝'}
+                      {ev.emoji}
                     </span>
                     <div>
                       <p className="text-sm font-medium text-gray-800">{ev.label}</p>

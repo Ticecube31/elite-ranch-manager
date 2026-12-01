@@ -4,8 +4,8 @@
  */
 
 export const MALE_TYPES   = ['Bull', 'Calf - Steer'];
-export const FEMALE_TYPES = ['Cow', '1st Calf Heifer', 'Calf - Heifer'];
-export const ALL_TYPES    = ['Cow', '1st Calf Heifer', 'Calf - Heifer', 'Bull', 'Calf - Steer'];
+export const FEMALE_TYPES = ['Cow', '1st Calf Heifer', 'Heifer', 'Calf - Heifer'];
+export const ALL_TYPES    = ['Cow', '1st Calf Heifer', 'Heifer', 'Calf - Heifer', 'Bull', 'Calf - Steer'];
 
 /** Returns the allowed AnimalType values for a given sex */
 export function allowedTypesForSex(sex) {
@@ -29,7 +29,7 @@ export function validateSexType(sex, animalType) {
 
 /** Returns true if a given animal record can be a mother (Cow or 1st Calf Heifer) */
 export function isValidMother(animal) {
-  return animal?.sex === 'Female' && ['Cow', '1st Calf Heifer'].includes(animal?.animal_type);
+  return animal?.sex === 'Female' && ['Cow', '1st Calf Heifer', 'Heifer'].includes(animal?.animal_type);
 }
 
 /** Role permission checks */

@@ -1,3 +1,4 @@
+import { updateAnimal, recordSort } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -85,7 +86,7 @@ export default function FastSortingInputScreen() {
 
   // Update animal mutation for notes with optimistic update
   const updateAnimalMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Animals.update(id, data),
+    mutationFn: ({ id, data }) => updateAnimal(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['animals'] });
       const previous = queryClient.getQueryData(['animals']) ?? [];
@@ -110,7 +111,7 @@ export default function FastSortingInputScreen() {
       return;
     }
 
-    const cowTypes = ['Cow', '1st Calf Heifer'];
+    const cowTypes = ['Cow', '1st Calf Heifer', 'Heifer'];
     const matches = animals.filter(a =>
       a.tag_number?.toLowerCase() === cowNumber.trim().toLowerCase() &&
       cowTypes.includes(a.animal_type)
@@ -159,7 +160,12 @@ export default function FastSortingInputScreen() {
       return;
     }
 
+    // The calves going through the gate (twins sort together); the cow herself if she has none on record
+    const sortedAnimals = (calvesForMatchedCow && calvesForMatchedCow.length) ? calvesForMatchedCow : [matchedAnimal];
+
     const newEntry = {
+      animal_id: sortedAnimals[0].id,
+      mother_id: matchedAnimal.id,
       animal_number: matchedAnimal.tag_number,
       tag_number: matchedAnimal.tag_number,
       direction: direction,
@@ -185,6 +191,8 @@ export default function FastSortingInputScreen() {
       },
     });
 
+    await recordSort({ animals: sortedAnimals, mother: matchedAnimal, session, direction });
+
     toast.success(`✓ #${matchedAnimal.tag_number} → ${direction}`);
     setCowNumber('');
     setNoteSynced(false);
@@ -197,7 +205,7 @@ export default function FastSortingInputScreen() {
     const sessionSeasonId = session?.calving_season_id || seasons.find((season) => season.year === sessionYear)?.id;
     // Sort to the pen matching the calf's sex if available
     const calf = animals.find(a =>
-      a.mother_animal_number === matchedAnimal.tag_number &&
+      a.mother_id === matchedAnimal.id &&
       ['Calf - Heifer', 'Calf - Steer'].includes(a.animal_type) &&
       (!sessionSeasonId || a.calving_season_id === sessionSeasonId)
     );
@@ -252,7 +260,7 @@ export default function FastSortingInputScreen() {
   const sessionSeasonId = session?.calving_season_id || seasons.find((season) => season.year === sessionYear)?.id;
   const calvesForMatchedCow = matchedAnimal
     ? animals.filter((animal) =>
-        animal.mother_animal_number === matchedAnimal.tag_number &&
+        animal.mother_id === matchedAnimal.id &&
         ['Calf - Heifer', 'Calf - Steer'].includes(animal.animal_type) &&
         (!sessionSeasonId || animal.calving_season_id === sessionSeasonId)
       )

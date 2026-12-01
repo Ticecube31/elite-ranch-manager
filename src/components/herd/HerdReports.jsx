@@ -1,3 +1,4 @@
+import { fetchTagHistory } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -82,7 +83,7 @@ export default function HerdReports({ onBack }) {
 
   const { data: tagHistory = [] } = useQuery({
     queryKey: ['tag-history'],
-    queryFn: () => base44.entities.TagHistory.list('-change_date'),
+    queryFn: () => fetchTagHistory(),
     initialData: [],
   });
 

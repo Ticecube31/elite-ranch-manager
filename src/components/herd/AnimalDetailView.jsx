@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import AnimalForm from '@/components/calving/AnimalForm';
 import FamilyTree from '@/components/herd/FamilyTree';
-import { logTagHistory } from '@/lib/tagHistoryLogger';
+import { updateAnimal, motherOf, calvesOf, fetchEvents, fetchTagHistory, timelineFor } from '@/lib/herd';
 import { logAudit } from '@/lib/auditLogger';
 
 const PURPLE = '#6B2D5E';
@@ -169,18 +169,25 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
   const { data: animals = [] } = useQuery({ queryKey: ['animals'], queryFn: () => base44.entities.Animals.list('-created_date'), initialData: [] });
   const { data: pastures = [] } = useQuery({ queryKey: ['pastures'], queryFn: () => base44.entities.Pastures.list(), initialData: [] });
   const { data: seasons = [] } = useQuery({ queryKey: ['calving-seasons'], queryFn: () => base44.entities.CalvingSeasons.list('-year'), initialData: [] });
-  const { data: sortingSessions = [] } = useQuery({ queryKey: ['sorting-sessions'], queryFn: () => base44.entities.SortingSessions.list('-created_date'), initialData: [] });
   const { data: tagHistory = [] } = useQuery({
     queryKey: ['tag-history', animalId],
-    queryFn: () => base44.entities.TagHistory.filter({ animal_id: animalId }, '-change_date'),
+    queryFn: () => fetchTagHistory(animalId),
     initialData: [],
     enabled: !!animalId,
   });
 
   const animal = animals.find(a => a.id === animalId);
 
+  // This animal's history, from the herd events table
+  const { data: events = [] } = useQuery({
+    queryKey: ['animal-events', animalId],
+    queryFn: () => fetchEvents(animalId),
+    initialData: [],
+    enabled: !!animalId,
+  });
+
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Animals.update(id, data),
+    mutationFn: ({ id, data }) => updateAnimal(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['animals'] });
       toast.success('Animal updated!');
@@ -200,10 +207,6 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
 
   const handleSave = async (formData) => {
     const { id, created_date, updated_date, created_by, ...data } = formData;
-    if (data.tag_number && data.tag_number !== animal.tag_number) {
-      logTagHistory({ animalId: animal.id, oldTagNumber: animal.tag_number, newTagNumber: data.tag_number, reason: 'Edit in Animal Detail View' });
-      queryClient.invalidateQueries({ queryKey: ['tag-history', animalId] });
-    }
     logAudit({ action: 'Updated', entityType: 'Animal', entityId: animal.id, entityLabel: `Animal #${data.tag_number}`, changeSummary: 'Record updated via Detail View', newValue: data });
     await updateMutation.mutateAsync({ id: animal.id, data });
   };
@@ -238,22 +241,14 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
 
   // Derived data
   const getPastureName = (pid) => pastures.find(p => p.id === pid)?.pasture_name || '—';
-  const mother = animals.find(a => a.tag_number === animal.mother_animal_number);
-  const calves = animals.filter(a => a.mother_id === animal.id || a.mother_animal_number === animal.tag_number);
+  const mother = motherOf(animals, animal);
+  const calves = calvesOf(animals, animal);
   const statusStyle = STATUS_STYLE[animal.status] || STATUS_STYLE.Alive;
 
-  // Sort events involving this animal
-  const sortEvents = [];
-  sortingSessions.forEach(ss => {
-    const entry = ss.sorted_animals?.find(e => e.animal_number === animal.tag_number || e.tag_number === animal.tag_number);
-    if (entry) sortEvents.push({ session: ss.session_name, direction: entry.direction, date: entry.timestamp || ss.session_date });
-  });
-
-  // Combined timeline of connected events
+  // History is read by this animal's record id, so it follows the animal through tag and stage changes
   const connectedEvents = [
-    ...calves.map(c => ({ emoji: '🐣', label: `Produced calf #${c.tag_number} (${c.animal_type})`, date: c.date_of_birth || c.created_date, type: 'calf', id: c.id })),
-    ...sortEvents.map(e => ({ emoji: '🔀', label: `Sorted ${e.direction} — "${e.session}"`, date: e.date, type: 'sort' })),
-    ...(animal.notes || '').split('\n').filter(l => l.startsWith('Preg Check')).map(l => ({ emoji: '🤰', label: l, date: null, type: 'preg' })),
+    ...calves.map(c => ({ emoji: '🐣', label: 'Produced calf #' + c.tag_number + ' (' + c.animal_type + ')', date: c.date_of_birth || c.created_date, type: 'calf', id: c.id })),
+    ...timelineFor(events, animal.id),
   ].sort((a, b) => {
     if (!a.date) return 1;
     if (!b.date) return -1;
@@ -407,9 +402,9 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
 
         {/* ── Connected Events ───────────────────────────────── */}
         {connectedEvents.length > 0 && (
-          <Section title="Connected Events" icon="🔗">
+          <Section title="History" icon="🔗">
             <div className="space-y-2">
-              {connectedEvents.slice(0, 8).map((ev, i) => (
+              {connectedEvents.slice(0, 40).map((ev, i) => (
                 <button
                   key={i}
                   onClick={() => ev.type === 'calf' && ev.id && onNavigateToAnimal(ev.id)}

@@ -14,7 +14,7 @@ function buildContext(animals, seasons, pastures, selectedSeasonId) {
       : true
   );
   const calves = seasonAnimals.filter(a => ['Calf - Heifer', 'Calf - Steer'].includes(a.animal_type));
-  const cows   = seasonAnimals.filter(a => ['Cow', '1st Calf Heifer'].includes(a.animal_type));
+  const cows   = seasonAnimals.filter(a => ['Cow', '1st Calf Heifer', 'Heifer'].includes(a.animal_type));
 
   const males   = calves.filter(a => a.sex === 'Male').length;
   const females = calves.filter(a => a.sex === 'Female').length;

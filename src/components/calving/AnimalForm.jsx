@@ -98,7 +98,7 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
 
   // Valid mothers for calf linking (Cow or 1st Calf Heifer)
   const validMothers = existingAnimals.filter(
-    a => a.sex === 'Female' && ['Cow', '1st Calf Heifer'].includes(a.animal_type)
+    a => a.sex === 'Female' && ['Cow', '1st Calf Heifer', 'Heifer'].includes(a.animal_type)
   );
 
   // Reset animal_type if sex changes and current type becomes invalid
@@ -181,7 +181,7 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
         toast.error(`Mother #${form.mother_animal_number} not found`);
         return;
       }
-      if (!['Cow', '1st Calf Heifer'].includes(mother.animal_type)) {
+      if (!['Cow', '1st Calf Heifer', 'Heifer'].includes(mother.animal_type)) {
         toast.error(`#${form.mother_animal_number} is a ${mother.animal_type} — must be Cow or 1st Calf Heifer`);
         return;
       }

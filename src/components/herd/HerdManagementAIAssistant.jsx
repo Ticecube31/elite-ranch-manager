@@ -1,3 +1,4 @@
+import { fetchTagHistory } from '@/lib/herd';
 import React, { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -141,7 +142,7 @@ export default function HerdManagementAIAssistant({ onClose, onOpenDetail, onOpe
 
   const { data: tagHistory = [] } = useQuery({
     queryKey: ['tag-history'],
-    queryFn: () => base44.entities.TagHistory.list('-change_date'),
+    queryFn: () => fetchTagHistory(),
     initialData: [],
   });
 

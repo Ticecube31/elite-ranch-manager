@@ -36,7 +36,10 @@ export default function SortedAnimalsTable() {
 
   // Build rows: sorted entry + notes from Animals entity
   const rows = sorted.map(entry => {
-    const animal = animals.find(a => a.tag_number === entry.animal_number || a.tag_number === entry.tag_number);
+    // Entries carry the animal's record id; sessions saved before that only have tag text
+    const animal = entry.animal_id
+      ? animals.find(a => a.id === entry.animal_id)
+      : animals.find(a => a.tag_number === entry.animal_number || a.tag_number === entry.tag_number);
     return {
       ...entry,
       notes: animal?.notes || '',

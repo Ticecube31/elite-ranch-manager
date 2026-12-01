@@ -16,19 +16,19 @@ import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { logTagHistory } from '@/lib/tagHistoryLogger';
+import { createAnimal, updateAnimal, BREEDING_FEMALE_STAGES } from '@/lib/herd';
 
 const PURPLE = '#6B2D5E';
 const PURPLE_DARK = '#4A1F40';
 const PURPLE_BG = '#F9F4F8';
 const PURPLE_LIGHT = '#F3E8F0';
 
-const ANIMAL_TYPES = ['Cow', '1st Calf Heifer', 'Calf - Heifer', 'Bull', 'Calf - Steer'];
+const ANIMAL_TYPES = ['Cow', '1st Calf Heifer', 'Heifer', 'Calf - Heifer', 'Bull', 'Calf - Steer'];
 const STATUSES = ['Alive', 'Sold', 'Died', 'Missing'];
 const MIN_BIRTH_YEAR = 1900;
 
 const SEX_FOR_TYPE = {
-  'Cow': 'Female', '1st Calf Heifer': 'Female', 'Calf - Heifer': 'Female',
+  'Cow': 'Female', '1st Calf Heifer': 'Female', 'Heifer': 'Female', 'Calf - Heifer': 'Female',
   'Bull': 'Male', 'Calf - Steer': 'Male',
 };
 
@@ -464,11 +464,11 @@ export default function MasterSpreadsheet({ onBack }) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Animals.update(id, data),
+    mutationFn: ({ id, data }) => updateAnimal(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['animals'] }),
   });
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.Animals.create(data),
+    mutationFn: (data) => createAnimal(data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['animals'] }); toast.success('Animal added!'); },
     onError: (error) => {
       console.error('Create animal error:', error);
@@ -492,6 +492,26 @@ export default function MasterSpreadsheet({ onBack }) {
 
   const getPastureName = (pid) => pastures.find(p => p.id === pid)?.pasture_name || '';
 
+  // The Mother # cell takes a tag number but stores the link by record id.
+  const handleMotherTag = async (animal, tag) => {
+    const value = (tag || '').trim();
+    if (!value) {
+      await handleCellUpdate(animal, 'mother_animal_number', '');
+      await handleCellUpdate(animal, 'mother_id', '');
+      return;
+    }
+    const mothers = animals.filter(a =>
+      a.id !== animal.id && a.sex === 'Female' && BREEDING_FEMALE_STAGES.includes(a.animal_type) &&
+      a.tag_number?.toLowerCase() === value.toLowerCase()
+    );
+    if (mothers.length !== 1) {
+      toast.error(mothers.length ? 'More than one cow has tag #' + value : 'No cow or heifer has tag #' + value);
+      return;
+    }
+    await handleCellUpdate(animal, 'mother_animal_number', mothers[0].tag_number);
+    await handleCellUpdate(animal, 'mother_id', mothers[0].id);
+  };
+
   const handleCellUpdate = async (animal, field, newValue) => {
     if (!animal?.id) {
       toast.error('Animal record not found');
@@ -502,11 +522,6 @@ export default function MasterSpreadsheet({ onBack }) {
     // Derive sex from animal_type
     if (field === 'animal_type' && SEX_FOR_TYPE[newValue]) {
       data.sex = SEX_FOR_TYPE[newValue];
-    }
-    // Log tag change
-    if (field === 'tag_number' && newValue !== animal.tag_number) {
-      logTagHistory({ animalId: animal.id, oldTagNumber: animal.tag_number, newTagNumber: newValue, reason: 'Edit in Master Spreadsheet' });
-      queryClient.invalidateQueries({ queryKey: ['tag-history'] });
     }
     try {
       await updateMutation.mutateAsync({ id: animal.id, data });
@@ -1023,7 +1038,7 @@ export default function MasterSpreadsheet({ onBack }) {
                                     <CellSelect value={animal.animal_type} options={ANIMAL_TYPES} onCommit={v => handleCellUpdate(animal, 'animal_type', v)} />
                                   )}
                                   {col.key === 'mother_animal_number' && (
-                                    <CellText value={animal.mother_animal_number} onCommit={v => handleCellUpdate(animal, 'mother_animal_number', v)} placeholder="—" />
+                                    <CellText value={animal.mother_animal_number} onCommit={v => handleMotherTag(animal, v)} placeholder="—" />
                                   )}
                                   {col.key === 'date_of_birth' && (
                                     <CellDate value={animal.date_of_birth} onCommit={v => handleCellUpdate(animal, 'date_of_birth', v)} />

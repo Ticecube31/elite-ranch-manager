@@ -1,3 +1,4 @@
+import { updateAnimal, recordPregCheck } from '@/lib/herd';
 import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -45,12 +46,12 @@ export default function PregChecking() {
   const queryClient = useQueryClient();
 
   const updateAnimalMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Animals.update(id, data),
+    mutationFn: ({ id, data }) => updateAnimal(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['animals'] }),
   });
 
   const eligibleCows = animals.filter(a =>
-    a.sex === 'Female' && ['Cow', '1st Calf Heifer'].includes(a.animal_type) && !a.is_archived
+    a.sex === 'Female' && ['Cow', '1st Calf Heifer', 'Heifer'].includes(a.animal_type) && !a.is_archived
   );
 
   const handleLookup = () => {
@@ -73,14 +74,8 @@ export default function PregChecking() {
 
   const handleMark = async (result) => {
     if (!foundCow) return;
-    // Save preg check result as a note on the animal
-    const summary = `Preg Check ${format(parseDate(session.date), 'MM/dd/yyyy')}: ${result}${checkNotes.trim() ? ` (${checkNotes.trim()})` : ''}`;
-    const existingNotes = foundCow.notes || '';
-    const updatedNotes = existingNotes ? `${existingNotes}\n${summary}` : summary;
-    await updateAnimalMutation.mutateAsync({
-      id: foundCow.id,
-      data: { notes: updatedNotes },
-    });
+    // The result is a history row on the cow's record, not text in her notes
+    await recordPregCheck({ animal: foundCow, result, date: session.date, seasonId: session.seasonId, notes: checkNotes.trim() });
     setCheckedList(prev => [
       { animal_number: foundCow.tag_number, animal_type: foundCow.animal_type, result, notes: checkNotes, timestamp: new Date().toISOString() },
       ...prev,

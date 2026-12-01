@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { ArrowRight } from 'lucide-react';
 
-const typeEmoji = { Cow: '🐮', '1st Calf Heifer': '🐮', 'Calf - Heifer': '🐄', 'Calf - Steer': '🐄', Bull: '🐂' };
+const typeEmoji = { Cow: '🐮', '1st Calf Heifer': '🐮', Heifer: '🐮', 'Calf - Heifer': '🐄', 'Calf - Steer': '🐄', Bull: '🐂' };
 const sexColor  = { Male: 'text-blue-600 bg-blue-50', Female: 'text-pink-600 bg-pink-50' };
 
 export default function RecentActivity({ animals, sessions }) {
