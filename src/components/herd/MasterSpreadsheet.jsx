@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -93,7 +94,7 @@ function CellDate({ value, onCommit }) {
   return (
     <button onClick={() => setEditing(true)}
       className="w-full text-left text-sm truncate px-1 py-1 rounded hover:bg-purple-50 active:bg-purple-100 min-h-[32px]">
-      {value ? format(new Date(value), 'MM/dd/yy') : <span className="text-gray-300">—</span>}
+      {value ? format(parseDate(value), 'MM/dd/yy') : <span className="text-gray-300">—</span>}
     </button>
   );
 }
@@ -192,7 +193,7 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
     sex: '',
     animal_type: '',
     status: 'Alive',
-    birth_year: new Date().getFullYear(),
+    birth_year: '',
     date_of_birth: ''
   });
   const [motherSearch, setMotherSearch] = useState('');
@@ -243,7 +244,7 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
     setSaving(true);
     const parsedBirthYear = Number(form.birth_year);
     const birthYear = Number.isNaN(parsedBirthYear) || parsedBirthYear <= 0
-      ? (form.date_of_birth ? new Date(form.date_of_birth).getFullYear() : undefined)
+      ? (form.date_of_birth ? parseDate(form.date_of_birth).getFullYear() : undefined)
       : parsedBirthYear;
     const season = seasons.find(s => s.year === birthYear);
     await onSave({ ...form, tag_number: form.tag_number.trim(), birth_year: birthYear, calving_season_id: season?.id || '', is_archived: false });
@@ -778,7 +779,7 @@ export default function MasterSpreadsheet({ onBack }) {
     <div className="min-h-screen flex flex-col" style={{ background: PURPLE_BG }}>
 
       {/* ── Header ──────────────────────────────────────────── */}
-      <div className="sticky top-0 z-30 shrink-0" style={{ background: PURPLE_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-30 shrink-0" style={{ background: PURPLE_DARK }}>
         <div className="flex items-center justify-between px-4 h-14">
           <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />

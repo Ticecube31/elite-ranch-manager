@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -256,14 +257,14 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
   ].sort((a, b) => {
     if (!a.date) return 1;
     if (!b.date) return -1;
-    return new Date(b.date) - new Date(a.date);
+    return parseDate(b.date) - parseDate(a.date);
   });
 
   // ── EDIT MODE ─────────────────────────────────────────────
   if (editMode) {
     return (
       <div className="min-h-screen" style={{ background: PURPLE_BG }}>
-        <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14" style={{ background: PURPLE_DARK }}>
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14" style={{ background: PURPLE_DARK }}>
           <button onClick={() => setEditMode(false)} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />
           </button>
@@ -282,7 +283,7 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
     <div className="min-h-screen pb-36 flex flex-col" style={{ background: PURPLE_BG }}>
 
       {/* ── Header ──────────────────────────────────────────── */}
-      <div className="sticky top-0 z-20 shrink-0 flex items-center justify-between px-4 h-14" style={{ background: PURPLE_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-20 shrink-0 flex items-center justify-between px-4 h-14" style={{ background: PURPLE_DARK }}>
         <button onClick={() => navigate(-1)} className="text-white/80 hover:text-white p-2 -ml-2">
           <ArrowLeft className="w-6 h-6" />
         </button>
@@ -331,8 +332,8 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
         <Section title="Basic Info" icon="📋">
           <InfoRow label="Sex" value={animal.sex === 'Male' ? '♂ Male' : '♀ Female'} accent={animal.sex === 'Male' ? '#1565C0' : '#C2185B'} />
           <InfoRow label="Animal Type" value={animal.animal_type} accent={PURPLE_DARK} />
-          <InfoRow label="Birth Year" value={animal.birth_year || (animal.date_of_birth ? new Date(animal.date_of_birth).getFullYear() : null)} />
-          <InfoRow label="Date Tagged" value={animal.date_of_birth ? format(new Date(animal.date_of_birth), 'MMMM d, yyyy') : null} />
+          <InfoRow label="Birth Year" value={animal.birth_year || (animal.date_of_birth ? parseDate(animal.date_of_birth).getFullYear() : null)} />
+          <InfoRow label="Date Tagged" value={animal.date_of_birth ? format(parseDate(animal.date_of_birth), 'MMMM d, yyyy') : null} />
           <InfoRow label="Location" value={getPastureName(animal.pasture_id)} />
           {animal.twin && <InfoRow label="Twin" value="👯 Yes — twin calf" accent="#7B1FA2" />}
           {animal.notes && (
@@ -417,7 +418,7 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
                   <span className="text-xl shrink-0 mt-0.5">{ev.emoji}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-800 truncate">{ev.label}</p>
-                    {ev.date && <p className="text-xs text-gray-400 mt-0.5">{format(new Date(ev.date), 'MMM d, yyyy')}</p>}
+                    {ev.date && <p className="text-xs text-gray-400 mt-0.5">{format(parseDate(ev.date), 'MMM d, yyyy')}</p>}
                   </div>
                   {ev.type === 'calf' && <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />}
                 </button>

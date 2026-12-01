@@ -1,3 +1,4 @@
+import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useEffect, useState } from 'react';
 import { Baby, ArrowLeftRight, Beef, Settings, TreePine, HeartPulse, Rows3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -21,14 +22,14 @@ export default function Home() {
 
   const { data: animals = [] } = useQuery({
     queryKey: ['animals-stats'],
-    queryFn: () => base44.entities.Animals.list(),
-    refetchInterval: 30_000,
+    queryFn: () => base44.entities.Animals.list('-created_date'),
+    staleTime: 30_000,
   });
 
   const { data: sessions = [] } = useQuery({
     queryKey: ['sorting-stats'],
-    queryFn: () => base44.entities.SortingSessions.list(),
-    refetchInterval: 30_000,
+    queryFn: () => base44.entities.SortingSessions.list('-created_date'),
+    staleTime: 30_000,
   });
 
   const { data: pastures = [] } = useQuery({
@@ -38,14 +39,13 @@ export default function Home() {
   });
 
   const currentYear = new Date().getFullYear();
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayLocal();
 
   const statsValues = {
-    totalAnimals:   animals.filter(a => a.status === 'Alive').length,
+    totalAnimals:   animals.filter(a => (a.status ?? 'Alive') === 'Alive' && !a.is_archived).length,
     calvesThisYear: animals.filter(a =>
-      a.animal_type === 'Calf' &&
-      a.date_of_birth &&
-      new Date(a.date_of_birth).getFullYear() === currentYear
+      a.animal_type?.startsWith('Calf') &&
+      (a.birth_year ?? (a.date_of_birth ? parseDate(a.date_of_birth).getFullYear() : null)) === currentYear
     ).length,
     activeSessions: sessions.filter(s =>
       s.status === 'Active' && s.session_date === today
@@ -115,7 +115,6 @@ export default function Home() {
         buttonLabel="View Pastures"
         gradient="bg-gradient-to-br from-amber-600 via-yellow-700 to-stone-700"
         iconBg="bg-white/20"
-        badge="Coming Soon"
       />
 
       {/* ── 4. PREG CHECKING ───────────────────────────────── */}

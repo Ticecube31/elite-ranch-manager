@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Sparkles, Send, Loader2, Baby, TrendingUp } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -39,7 +40,7 @@ function buildContext(animals, seasons, pastures, selectedSeasonId) {
   const byMonth = {};
   calves.forEach(c => {
     if (c.date_of_birth) {
-      const m = new Date(c.date_of_birth).toLocaleString('default', { month: 'long', year: 'numeric' });
+      const m = parseDate(c.date_of_birth).toLocaleString('default', { month: 'long', year: 'numeric' });
       byMonth[m] = (byMonth[m] || 0) + 1;
     }
   });
@@ -48,7 +49,7 @@ function buildContext(animals, seasons, pastures, selectedSeasonId) {
   const byWeek = {};
   calves.forEach(c => {
     if (c.date_of_birth) {
-      const d = new Date(c.date_of_birth);
+      const d = parseDate(c.date_of_birth);
       const week = `Week of ${new Date(d.setDate(d.getDate() - d.getDay())).toLocaleDateString('default', { month: 'short', day: 'numeric' })}`;
       byWeek[week] = (byWeek[week] || 0) + 1;
     }
@@ -176,8 +177,13 @@ export default function CalvingAIAssistant({ animals, seasons, pastures, selecte
 
     const prompt = `${systemContext}\n\n${history ? history + '\n' : ''}Rancher: ${question}\nAssistant:`;
 
-    const response = await base44.integrations.Core.InvokeLLM({ prompt });
-    const answer = typeof response === 'string' ? response : (response?.text || response?.answer || JSON.stringify(response));
+    let answer;
+    try {
+      const response = await base44.integrations.Core.InvokeLLM({ prompt });
+      answer = typeof response === 'string' ? response : (response?.text || response?.answer || JSON.stringify(response));
+    } catch {
+      answer = "Sorry, I couldn't reach the assistant. Check your connection and try again.";
+    }
 
     setLoading(false);
     setMessages(prev => [...prev, { role: 'ai', text: answer }]);

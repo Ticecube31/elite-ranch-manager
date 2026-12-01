@@ -1,3 +1,4 @@
+import { todayLocal } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Delete } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -31,7 +32,7 @@ export default function MoveCowsSheet({ open, onOpenChange, pastures }) {
     setSaving(true);
     try {
       const moveCount = parseInt(count);
-      const today = new Date().toISOString().split('T')[0];
+      const today = todayLocal();
 
       // Update from pasture if selected
       if (fromPasture) {

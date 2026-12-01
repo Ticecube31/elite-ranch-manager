@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -338,7 +339,7 @@ export default function ImportWizard({ onClose, onSuccess }) {
 
           // Auto-derive birth year and season
           if (newRecord.date_of_birth) {
-            const year = new Date(newRecord.date_of_birth).getFullYear();
+            const year = parseDate(newRecord.date_of_birth).getFullYear();
             newRecord.birth_year = year;
             const season = seasons.find(s => s.year === year);
             if (season) newRecord.calving_season_id = season.id;

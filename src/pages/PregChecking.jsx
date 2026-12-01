@@ -1,3 +1,4 @@
+import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -25,7 +26,7 @@ export default function PregChecking() {
   const [showSetupSheet, setShowSetupSheet] = useState(false);
   const [setupForm, setSetupForm] = useState({
     seasonId: '',
-    date: new Date().toISOString().split('T')[0],
+    date: todayLocal(),
     notes: '',
   });
 
@@ -55,7 +56,7 @@ export default function PregChecking() {
   const handleLookup = () => {
     if (!cowInput.trim()) return;
     const found = eligibleCows.find(
-      a => a.animal_number?.toLowerCase() === cowInput.trim().toLowerCase()
+      a => a.tag_number?.toLowerCase() === cowInput.trim().toLowerCase()
     );
     if (found) {
       setFoundCow(found);
@@ -73,18 +74,18 @@ export default function PregChecking() {
   const handleMark = async (result) => {
     if (!foundCow) return;
     // Save preg check result as a note on the animal
-    const summary = `Preg Check ${format(new Date(session.date), 'MM/dd/yyyy')}: ${result}`;
+    const summary = `Preg Check ${format(parseDate(session.date), 'MM/dd/yyyy')}: ${result}${checkNotes.trim() ? ` (${checkNotes.trim()})` : ''}`;
     const existingNotes = foundCow.notes || '';
     const updatedNotes = existingNotes ? `${existingNotes}\n${summary}` : summary;
     await updateAnimalMutation.mutateAsync({
       id: foundCow.id,
-      data: { notes: updatedNotes, calving_season_id: session.seasonId || foundCow.calving_season_id },
+      data: { notes: updatedNotes },
     });
     setCheckedList(prev => [
-      { animal_number: foundCow.animal_number, animal_type: foundCow.animal_type, result, notes: checkNotes, timestamp: new Date().toISOString() },
+      { animal_number: foundCow.tag_number, animal_type: foundCow.animal_type, result, notes: checkNotes, timestamp: new Date().toISOString() },
       ...prev,
     ]);
-    toast.success(`#${foundCow.animal_number} marked ${result}`);
+    toast.success(`#${foundCow.tag_number} marked ${result}`);
     clearAndNext();
   };
 
@@ -233,10 +234,10 @@ export default function PregChecking() {
           <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 rounded-xl p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-heading font-black text-xl text-green-800 dark:text-green-300">#{foundCow.animal_number}</p>
+                <p className="font-heading font-black text-xl text-green-800 dark:text-green-300">#{foundCow.tag_number}</p>
                 <p className="text-sm text-green-700 dark:text-green-400">{foundCow.animal_type} · {foundCow.sex}</p>
                 {foundCow.date_of_birth && (
-                  <p className="text-xs text-muted-foreground mt-0.5">Born: {format(new Date(foundCow.date_of_birth), 'MMM d, yyyy')}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Born: {format(parseDate(foundCow.date_of_birth), 'MMM d, yyyy')}</p>
                 )}
               </div>
               <span className="text-4xl">🐮</span>

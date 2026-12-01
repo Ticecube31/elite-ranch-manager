@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -275,7 +276,7 @@ export default function HerdReports({ onBack }) {
               <td>${a.animal_type || '—'}</td>
               <td>${a.status || '—'}</td>
               <td>${a.mother_animal_number ? '#' + a.mother_animal_number : '—'}</td>
-              <td>${a.date_of_birth ? format(new Date(a.date_of_birth), 'MM/dd/yyyy') : '—'}</td>
+              <td>${a.date_of_birth ? format(parseDate(a.date_of_birth), 'MM/dd/yyyy') : '—'}</td>
               <td>${getPastureName(a.pasture_id)}</td>
             </tr>`).join('')}
         </table>
@@ -291,7 +292,7 @@ export default function HerdReports({ onBack }) {
     <div className="min-h-screen pb-36" style={{ background: PURPLE_BG }}>
 
       {/* ── Header ─────────────────────────────────────────── */}
-      <div className="sticky top-0 z-20" style={{ background: `linear-gradient(135deg, ${PURPLE_DARK}, ${PURPLE})` }}>
+      <div className="sticky top-[var(--app-header-h)] z-20" style={{ background: `linear-gradient(135deg, ${PURPLE_DARK}, ${PURPLE})` }}>
         <div className="flex items-center justify-between px-4 h-14">
           <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />

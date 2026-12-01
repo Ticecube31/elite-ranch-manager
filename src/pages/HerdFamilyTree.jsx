@@ -68,7 +68,7 @@ export default function HerdFamilyTree() {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Header */}
       <div
-        className="sticky top-0 z-30 flex items-center gap-3 px-4 h-14 border-b border-white/10"
+        className="sticky top-[var(--app-header-h)] z-30 flex items-center gap-3 px-4 h-14 border-b border-white/10"
         style={{ background: PURPLE_DARK }}
       >
         <button onClick={() => navigate('/herd')} className="text-white/80 hover:text-white p-1 -ml-1">
@@ -100,7 +100,7 @@ export default function HerdFamilyTree() {
       </div>
 
       {/* Controls bar */}
-      <div className="sticky top-14 z-20 bg-white border-b border-gray-200 px-4 py-3 flex flex-wrap gap-3 items-center shadow-sm">
+      <div className="sticky top-[calc(var(--app-header-h)+3.5rem)] z-20 bg-white border-b border-gray-200 px-4 py-3 flex flex-wrap gap-3 items-center shadow-sm">
         {/* Tag search */}
         <div className="flex-1 min-w-[200px] max-w-xs">
           <TagSearchBar

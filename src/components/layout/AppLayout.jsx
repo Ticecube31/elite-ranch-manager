@@ -1,7 +1,8 @@
 import React, { useEffect, useState, createContext, useContext } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Baby, ArrowLeftRight, TreePine, HeartPulse, Rows3, Moon, Sun, Settings, LogOut, User } from 'lucide-react';
+import { Home, Baby, ArrowLeftRight, TreePine, HeartPulse, Rows3, Moon, Sun, Settings, LogOut, LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { useTheme } from '@/lib/ThemeContext';
 import AISearchBar from '@/components/layout/AISearchBar';
@@ -34,10 +35,19 @@ function UserAvatar({ user }) {
 export default function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { sectionTheme, headerStyle, isDark, toggleTheme } = useTheme();
+  const { headerStyle, mode, setMode } = useTheme();
+  const isDark = mode === 'dark';
+  const toggleTheme = () => setMode(isDark ? 'light' : 'dark');
   const [user, setUser] = useState(null);
-  const [ranchName, setRanchName] = useState('Elite Ranch Manager');
-  const [logoUrl, setLogoUrl] = useState('');
+  const [authChecked, setAuthChecked] = useState(false);
+  // Shares the ['ranch-settings'] cache with the Settings page, so a saved name or logo shows here immediately.
+  const { data: settingsList = [] } = useQuery({
+    queryKey: ['ranch-settings'],
+    queryFn: () => base44.entities.RanchSettings.list(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const ranchName = settingsList[0]?.ranch_name || 'Elite Ranch Manager';
+  const logoUrl = settingsList[0]?.logo_url || '';
   const [openCalvingAI, setOpenCalvingAI] = useState(null); // fn registered by CalvingSeason
   const [openHerdAI, setOpenHerdAI] = useState(null); // fn registered by HerdManagement
 
@@ -48,20 +58,12 @@ export default function AppLayout() {
   };
 
   useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => {});
+    base44.auth.me().then(setUser).catch(() => {}).finally(() => setAuthChecked(true));
   }, []);
 
   // Save current path for tab restoration
   useEffect(() => { saveTabPath(location.pathname); }, [location.pathname]);
 
-  useEffect(() => {
-    base44.entities.RanchSettings.list().then(list => {
-      if (list.length > 0) {
-        if (list[0].ranch_name) setRanchName(list[0].ranch_name);
-        if (list[0].logo_url)   setLogoUrl(list[0].logo_url);
-      }
-    }).catch(() => {});
-  }, [location.pathname]); // refresh on nav so Settings changes reflect instantly
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -148,9 +150,9 @@ export default function AppLayout() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <div className="px-2 py-1.5">
-                  <p className="text-xs font-bold text-gray-500 uppercase">Account</p>
-                  <p className="text-sm font-semibold text-gray-900">{user.full_name || 'User'}</p>
-                  <p className="text-xs text-gray-500">{user.email}</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase">Account</p>
+                  <p className="text-sm font-semibold text-foreground">{user.full_name || 'User'}</p>
+                  <p className="text-xs text-muted-foreground">{user.email}</p>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={toggleTheme} className="cursor-pointer">
@@ -163,12 +165,6 @@ export default function AppLayout() {
                     Settings
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/settings" className="cursor-pointer">
-                    <User className="w-4 h-4 mr-2" />
-                    Manage Account
-                  </Link>
-                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
                   <LogOut className="w-4 h-4 mr-2" />
@@ -176,6 +172,18 @@ export default function AppLayout() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+          {authChecked && !user && (
+            <button
+              onClick={() => base44.auth.redirectToLogin(window.location.href)}
+              className={cn(
+                'h-9 px-3 rounded-full flex items-center gap-1.5 shrink-0 text-xs font-semibold transition-colors',
+                isColoredHeader ? 'bg-white/20 text-white hover:bg-white/30' : 'bg-primary text-primary-foreground hover:bg-primary/90'
+              )}
+            >
+              <LogIn className="w-4 h-4" />
+              Sign in
+            </button>
           )}
         </div>
       </header>

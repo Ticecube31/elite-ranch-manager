@@ -1,3 +1,4 @@
+import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Input } from '@/components/ui/input';
@@ -20,7 +21,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
   const [motherId, setMotherId] = useState('');
   const [motherTagInput, setMotherTagInput] = useState('');
   const [tagNumber, setTagNumber] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState(new Date().toISOString().split('T')[0]);
+  const [dateOfBirth, setDateOfBirth] = useState(todayLocal());
   const [pastureId, setPastureId] = useState('');
   const [notes, setNotes] = useState('');
   const [twin, setTwin] = useState(isTwinDefault);
@@ -34,10 +35,10 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
   const [creatingPasture, setCreatingPasture] = useState(false);
 
   const selectedMother = validMothers.find(m => m.id === motherId);
-  const calfBirthYear = dateOfBirth ? new Date(dateOfBirth).getFullYear() : undefined;
+  const calfBirthYear = dateOfBirth ? parseDate(dateOfBirth).getFullYear() : undefined;
   const selectedSeason = seasons.find(s => s.id === calvingSeasonId);
   const selectedSeasonYear = selectedSeason?.year;
-  const motherBirthYear = selectedMother?.birth_year || (selectedMother?.date_of_birth ? new Date(selectedMother.date_of_birth).getFullYear() : undefined);
+  const motherBirthYear = selectedMother?.birth_year || (selectedMother?.date_of_birth ? parseDate(selectedMother.date_of_birth).getFullYear() : undefined);
   const motherInSameSeasonYear = !!selectedMother && !!motherBirthYear && (motherBirthYear === calfBirthYear || motherBirthYear === selectedSeasonYear);
 
   const findMotherByTag = (tag) =>
@@ -50,7 +51,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
   // Auto-derive calving season from date
   useEffect(() => {
     if (dateOfBirth) {
-      const year = new Date(dateOfBirth).getFullYear();
+      const year = parseDate(dateOfBirth).getFullYear();
       const matched = seasons.find(s => s.year === year);
       if (matched) setCalvingSeasonId(matched.id);
     }
@@ -79,7 +80,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
     }
 
     const animalsWithSameBirthYear = animalsWithSameTag.filter((a) => {
-      const existingBirthYear = a.birth_year || (a.date_of_birth ? new Date(a.date_of_birth).getFullYear() : undefined);
+      const existingBirthYear = a.birth_year || (a.date_of_birth ? parseDate(a.date_of_birth).getFullYear() : undefined);
       return existingBirthYear && birthYear && existingBirthYear === birthYear;
     });
 
@@ -166,7 +167,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
 
     const mother = selectedMother;
     const animal_type = sex === 'Male' ? 'Calf - Steer' : 'Calf - Heifer';
-    const birthYear = dateOfBirth ? new Date(dateOfBirth).getFullYear() : undefined;
+    const birthYear = dateOfBirth ? parseDate(dateOfBirth).getFullYear() : undefined;
 
     setSaving(true);
     await onSave({

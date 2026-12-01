@@ -46,7 +46,7 @@ export default function SortedAnimalsTable() {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: BLUE_LIGHT }}>
       {/* Header */}
-      <div className="sticky top-0 z-20 px-4 h-14 flex items-center justify-between shrink-0" style={{ background: BLUE_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-20 px-4 h-14 flex items-center justify-between shrink-0" style={{ background: BLUE_DARK }}>
         <button
           onClick={() => navigate(`/sorting/${sessionId}`)}
           className="text-white/80 hover:text-white p-2 -ml-2 transition-colors"

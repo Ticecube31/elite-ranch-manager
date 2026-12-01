@@ -1,3 +1,4 @@
+import { todayLocal } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -37,13 +38,13 @@ export default function DataBackupSection({ settings, onSave }) {
     ]);
 
     // Export animals as CSV (main data)
-    downloadBlob(toCSV(animals), `animals-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+    downloadBlob(toCSV(animals), `animals-${todayLocal()}.csv`, 'text/csv');
 
     // Export full JSON backup
     setTimeout(() => {
       downloadBlob(
         JSON.stringify({ animals, sessions, pastures, movements, auditLog, exportDate: new Date().toISOString() }, null, 2),
-        `ranch-backup-${new Date().toISOString().split('T')[0]}.json`,
+        `ranch-backup-${todayLocal()}.json`,
         'application/json'
       );
     }, 400);

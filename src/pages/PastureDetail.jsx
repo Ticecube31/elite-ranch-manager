@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -17,12 +18,12 @@ const TODAY = new Date();
 function getDaysLabel(pasture) {
   const hasAnimals = (pasture.current_herd_count ?? 0) > 0;
   if (hasAnimals && pasture.last_grazed_date) {
-    const days = differenceInDays(TODAY, new Date(pasture.last_grazed_date));
+    const days = differenceInDays(TODAY, parseDate(pasture.last_grazed_date));
     return { label: `${days} days with cows`, active: true };
   }
   const refDate = pasture.rest_start_date || pasture.last_grazed_date;
   if (refDate) {
-    const days = differenceInDays(TODAY, new Date(refDate));
+    const days = differenceInDays(TODAY, parseDate(refDate));
     return { label: `${days} days empty`, active: false };
   }
   return { label: 'No history', active: false };
@@ -114,14 +115,14 @@ export default function PastureDetail() {
 
   const isActive = (pasture.current_herd_count ?? 0) > 0;
   const { label: daysLabel } = getDaysLabel(pasture);
-  const sortedMovements = [...movements].sort((a, b) => new Date(b.move_date) - new Date(a.move_date));
+  const sortedMovements = [...movements].sort((a, b) => parseDate(b.move_date) - parseDate(a.move_date));
 
   return (
     <div className="min-h-screen pb-32" style={{ background: '#d4e8f7' }}>
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <div
-        className="sticky top-0 z-20 px-4 h-14 flex items-center justify-between"
+        className="sticky top-[var(--app-header-h)] z-20 px-4 h-14 flex items-center justify-between"
         style={{ background: '#d4e8f7', borderBottom: '1px solid rgba(0,0,0,0.1)' }}
       >
         <button onClick={() => navigate('/pastures')} className="text-[#1e3a6e]/70 hover:text-[#1e3a6e] p-2 -ml-2">
@@ -198,7 +199,7 @@ export default function PastureDetail() {
           </button>
           <InfoRow icon={MapPin} label="Max Capacity" value={pasture.max_capacity ? `${pasture.max_capacity} head` : null} />
           {pasture.last_grazed_date && (
-            <InfoRow icon={Leaf} label="Last Grazed" value={format(new Date(pasture.last_grazed_date), 'MMM d, yyyy')} />
+            <InfoRow icon={Leaf} label="Last Grazed" value={format(parseDate(pasture.last_grazed_date), 'MMM d, yyyy')} />
           )}
         </div>
 
@@ -231,7 +232,7 @@ export default function PastureDetail() {
                      {m.move_reason && <p className="text-xs font-semibold" style={{ color: 'rgba(255,255,255,0.65)' }}>{m.move_reason}</p>}
                   </div>
                   <span className="text-xs shrink-0" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                    {m.move_date ? format(new Date(m.move_date), 'MMM d, yy') : '—'}
+                    {m.move_date ? format(parseDate(m.move_date), 'MMM d, yy') : '—'}
                   </span>
                 </div>
               ))}

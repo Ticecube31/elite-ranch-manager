@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
@@ -15,14 +16,14 @@ function getDaysValue(pasture, isActive) {
   if (isActive) {
     // Days since the pasture was last grazed (i.e. animals moved in)
     if (pasture.last_grazed_date) {
-      return differenceInDays(TODAY, new Date(pasture.last_grazed_date));
+      return differenceInDays(TODAY, parseDate(pasture.last_grazed_date));
     }
     return 0;
   } else {
     // Days since cows left (rest_start_date) or since last_grazed_date
     const refDate = pasture.rest_start_date || pasture.last_grazed_date;
     if (refDate) {
-      return differenceInDays(TODAY, new Date(refDate));
+      return differenceInDays(TODAY, parseDate(refDate));
     }
     return 0;
   }

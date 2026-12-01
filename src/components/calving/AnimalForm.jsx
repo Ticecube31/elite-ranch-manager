@@ -1,3 +1,4 @@
+import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,7 +46,7 @@ function MotherInput({ validMothers, motherId, motherTagInput, onSelect, onInput
                 <span className="ml-2 text-sm text-gray-500">{m.animal_type}</span>
                 {m.birth_year && <span className="ml-2 text-xs text-gray-400">born {m.birth_year}</span>}
                 {m.date_of_birth && !m.birth_year && (
-                  <span className="ml-2 text-xs text-gray-400">born {new Date(m.date_of_birth).getFullYear()}</span>
+                  <span className="ml-2 text-xs text-gray-400">born {parseDate(m.date_of_birth).getFullYear()}</span>
                 )}
               </button>
             ))}
@@ -57,7 +58,7 @@ function MotherInput({ validMothers, motherId, motherTagInput, onSelect, onInput
           ✓ {selectedMother.animal_type} #{selectedMother.tag_number}
           {(selectedMother.birth_year || selectedMother.date_of_birth) && (
             <span className="ml-1 text-gray-400">
-              — born {selectedMother.birth_year || new Date(selectedMother.date_of_birth).getFullYear()}
+              — born {selectedMother.birth_year || parseDate(selectedMother.date_of_birth).getFullYear()}
             </span>
           )}
         </p>
@@ -76,7 +77,7 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
     animal_type: '',
     mother_id: '',
     mother_animal_number: '',
-    date_of_birth: new Date().toISOString().split('T')[0],
+    date_of_birth: todayLocal(),
     status: 'Alive',
     notes: '',
     photo_url: '',
@@ -110,7 +111,7 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
   // Auto-derive birth_year and calving_season_id from date_of_birth
   useEffect(() => {
     if (form.date_of_birth) {
-      const year = new Date(form.date_of_birth).getFullYear();
+      const year = parseDate(form.date_of_birth).getFullYear();
       const matchedSeason = seasons.find(s => s.year === year);
       setForm(prev => ({
         ...prev,
@@ -147,9 +148,9 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
     );
 
     if (animalsWithSameTag.length > 0) {
-      const formBirthYear = form.date_of_birth ? new Date(form.date_of_birth).getFullYear() : undefined;
+      const formBirthYear = form.date_of_birth ? parseDate(form.date_of_birth).getFullYear() : undefined;
       const animalsWithSameBirthYear = animalsWithSameTag.filter((a) => {
-        const existingBirthYear = a.birth_year || (a.date_of_birth ? new Date(a.date_of_birth).getFullYear() : undefined);
+        const existingBirthYear = a.birth_year || (a.date_of_birth ? parseDate(a.date_of_birth).getFullYear() : undefined);
         return existingBirthYear && formBirthYear && existingBirthYear === formBirthYear;
       });
 
@@ -191,7 +192,7 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
     await onSave({
       ...form,
       tag_number: form.tag_number.trim(),
-      birth_year:   form.date_of_birth ? new Date(form.date_of_birth).getFullYear() : undefined,
+      birth_year:   form.date_of_birth ? parseDate(form.date_of_birth).getFullYear() : undefined,
       is_archived:  ['Sold', 'Died'].includes(form.status),
     });
     setSaving(false);

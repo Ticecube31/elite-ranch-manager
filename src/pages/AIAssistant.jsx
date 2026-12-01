@@ -19,13 +19,17 @@ export default function AIAssistant() {
 
     const history = messages.map(m => `${m.role === 'user' ? 'Rancher' : 'Assistant'}: ${m.content}`).join('\n');
 
-    const res = await base44.integrations.Core.InvokeLLM({
+    try {
+      const res = await base44.integrations.Core.InvokeLLM({
       prompt: `You are the AI Ranch Assistant for "Elite Ranch Manager" app. You help ranchers with cattle management, calving, sorting, pasture rotation, animal health, and using this app. Be practical, friendly, and use simple ranch language. Keep answers concise.\n\nConversation so far:\n${history}\n\nRancher: ${input}\n\nAssistant:`,
       add_context_from_internet: true,
     });
-
-    setMessages(prev => [...prev, { role: 'assistant', content: res }]);
-    setLoading(false);
+      setMessages(prev => [...prev, { role: 'assistant', content: typeof res === 'string' ? res : JSON.stringify(res) }]);
+    } catch {
+      setMessages(prev => [...prev, { role: 'assistant', content: "Sorry, I couldn't reach the assistant. Check your connection and try again." }]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const suggestions = [
@@ -36,7 +40,7 @@ export default function AIAssistant() {
   ];
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)] max-w-2xl mx-auto">
+    <div className="flex flex-col h-[calc(100dvh-8rem)] max-w-2xl mx-auto">
       {/* Header */}
       <div className="px-4 pt-6 pb-4">
         <div className="flex items-center gap-3">

@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MapContainer, TileLayer, Polygon, Marker, Tooltip, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -32,12 +33,12 @@ const ACTIVE_COLORS = ['#22c55e', '#3b82f6', '#f97316', '#a855f7', '#ef4444', '#
 function getDaysLabel(pasture) {
   const hasAnimals = (pasture.current_herd_count ?? 0) > 0;
   if (hasAnimals && pasture.last_grazed_date) {
-    const days = differenceInDays(TODAY, new Date(pasture.last_grazed_date));
+    const days = differenceInDays(TODAY, parseDate(pasture.last_grazed_date));
     return `${days}d w/ cows`;
   }
   const refDate = pasture.last_grazed_date;
   if (refDate) {
-    const days = differenceInDays(TODAY, new Date(refDate));
+    const days = differenceInDays(TODAY, parseDate(refDate));
     return `${days}d empty`;
   }
   return 'No history';

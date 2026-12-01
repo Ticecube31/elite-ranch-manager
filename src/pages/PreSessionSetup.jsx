@@ -116,7 +116,7 @@ export default function PreSessionSetup() {
     <div className="min-h-screen flex flex-col" style={{ background: BLUE_BG }}>
 
       {/* ── Header ──────────────────────────────────────────── */}
-      <div className="sticky top-0 z-20 shrink-0 flex items-center justify-between px-4 h-14" style={{ background: BLUE_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-20 shrink-0 flex items-center justify-between px-4 h-14" style={{ background: BLUE_DARK }}>
         <button onClick={() => navigate('/sorting')} className="text-white/80 hover:text-white p-2 -ml-2">
           <ArrowLeft className="w-6 h-6" />
         </button>

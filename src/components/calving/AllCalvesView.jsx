@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { ArrowLeft, Download, X, ChevronRight, ChevronDown } from 'lucide-react';
@@ -51,9 +52,9 @@ function CalfDetailSheet({ calf, pastures, onClose, onEditCalf }) {
           {calf.sex === 'Male' ? '♂' : '♀'} {calf.sex} · {calf.animal_type}
         </div>
         {[
-          { label: 'Calf Tag #',   value: `#${calf.animal_number}` },
+          { label: 'Calf Tag #',   value: `#${calf.tag_number}` },
           { label: 'Mother Tag #', value: calf.mother_animal_number ? `#${calf.mother_animal_number}` : '—' },
-          { label: 'Date Tagged',  value: calf.date_of_birth ? format(new Date(calf.date_of_birth), 'MMMM d, yyyy') : '—' },
+          { label: 'Date Tagged',  value: calf.date_of_birth ? format(parseDate(calf.date_of_birth), 'MMMM d, yyyy') : '—' },
           { label: 'Location',     value: pasture?.pasture_name || 'Unknown' },
           { label: 'Status',       value: calf.status || 'Alive' },
           { label: 'Created By',   value: calf.created_by || '—' },
@@ -183,7 +184,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
       <PullToRefreshIndicator pullDistance={pullDistance} threshold={threshold} isRefreshing={isRefreshing} />
 
       {/* ── Header ─────────────────────────────────────── */}
-      <div className="sticky top-0 z-10 shrink-0" style={{ background: GREEN_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-10 shrink-0" style={{ background: GREEN_DARK }}>
         <div className="flex items-center justify-between px-4 h-14">
           <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />
@@ -387,7 +388,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       {a.date_of_birth && (
                         <span className="text-xs text-gray-400 font-medium">
-                          {format(new Date(a.date_of_birth), 'MMM d, yyyy')}
+                          {format(parseDate(a.date_of_birth), 'MMM d, yyyy')}
                         </span>
                       )}
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${

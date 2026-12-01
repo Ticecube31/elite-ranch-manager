@@ -237,7 +237,7 @@ export default function CalvingSeason() {
     return (
       <div className="min-h-screen pb-[60px] bg-background">
         {/* Form Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14 border-b border-green-200"
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200"
           style={{ background: GREEN_DARK }}>
           <button onClick={() => setView('main')} className="text-white/80 hover:text-white p-2 -ml-2">
             <X className="w-6 h-6" />
@@ -294,7 +294,7 @@ export default function CalvingSeason() {
   if (view === 'edit-animal' && editAnimal) {
     return (
       <div className="min-h-screen pb-[60px] bg-background">
-        <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14 border-b border-green-200"
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200"
           style={{ background: GREEN_DARK }}>
           <button onClick={() => { setView('main'); setEditAnimal(null); }} className="text-white/80 hover:text-white p-2 -ml-2">
             <X className="w-6 h-6" />
@@ -333,7 +333,7 @@ export default function CalvingSeason() {
     <div className="min-h-screen pb-[60px] bg-background">
 
       {/* ── Season Header Bar ────────────────────────────── */}
-      <div className="sticky top-0 z-10 px-4 py-3 shadow-md flex items-center justify-between" style={{ background: GREEN_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-10 px-4 py-3 shadow-md flex items-center justify-between" style={{ background: GREEN_DARK }}>
         <div className="flex-1">
           <p className="text-white/70 text-xs font-semibold uppercase tracking-wider">Calving Season</p>
           <button

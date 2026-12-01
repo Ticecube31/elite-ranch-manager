@@ -1,3 +1,4 @@
+import { todayLocal } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,7 @@ import { toast } from 'sonner';
 export default function MoveAnimalsSheet({ open, onOpenChange, pasture, onDone }) {
   const [targetPastureId, setTargetPastureId] = useState('');
   const [headCount, setHeadCount] = useState('');
-  const [moveDate, setMoveDate] = useState(new Date().toISOString().split('T')[0]);
+  const [moveDate, setMoveDate] = useState(todayLocal());
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
 

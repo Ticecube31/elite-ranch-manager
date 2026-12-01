@@ -247,7 +247,7 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: PURPLE_BG }}>
       {/* Header */}
-      <div className="sticky top-0 z-30 shrink-0" style={{ background: PURPLE_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-30 shrink-0" style={{ background: PURPLE_DARK }}>
         <div className="flex items-center justify-between px-4 h-14">
           <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />

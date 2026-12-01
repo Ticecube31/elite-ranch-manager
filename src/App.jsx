@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster"
+import { Toaster as SonnerToaster } from 'sonner'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
@@ -107,6 +108,7 @@ function App() {
           </ThemeProvider>
         </Router>
         <Toaster />
+        <SonnerToaster position="top-center" richColors closeButton />
       </QueryClientProvider>
     </AuthProvider>
   )

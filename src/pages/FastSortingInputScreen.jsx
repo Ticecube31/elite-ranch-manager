@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -135,7 +136,7 @@ export default function FastSortingInputScreen() {
   const getCowBirthYear = (animal) => {
     if (!animal) return 'Unknown';
     if (animal.birth_year) return animal.birth_year;
-    if (animal.date_of_birth) return new Date(animal.date_of_birth).getFullYear();
+    if (animal.date_of_birth) return parseDate(animal.date_of_birth).getFullYear();
     return 'Unknown';
   };
 
@@ -263,7 +264,7 @@ export default function FastSortingInputScreen() {
     <div className="min-h-screen flex flex-col pb-4" style={{ background: BLUE_LIGHT }}>
 
       {/* ── HEADER ──────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-20 shrink-0 px-4 h-14 flex items-center justify-between" style={{ background: BLUE_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-20 shrink-0 px-4 h-14 flex items-center justify-between" style={{ background: BLUE_DARK }}>
         <button
           onClick={() => setShowExitConfirm(true)}
           className="text-white/80 hover:text-white p-2 -ml-2 transition-colors"

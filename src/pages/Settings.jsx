@@ -89,7 +89,7 @@ export default function Settings() {
       </div>
 
       {/* Tab Bar */}
-      <div className="sticky top-14 z-30 bg-background/95 backdrop-blur border-b border-border px-4">
+      <div className="sticky top-[var(--app-header-h)] z-30 bg-background/95 backdrop-blur border-b border-border px-4">
         <div className="flex gap-1 overflow-x-auto no-scrollbar py-2">
           {TABS.map(({ id, icon: Icon, label }) => (
             <button

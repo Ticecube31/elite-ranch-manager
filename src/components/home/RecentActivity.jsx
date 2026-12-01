@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { ArrowRight } from 'lucide-react';
 
-const typeEmoji = { Cow: '🐮', Heifer: '🐮', Calf: '🐄', Bull: '🐂', Steer: '🐂' };
+const typeEmoji = { Cow: '🐮', '1st Calf Heifer': '🐮', 'Calf - Heifer': '🐄', 'Calf - Steer': '🐄', Bull: '🐂' };
 const sexColor  = { Male: 'text-blue-600 bg-blue-50', Female: 'text-pink-600 bg-pink-50' };
 
 export default function RecentActivity({ animals, sessions }) {
@@ -38,7 +38,7 @@ export default function RecentActivity({ animals, sessions }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-foreground">#{item.animal_number}</span>
+                    <span className="font-bold text-sm text-foreground">#{item.tag_number}</span>
                     <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sexColor[item.sex] ?? 'text-muted-foreground bg-muted'}`}>
                       {item.sex}
                     </span>

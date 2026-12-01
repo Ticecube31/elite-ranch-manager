@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { CalvingAIContext } from '@/components/layout/AppLayout';
 import { base44 } from '@/api/base44Client';
@@ -194,7 +195,7 @@ export default function HerdManagement() {
     events.sort((a, b) => {
       if (!a.date) return 1;
       if (!b.date) return -1;
-      return new Date(b.date) - new Date(a.date);
+      return parseDate(b.date) - parseDate(a.date);
     });
     return events;
   };
@@ -235,7 +236,7 @@ export default function HerdManagement() {
   if (view === 'edit' && selectedAnimal) {
     return (
       <div className="min-h-screen" style={{ background: PURPLE_BG }}>
-        <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14 border-b"
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b"
           style={{ background: PURPLE_DARK }}>
           <button onClick={() => setView('detail')} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />
@@ -262,7 +263,7 @@ export default function HerdManagement() {
     const mother = animals.find(a => a.tag_number === selectedAnimal.mother_animal_number);
     return (
       <div className="min-h-screen" style={{ background: PURPLE_BG }}>
-        <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14"
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14"
           style={{ background: PURPLE_DARK }}>
           <button onClick={() => setView('all-animals')} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />
@@ -291,7 +292,7 @@ export default function HerdManagement() {
                 {selectedAnimal.date_of_birth && (
                   <div className="rounded-xl p-3" style={{ background: PURPLE_LIGHT }}>
                     <p className="text-xs text-gray-400">Date of Birth</p>
-                    <p className="font-semibold mt-0.5">{format(new Date(selectedAnimal.date_of_birth), 'MMM d, yyyy')}</p>
+                    <p className="font-semibold mt-0.5">{format(parseDate(selectedAnimal.date_of_birth), 'MMM d, yyyy')}</p>
                   </div>
                 )}
                 {getPastureName(selectedAnimal.pasture_id) && (
@@ -345,7 +346,7 @@ export default function HerdManagement() {
                     </span>
                     <div>
                       <p className="text-sm font-medium text-gray-800">{ev.label}</p>
-                      {ev.date && <p className="text-xs text-gray-400 mt-0.5">{format(new Date(ev.date), 'MMM d, yyyy')}</p>}
+                      {ev.date && <p className="text-xs text-gray-400 mt-0.5">{format(parseDate(ev.date), 'MMM d, yyyy')}</p>}
                     </div>
                   </div>
                 ))}
@@ -362,7 +363,7 @@ export default function HerdManagement() {
     return (
       <div className="min-h-screen pb-[60px] bg-background" ref={scrollableRef}>
         <PullToRefreshIndicator pullDistance={pullDistance} threshold={threshold} isRefreshing={isRefreshing} />
-        <div className="sticky top-0 z-10" style={{ background: PURPLE_DARK }}>
+        <div className="sticky top-[var(--app-header-h)] z-10" style={{ background: PURPLE_DARK }}>
           <div className="flex items-center justify-between px-4 h-14">
             <button onClick={() => setView('dashboard')} className="text-white/80 hover:text-white p-2 -ml-2">
               <ArrowLeft className="w-6 h-6" />
@@ -452,7 +453,7 @@ export default function HerdManagement() {
                     </div>
                     <p className="text-sm text-gray-500 mt-0.5">{animal.animal_type} · {animal.sex}</p>
                     {animal.date_of_birth && (
-                      <p className="text-xs text-gray-400 mt-0.5">Born: {format(new Date(animal.date_of_birth), 'MMM d, yyyy')}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">Born: {format(parseDate(animal.date_of_birth), 'MMM d, yyyy')}</p>
                     )}
                     {getPastureName(animal.pasture_id) && (
                       <p className="text-xs text-gray-400 mt-0.5">📍 {getPastureName(animal.pasture_id)}</p>
@@ -473,7 +474,6 @@ export default function HerdManagement() {
 
       {/* Header */}
       <div className="px-4 pt-6 pb-5" style={{ background: `linear-gradient(135deg, ${PURPLE_DARK}, ${PURPLE})` }}>
-        <p className="text-white/60 text-xs font-semibold uppercase tracking-widest">Phase 5</p>
         <h1 className="font-heading font-black text-white text-3xl leading-tight mt-0.5">Herd Management</h1>
         <p className="text-white/70 text-sm mt-1">{total} animals total</p>
       </div>

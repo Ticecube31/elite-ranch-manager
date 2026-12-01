@@ -1,3 +1,4 @@
+import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
@@ -28,9 +29,9 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
     if (!dateRangeStart && !dateRangeEnd) return calfList;
     return calfList.filter(c => {
       if (!c.date_of_birth) return false;
-      const d = new Date(c.date_of_birth);
-      const start = dateRangeStart ? new Date(dateRangeStart) : new Date('2000-01-01');
-      const end = dateRangeEnd ? new Date(dateRangeEnd) : new Date('2100-12-31');
+      const d = parseDate(c.date_of_birth);
+      const start = dateRangeStart ? parseDate(dateRangeStart) : new Date('2000-01-01');
+      const end = dateRangeEnd ? parseDate(dateRangeEnd) : new Date('2100-12-31');
       return d >= start && d <= end;
     });
   }, [calfList, dateRangeStart, dateRangeEnd]);
@@ -68,7 +69,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
     const weekMap = {};
     filteredCalves.forEach(c => {
       if (c.date_of_birth) {
-        const d = new Date(c.date_of_birth);
+        const d = parseDate(c.date_of_birth);
         const week = getWeek(d);
         const year = d.getFullYear();
         const key = `Week ${week}`;
@@ -83,7 +84,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
     const monthMap = {};
     filteredCalves.forEach(c => {
       if (c.date_of_birth) {
-        const d = new Date(c.date_of_birth);
+        const d = parseDate(c.date_of_birth);
         const month = format(d, 'MMM');
         monthMap[month] = (monthMap[month] || 0) + 1;
       }
@@ -126,7 +127,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
   const handleExportExcel = () => {
     const headers = ['Calf #', 'Mother #', 'Sex', 'Date Tagged', 'Week', 'Month', 'Location', 'Status', 'Twin Flag'];
     const rows = filteredCalves.map(c => {
-      const d = c.date_of_birth ? new Date(c.date_of_birth) : null;
+      const d = c.date_of_birth ? parseDate(c.date_of_birth) : null;
       const week = d ? `Week ${getWeek(d)}` : '';
       const month = d ? format(d, 'MMM') : '';
       const locName = c.pasture_id 
@@ -231,7 +232,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
   if (totalCalves === 0 && dateRangeStart === '' && dateRangeEnd === '') {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: GREEN_BG }}>
-        <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14 border-b border-green-200" style={{ background: GREEN_DARK }}>
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200" style={{ background: GREEN_DARK }}>
           <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />
           </button>
@@ -253,7 +254,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
     <div className="min-h-screen flex flex-col pb-32" style={{ background: GREEN_BG }}>
 
       {/* Header */}
-      <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14 border-b border-green-200" style={{ background: GREEN_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200" style={{ background: GREEN_DARK }}>
         <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
           <ArrowLeft className="w-6 h-6" />
         </button>
