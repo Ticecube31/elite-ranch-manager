@@ -14,6 +14,10 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 
+// The full-screen editor keeps its controls clear of the iPhone notch and home bar.
+const BELOW_NOTCH = (rem) => `calc(env(safe-area-inset-top, 0px) + ${rem}rem)`;
+const ABOVE_HOME_BAR = (rem) => `calc(var(--bottom-inset, 0px) + ${rem}rem)`;
+
 function createSvgIcon(emoji, size = 24, hasLabel = false) {
   return L.divIcon({
     html: `<div style="font-size:${hasLabel ? size * 0.65 : size}px;line-height:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.6));text-align:center;">${emoji}</div>`,
@@ -66,13 +70,15 @@ function AddressSearch() {
       } else {
         toast.error('Location not found');
       }
+    } catch {
+      toast.error('Address search needs a connection');
     } finally {
       setSearching(false);
     }
   };
 
   return (
-    <div className="absolute bottom-4 right-3 z-[1001] flex flex-col items-end gap-2">
+    <div className="absolute right-3 z-[1001] flex flex-col items-end gap-2" style={{ bottom: ABOVE_HOME_BAR(1) }}>
       {open && (
         <form onSubmit={handleSearch} className="flex gap-2">
           <input
@@ -96,6 +102,7 @@ function AddressSearch() {
       )}
       <button
         onClick={() => setOpen(o => !o)}
+        aria-label="Search for an address"
         className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg text-white text-lg"
         style={{ background: '#1E5F8E' }}
       >
@@ -177,8 +184,11 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
   const handleSave = async () => {
     if (drawPoints.length < 3) { toast.error('Draw at least 3 points'); return; }
     setSaving(true);
-    await onSave(drawPoints);
-    setSaving(false);
+    try {
+      await onSave(drawPoints);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleMarkerSaveName = async (newName) => {
@@ -224,7 +234,7 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
   return (
     <div className="fixed inset-0 z-[9000]" style={{ background: '#000' }}>
       {/* Top bar */}
-      <div className="absolute top-0 left-0 right-0 z-[9100] flex items-center gap-2 p-3 safe-top">
+      <div className="absolute top-0 left-0 right-0 z-[9100] flex items-center gap-2 px-3 pb-3" style={{ paddingTop: BELOW_NOTCH(0.75) }}>
         {/* View toggle */}
         <div className="flex rounded-xl overflow-hidden border border-white/20 shadow-lg">
           {['satellite', 'outlines'].map(v => (
@@ -267,6 +277,7 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
               </button>
               <button
                 onClick={onCancel}
+                aria-label="Close map"
                 className="h-9 px-3 rounded-xl text-xs font-bold text-white shadow-lg"
                 style={{ background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.2)' }}
               >
@@ -281,6 +292,7 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
               </span>
               <button
                 onClick={() => { setPinType(null); setMode('draw'); }}
+                aria-label="Stop placing"
                 className="h-9 px-3 rounded-xl text-xs font-bold text-white shadow-lg"
                 style={{ background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.2)' }}
               >
@@ -293,7 +305,7 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
 
       {/* Instruction banner */}
       {mode === 'draw' && (
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-[9100]">
+        <div className="absolute left-1/2 -translate-x-1/2 z-[9100]" style={{ top: BELOW_NOTCH(4.25) }}>
           <div className="bg-black/70 text-white text-xs font-bold px-4 py-2 rounded-full whitespace-nowrap">
             {drawPoints.length === 0
               ? 'Tap the map to start drawing the boundary'
@@ -320,7 +332,7 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
 
       {/* Pin type selector (bottom sheet) */}
       {mode === 'pin-select' && (
-        <div className="absolute bottom-6 left-4 right-4 z-[9100]">
+        <div className="absolute left-4 right-4 z-[9100]" style={{ bottom: ABOVE_HOME_BAR(1) }}>
           <div className="bg-card rounded-3xl shadow-2xl p-5">
             <h3 className="font-heading font-bold text-base text-foreground mb-3">What are you pinning?</h3>
             <div className="grid grid-cols-3 gap-2 mb-3">
@@ -437,6 +449,7 @@ export default function PastureDrawMap({ pasture }) {
   const hasGeometry = pasture.geometry?.length > 2;
   const [drawing, setDrawing] = useState(false);
   const [drawInitialMode, setDrawInitialMode] = useState('draw');
+  const needsPins = hasGeometry && (pasture.water_sources || []).some(ws => ws.lat == null || ws.lng == null);
 
   const handleSave = async (drawPoints) => {
     await base44.entities.Pastures.update(pasture.id, { geometry: drawPoints });
@@ -461,27 +474,27 @@ export default function PastureDrawMap({ pasture }) {
       )}
 
       {/* Card (always visible in detail page) */}
-      <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid rgba(255,255,255,0.25)' }}>
+      <div className="rounded-2xl overflow-hidden bg-card border border-border">
         {/* Header */}
-        <div className="px-4 py-3 flex items-center justify-between" style={{ background: 'rgba(255,255,255,0.12)' }}>
-          <div className="flex items-center gap-2">
+        <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-border">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="text-lg">🗺️</span>
-            <p className="font-heading font-bold text-white text-sm">Pasture Boundary</p>
+            <p className="font-heading font-bold text-foreground text-sm truncate">Pasture Boundary</p>
           </div>
-          <div className="flex gap-2">
-            {hasGeometry && (pasture.water_sources || []).some(ws => ws.lat == null || ws.lng == null) && (
+          <div className="flex gap-2 shrink-0">
+            {needsPins && (
               <button
                 onClick={() => { setDrawInitialMode('pin-select'); setDrawing(true); }}
-                className="h-8 px-3 rounded-xl text-xs font-bold"
-                style={{ background: 'rgba(234,179,8,0.3)', border: '1px solid rgba(234,179,8,0.6)', color: '#fcd34d' }}
+                className="h-8 px-3 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-900/50 dark:text-amber-100 dark:border-amber-700"
               >
                 📍 Add Pins
               </button>
             )}
             <button
               onClick={() => { setDrawInitialMode('draw'); setDrawing(true); }}
-              className="h-8 px-3 rounded-xl text-xs font-bold text-white"
-              style={{ background: hasGeometry ? 'rgba(255,255,255,0.15)' : 'linear-gradient(135deg,#1565c0,#1976d2)' }}
+              className={hasGeometry
+                ? 'h-8 px-3 rounded-xl text-xs font-bold bg-muted text-foreground border border-border'
+                : 'h-8 px-3 rounded-xl text-xs font-bold bg-primary text-primary-foreground'}
             >
               {hasGeometry ? '✏️ Redraw' : '✏️ Draw Boundary'}
             </button>
@@ -490,10 +503,10 @@ export default function PastureDrawMap({ pasture }) {
 
         {/* No boundary yet */}
         {!hasGeometry && (
-          <div className="flex flex-col items-center gap-2 py-8" style={{ background: 'rgba(255,255,255,0.06)' }}>
+          <div className="flex flex-col items-center gap-2 py-8 px-4 bg-muted/40">
             <span className="text-4xl">📍</span>
-            <p className="font-heading font-bold text-white text-sm">No boundary drawn yet</p>
-            <p className="text-xs text-center" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            <p className="font-heading font-bold text-foreground text-sm">No boundary drawn yet</p>
+            <p className="text-xs text-center text-muted-foreground">
               Tap "Draw Boundary" to outline this pasture on the map
             </p>
           </div>

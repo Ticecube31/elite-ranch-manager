@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { differenceInDays, format } from 'date-fns';
-import { ArrowLeft, Edit2, ArrowRightLeft, Plus, MapPin, Droplets, Fence, Leaf, FileText, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Edit2, ArrowRightLeft, Plus, MapPin, Droplets, Leaf, FileText, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import PastureEditSheet from '@/components/pastures/PastureEditSheet';
@@ -29,28 +29,31 @@ function getDaysLabel(pasture) {
   return { label: 'No history', active: false };
 }
 
+// Shown on the dark status card, so both styles are light-on-dark in every theme.
 function StatusBadge({ status }) {
-  const map = {
-    Active: { bg: 'rgba(25,118,210,0.8)', text: 'Active' },
-    Inactive: { bg: 'rgba(255,255,255,0.12)', text: 'Inactive' },
-  };
-  const s = map[status] || map.Inactive;
+  const active = status === 'Active';
   return (
-    <span className="text-xs font-bold px-2.5 py-1 rounded-full text-white" style={{ background: s.bg }}>
-      {s.text}
+    <span className={`text-xs font-bold px-2.5 py-1 rounded-full text-white ${active ? 'bg-white/25' : 'bg-black/25'}`}>
+      {active ? 'Active' : 'Inactive'}
     </span>
   );
 }
 
-function InfoRow({ icon: IconComp, label, value }) {
+function IconTile({ icon: IconComp }) {
+  return (
+    <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-primary/10 text-primary">
+      <IconComp className="w-4 h-4" />
+    </div>
+  );
+}
+
+function InfoRow({ icon, label, value }) {
   if (!value && value !== 0) return null;
   return (
-    <div className="flex items-center gap-3 py-3 last:border-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.15)' }}>
-        <IconComp className="w-4 h-4" style={{ color: 'rgba(255,255,255,0.8)' }} />
-      </div>
-      <span className="text-sm flex-1" style={{ color: 'rgba(255,255,255,0.8)' }}>{label}</span>
-      <span className="text-sm font-semibold text-white">{value}</span>
+    <div className="flex items-center gap-3 py-3 border-b border-border last:border-0">
+      <IconTile icon={icon} />
+      <span className="text-sm flex-1 text-muted-foreground">{label}</span>
+      <span className="text-sm font-semibold text-foreground">{value}</span>
     </div>
   );
 }
@@ -91,6 +94,7 @@ export default function PastureDetail() {
   const deleteMutation = useMutation({
     mutationFn: () => base44.entities.Pastures.delete(id),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pastures'] });
       toast.success('Pasture deleted');
       navigate('/pastures');
     },
@@ -98,16 +102,16 @@ export default function PastureDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--background))' }}>
-        <div className="w-8 h-8 border-4 border-blue-300 border-t-blue-500 rounded-full animate-spin" />
+      <div className="min-h-[60vh] flex items-center justify-center bg-background">
+        <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!pasture) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: 'hsl(var(--background))' }}>
-        <p className="font-heading font-bold text-xl text-white">Pasture not found</p>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 bg-background">
+        <p className="font-heading font-bold text-xl text-foreground">Pasture not found</p>
         <Button variant="outline" onClick={() => navigate('/pastures')}>Back to Pastures</Button>
       </div>
     );
@@ -116,20 +120,19 @@ export default function PastureDetail() {
   const isActive = (pasture.current_herd_count ?? 0) > 0;
   const { label: daysLabel } = getDaysLabel(pasture);
   const sortedMovements = [...movements].sort((a, b) => parseDate(b.move_date) - parseDate(a.move_date));
+  const waterSources = pasture.water_sources || [];
+  const unpinned = waterSources.filter(ws => ws.lat == null || ws.lng == null).length;
 
   return (
-    <div className="min-h-screen pb-32" style={{ background: 'hsl(var(--background))' }}>
+    <div className="min-h-screen pb-28 bg-background">
 
-      {/* ── Header ─────────────────────────────────────────────── */}
-      <div
-        className="sticky top-[var(--app-header-h)] z-20 px-4 h-14 flex items-center justify-between"
-        style={{ background: 'hsl(var(--background))', borderBottom: '1px solid rgba(0,0,0,0.1)' }}
-      >
-        <button onClick={() => navigate('/pastures')} className="text-[hsl(var(--foreground))]/70 hover:text-[hsl(var(--foreground))] p-2 -ml-2">
+      {/* ── Header ───────────────────────────────────────────────────── */}
+      <div className="sticky top-[var(--app-header-h)] z-20 px-4 h-14 flex items-center justify-between bg-background border-b border-border">
+        <button onClick={() => navigate('/pastures')} aria-label="Back to pastures" className="text-foreground/70 hover:text-foreground p-2 -ml-2">
           <ArrowLeft className="w-6 h-6" />
         </button>
-        <p className="font-heading font-bold text-[hsl(var(--foreground))] text-lg truncate max-w-[60%] text-center">{pasture.pasture_name}</p>
-        <button onClick={() => setShowEdit(true)} className="text-[hsl(var(--foreground))]/70 hover:text-[hsl(var(--foreground))] p-2 -mr-2">
+        <p className="font-heading font-bold text-foreground text-lg truncate max-w-[60%] text-center">{pasture.pasture_name}</p>
+        <button onClick={() => setShowEdit(true)} aria-label="Edit pasture" className="text-foreground/70 hover:text-foreground p-2 -mr-2">
           <Edit2 className="w-5 h-5" />
         </button>
       </div>
@@ -139,7 +142,11 @@ export default function PastureDetail() {
         {/* ── Current Status ─────────────────────────────────────── */}
         <div
           className="rounded-2xl p-5 text-white"
-          style={{ background: isActive ? 'linear-gradient(135deg,hsl(var(--primary-deep)),hsl(var(--primary)))' : 'linear-gradient(135deg,hsl(var(--foreground)),hsl(var(--primary-deep)))', border: isActive ? '1px solid rgba(100,160,255,0.5)' : '1px solid rgba(255,255,255,0.2)' }}
+          style={{
+            background: isActive
+              ? 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))'
+              : 'linear-gradient(135deg, hsl(150 15% 20%), hsl(var(--primary-deep)))',
+          }}
         >
           <div className="flex items-center justify-between mb-3">
             <StatusBadge status={pasture.status} />
@@ -157,7 +164,7 @@ export default function PastureDetail() {
               </div>
               <div className="h-2 rounded-full bg-white/20">
                 <div
-                  className="h-2 rounded-full bg-card transition-all"
+                  className="h-2 rounded-full bg-white transition-all"
                   style={{ width: `${Math.min(100, ((pasture.current_herd_count ?? 0) / pasture.max_capacity) * 100)}%` }}
                 />
               </div>
@@ -166,35 +173,24 @@ export default function PastureDetail() {
         </div>
 
         {/* ── Pasture Information ────────────────────────────────── */}
-        <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.25)', border: '1px solid rgba(255,255,255,0.35)' }}>
-          <h2 className="font-heading font-bold text-base text-white mb-1">Pasture Information</h2>
+        <div className="rounded-2xl p-4 bg-card border border-border">
+          <h2 className="font-heading font-bold text-base text-foreground mb-1">Pasture Information</h2>
           <InfoRow icon={MapPin} label="Acreage" value={pasture.acreage ? `${pasture.acreage} acres` : null} />
           {/* Water Sources row — tappable */}
           <button
             onClick={() => setShowWater(true)}
-            className="w-full flex items-center gap-3 py-3 last:border-0 text-left"
-            style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+            className="w-full flex items-center gap-3 py-3 border-b border-border last:border-0 text-left"
           >
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.15)' }}>
-              <Droplets className="w-4 h-4" style={{ color: 'rgba(255,255,255,0.8)' }} />
-            </div>
-            <span className="text-sm flex-1 font-semibold" style={{ color: 'rgba(255,255,255,0.95)' }}>Water Sources</span>
+            <IconTile icon={Droplets} />
+            <span className="text-sm flex-1 font-semibold text-foreground">Water Sources</span>
             <div className="flex items-center gap-1">
-              {(() => {
-                const sources = pasture.water_sources || [];
-                const unpinned = sources.filter(ws => ws.lat == null || ws.lng == null).length;
-                return (
-                  <>
-                    <span className="text-sm font-semibold text-white">{sources.length}</span>
-                    {unpinned > 0 && (
-                      <span className="text-xs font-bold px-1.5 py-0.5 rounded-full ml-1" style={{ background: 'rgba(234,179,8,0.25)', color: '#fcd34d' }}>
-                        {unpinned} unpinned
-                      </span>
-                    )}
-                    <ChevronRight className="w-4 h-4 ml-1" style={{ color: 'rgba(255,255,255,0.4)' }} />
-                  </>
-                );
-              })()}
+              <span className="text-sm font-semibold text-foreground">{waterSources.length}</span>
+              {unpinned > 0 && (
+                <span className="text-xs font-bold px-1.5 py-0.5 rounded-full ml-1 bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-100">
+                  {unpinned} unpinned
+                </span>
+              )}
+              <ChevronRight className="w-4 h-4 ml-1 text-muted-foreground" />
             </div>
           </button>
           <InfoRow icon={MapPin} label="Max Capacity" value={pasture.max_capacity ? `${pasture.max_capacity} head` : null} />
@@ -203,35 +199,35 @@ export default function PastureDetail() {
           )}
         </div>
 
-        {/* ── Notes ─────────────────────────────────────────────── */}
+        {/* ── Notes ───────────────────────────────────────────── */}
         {pasture.notes && (
-          <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.25)', border: '1px solid rgba(255,255,255,0.35)' }}>
+          <div className="rounded-2xl p-4 bg-card border border-border">
             <div className="flex items-center gap-2 mb-2">
-              <FileText className="w-4 h-4" style={{ color: 'rgba(255,255,255,0.6)' }} />
-              <h2 className="font-heading font-bold text-base text-white">Notes</h2>
+              <FileText className="w-4 h-4 text-muted-foreground" />
+              <h2 className="font-heading font-bold text-base text-foreground">Notes</h2>
             </div>
-            <p className="text-sm whitespace-pre-wrap font-semibold" style={{ color: 'rgba(255,255,255,0.85)' }}>{pasture.notes}</p>
+            <p className="text-sm whitespace-pre-wrap text-foreground">{pasture.notes}</p>
           </div>
         )}
 
-        {/* ── Pasture Map ────────────────────────────────────────── */}
+        {/* ── Pasture Map ──────────────────────────────────────── */}
         <PastureDrawMap pasture={pasture} />
 
         {/* ── Pasture History ────────────────────────────────────── */}
-        <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.25)', border: '1px solid rgba(255,255,255,0.35)' }}>
-          <h2 className="font-heading font-bold text-base text-white mb-3">Movement History</h2>
+        <div className="rounded-2xl p-4 bg-card border border-border">
+          <h2 className="font-heading font-bold text-base text-foreground mb-3">Movement History</h2>
           {sortedMovements.length === 0 ? (
-            <p className="text-sm text-center py-4" style={{ color: 'rgba(255,255,255,0.4)' }}>No movement history yet</p>
+            <p className="text-sm text-center py-4 text-muted-foreground">No movement history yet</p>
           ) : (
             <div className="space-y-2">
               {sortedMovements.map((m, i) => (
-                <div key={m.id || i} className="flex items-start gap-3 py-2 last:border-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                  <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: 'hsl(var(--primary))' }} />
+                <div key={m.id || i} className="flex items-start gap-3 py-2 border-b border-border last:border-0">
+                  <div className="w-2 h-2 rounded-full mt-1.5 shrink-0 bg-primary" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-white">#{m.animal_number} → {m.to_location}</p>
-                     {m.move_reason && <p className="text-xs font-semibold" style={{ color: 'rgba(255,255,255,0.65)' }}>{m.move_reason}</p>}
+                    <p className="text-sm font-bold text-foreground">#{m.animal_number} → {m.to_location}</p>
+                    {m.move_reason && <p className="text-xs text-muted-foreground">{m.move_reason}</p>}
                   </div>
-                  <span className="text-xs shrink-0" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                  <span className="text-xs shrink-0 text-muted-foreground">
                     {m.move_date ? format(parseDate(m.move_date), 'MMM d, yy') : '—'}
                   </span>
                 </div>
@@ -242,28 +238,30 @@ export default function PastureDetail() {
 
       </div>
 
-      {/* ── Action Buttons ─────────────────────────────────────────── */}
+      {/* ── Action Buttons (just above the tab bar) ────────────────────── */}
       <div
-        className="fixed bottom-0 left-0 right-0 px-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-3 flex gap-3"
-        style={{ background: 'linear-gradient(to top, rgba(212,232,247,1) 70%, transparent)' }}
+        className="fixed left-0 right-0 bottom-[var(--tabbar-h)] z-30 px-4 pt-3 pb-3"
+        style={{ background: 'linear-gradient(to top, hsl(var(--background)) 70%, transparent)' }}
       >
-        <button
-          onClick={() => setShowMove(true)}
-          className="flex-1 h-14 rounded-2xl flex items-center justify-center gap-2 font-heading font-bold text-white shadow-lg active:scale-95 transition-transform"
-          style={{ background: 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))', boxShadow: '0 4px 20px rgba(21,101,192,0.4)' }}
-        >
-          <ArrowRightLeft className="w-5 h-5" /> Move Animals
-        </button>
-        <button
-          onClick={() => setShowNote(true)}
-          className="h-14 w-14 rounded-2xl flex items-center justify-center shadow-lg active:scale-95 transition-transform"
-          style={{ background: 'rgba(255,255,255,0.25)', border: '1px solid rgba(255,255,255,0.35)' }}
-        >
-          <Plus className="w-6 h-6 text-white" />
-        </button>
+        <div className="flex gap-3 max-w-2xl mx-auto">
+          <button
+            onClick={() => setShowMove(true)}
+            className="flex-1 h-14 rounded-2xl flex items-center justify-center gap-2 font-heading font-bold text-white shadow-lg active:scale-95 transition-transform"
+            style={{ background: 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))' }}
+          >
+            <ArrowRightLeft className="w-5 h-5" /> Move Animals
+          </button>
+          <button
+            onClick={() => setShowNote(true)}
+            aria-label="Add note"
+            className="h-14 w-14 rounded-2xl flex items-center justify-center shadow-lg active:scale-95 transition-transform bg-card border border-border text-foreground"
+          >
+            <Plus className="w-6 h-6" />
+          </button>
+        </div>
       </div>
 
-      {/* ── Sheets ─────────────────────────────────────────────────── */}
+      {/* ── Sheets ───────────────────────────────────────────────── */}
       <PastureEditSheet
         open={showEdit}
         onOpenChange={setShowEdit}
