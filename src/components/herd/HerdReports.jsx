@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/components/shared/Icons';
 import { fetchTagHistory } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo } from 'react';
@@ -6,10 +7,10 @@ import { base44 } from '@/api/base44Client';
 import { ArrowLeft, Download, FileText, Clock } from 'lucide-react';
 import { format, subDays, subMonths } from 'date-fns';
 
-const PURPLE = '#6B2D5E';
-const PURPLE_DARK = '#4A1F40';
-const PURPLE_BG = '#F9F4F8';
-const PURPLE_LIGHT = '#F3E8F0';
+const PURPLE = '#2F6B4E';
+const PURPLE_DARK = '#1F4A36';
+const PURPLE_BG = '#F7F5F0';
+const PURPLE_LIGHT = '#E7EFE9';
 const RED = '#C2185B';
 
 const DATE_RANGES = [
@@ -24,7 +25,7 @@ function MiniBar({ label, value, max, color = PURPLE }) {
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
     <div className="flex items-center gap-3 py-2">
-      <span className="text-sm font-semibold text-gray-600 w-32 shrink-0 truncate">{label}</span>
+      <span className="text-sm font-semibold text-muted-foreground w-32 shrink-0 truncate">{label}</span>
       <div className="flex-1 h-6 rounded-full overflow-hidden" style={{ background: '#F0EBF0' }}>
         <div
           className="h-full rounded-full transition-all duration-500"
@@ -39,8 +40,8 @@ function MiniBar({ label, value, max, color = PURPLE }) {
 // ── Section card ──────────────────────────────────────────────────────────────
 function ReportCard({ number, title, icon, children }) {
   return (
-    <div className="bg-white rounded-3xl border border-purple-100 shadow-sm overflow-hidden">
-      <div className="flex items-center gap-3 px-5 py-4 border-b border-purple-50" style={{ background: `linear-gradient(135deg, ${PURPLE_DARK}, ${PURPLE})` }}>
+    <div className="bg-card rounded-3xl border border-primary/10 shadow-sm overflow-hidden">
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-primary/5" style={{ background: `linear-gradient(135deg, ${PURPLE_DARK}, ${PURPLE})` }}>
         <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">
           {icon}
         </div>
@@ -59,8 +60,8 @@ function BigStat({ label, value, color, sub }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl py-5 px-3 text-center" style={{ background: PURPLE_LIGHT }}>
       <p className="font-heading font-black leading-none" style={{ fontSize: 48, color: color || PURPLE_DARK }}>{value}</p>
-      <p className="text-sm font-bold text-gray-600 mt-1 leading-tight">{label}</p>
-      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
+      <p className="text-sm font-bold text-muted-foreground mt-1 leading-tight">{label}</p>
+      {sub && <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>}
     </div>
   );
 }
@@ -226,7 +227,7 @@ export default function HerdReports({ onBack }) {
         </style>
       </head>
       <body>
-        <h1>🐄 Herd Report</h1>
+        <h1>Herd Report</h1>
         <p class="subtitle">Generated ${format(new Date(), 'MMMM d, yyyy')} · Range: ${rangeLabel}</p>
 
         <h2>1 — Herd Overview</h2>
@@ -306,7 +307,7 @@ export default function HerdReports({ onBack }) {
         <div className="flex gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
           {DATE_RANGES.map(r => (
             <button key={r.value} onClick={() => setDateRange(r.value)}
-              className={`shrink-0 h-8 px-4 rounded-full text-xs font-bold transition-all ${dateRange === r.value ? 'bg-white text-purple-900' : 'bg-white/20 text-white/80'}`}>
+              className={`shrink-0 h-8 px-4 rounded-full text-xs font-bold transition-all ${dateRange === r.value ? 'bg-card text-primary' : 'bg-white/20 text-white/80'}`}>
               {r.label}
             </button>
           ))}
@@ -316,7 +317,7 @@ export default function HerdReports({ onBack }) {
       <div className="px-4 py-5 max-w-lg mx-auto space-y-5">
 
         {/* ── Card 1: Herd Overview ─────────────────────────── */}
-        <ReportCard number="1" title="Herd Overview" icon="🐄">
+        <ReportCard number="1" title="Herd Overview" icon={<SectionIcon name="herd" />}>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <BigStat label="Total Animals" value={total} color={PURPLE_DARK} />
             <BigStat label="Active / Alive" value={alive} color="#2E7D32" />
@@ -336,16 +337,16 @@ export default function HerdReports({ onBack }) {
             </div>
           </div>
           {archived > 0 && (
-            <p className="text-xs text-gray-400 font-semibold mt-3 text-center">{archived} archived (hidden from active lists)</p>
+            <p className="text-xs text-muted-foreground font-semibold mt-3 text-center">{archived} archived (hidden from active lists)</p>
           )}
         </ReportCard>
 
         {/* ── Card 2: Breakdown by Type ─────────────────────── */}
-        <ReportCard number="2" title="Breakdown by Animal Type" icon="📊">
+        <ReportCard number="2" title="Breakdown by Animal Type" icon={<SectionIcon name="chart" />}>
           {typeCounts.map(t => (
             <MiniBar key={t.label} label={t.label} value={t.value} max={maxType} color={t.color} />
           ))}
-          <div className="mt-3 pt-3 border-t border-gray-100 flex justify-between text-xs text-gray-400 font-semibold">
+          <div className="mt-3 pt-3 border-t border-border flex justify-between text-xs text-muted-foreground font-semibold">
             <span>Female: {filteredAnimals.filter(a => a.sex === 'Female').length}</span>
             <span>Male: {filteredAnimals.filter(a => a.sex === 'Male').length}</span>
             <span>Total: {total}</span>
@@ -353,60 +354,60 @@ export default function HerdReports({ onBack }) {
         </ReportCard>
 
         {/* ── Card 3: Tag Changes ───────────────────────────── */}
-        <ReportCard number="3" title="Tag Changes Summary" icon="🏷️">
+        <ReportCard number="3" title="Tag Changes Summary" icon={<SectionIcon name="tag" />}>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="rounded-2xl py-4 px-4 text-center" style={{ background: PURPLE_LIGHT }}>
               <p className="font-heading font-black text-3xl" style={{ color: PURPLE_DARK }}>{uniqueAnimalsWithChanges}</p>
-              <p className="text-xs font-bold text-gray-500 mt-1">Animals w/ Changes</p>
+              <p className="text-xs font-bold text-muted-foreground mt-1">Animals w/ Changes</p>
             </div>
             <div className="rounded-2xl py-4 px-4 text-center" style={{ background: PURPLE_LIGHT }}>
               <p className="font-heading font-black text-3xl" style={{ color: PURPLE_DARK }}>{filteredTagHistory.length}</p>
-              <p className="text-xs font-bold text-gray-500 mt-1">Total Log Entries</p>
+              <p className="text-xs font-bold text-muted-foreground mt-1">Total Log Entries</p>
             </div>
           </div>
 
           {recentTagHistory.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-4">No tag changes in this period</p>
+            <p className="text-sm text-muted-foreground text-center py-4">No tag changes in this period</p>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Most Recent Changes</p>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Most Recent Changes</p>
               {recentTagHistory.map((h, i) => (
                 <div key={h.id || i} className="flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: i === 0 ? '#FFF8E1' : PURPLE_LIGHT }}>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 font-black text-sm" style={{ color: PURPLE_DARK }}>
-                      <span className="line-through text-gray-400 text-xs">{h.old_tag_number || '(orig)'}</span>
-                      <span className="text-gray-300">→</span>
+                      <span className="line-through text-muted-foreground text-xs">{h.old_tag_number || '(orig)'}</span>
+                      <span className="text-muted-foreground/60">→</span>
                       <span>#{h.new_tag_number}</span>
                     </div>
-                    {h.reason && <p className="text-xs text-gray-500 mt-0.5 truncate">{h.reason}</p>}
+                    {h.reason && <p className="text-xs text-muted-foreground mt-0.5 truncate">{h.reason}</p>}
                   </div>
                   <div className="text-right shrink-0 ml-3">
                     {h.change_date && (
-                      <p className="text-xs text-gray-400">{format(new Date(h.change_date), 'MM/dd/yy')}</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(h.change_date), 'MM/dd/yy')}</p>
                     )}
                     {i === 0 && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: '#FFF0C2', color: '#8A6A00' }}>Latest</span>}
                   </div>
                 </div>
               ))}
               {filteredTagHistory.length > 10 && (
-                <p className="text-xs text-gray-400 text-center pt-1">+{filteredTagHistory.length - 10} more in export</p>
+                <p className="text-xs text-muted-foreground text-center pt-1">+{filteredTagHistory.length - 10} more in export</p>
               )}
             </div>
           )}
         </ReportCard>
 
         {/* ── Card 4: Location Summary ──────────────────────── */}
-        <ReportCard number="4" title="Location Summary" icon="📍">
+        <ReportCard number="4" title="Location Summary" icon={<SectionIcon name="location" />}>
           {locationEntries.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-4">No location data available</p>
+            <p className="text-sm text-muted-foreground text-center py-4">No location data available</p>
           ) : (
             <>
               {topLocation && (
                 <div className="rounded-2xl px-4 py-3 mb-4 flex items-center justify-between"
                   style={{ background: `linear-gradient(135deg, ${PURPLE}20, ${PURPLE_LIGHT})` }}>
                   <div>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Most Animals</p>
-                    <p className="font-heading font-black text-lg" style={{ color: PURPLE_DARK }}>📍 {topLocation}</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Most Animals</p>
+                    <p className="font-heading font-black text-lg" style={{ color: PURPLE_DARK }}>{topLocation}</p>
                   </div>
                   <p className="font-heading font-black text-4xl" style={{ color: PURPLE }}>{locationEntries[0][1]}</p>
                 </div>
@@ -421,7 +422,7 @@ export default function HerdReports({ onBack }) {
       </div>
 
       {/* ── Export buttons ─────────────────────────────────── */}
-      <div className="fixed bottom-0 left-0 right-0 z-20 px-4 pb-6 pt-3 bg-white border-t border-purple-100 shadow-2xl">
+      <div className="fixed bottom-0 left-0 right-0 z-20 px-4 pb-6 pt-3 bg-card border-t border-primary/10 shadow-2xl">
         <div className="max-w-lg mx-auto space-y-2">
           <button onClick={exportCSV}
             className="w-full h-14 rounded-2xl text-white font-heading font-black text-base shadow-md flex items-center justify-center gap-3"
@@ -430,7 +431,7 @@ export default function HerdReports({ onBack }) {
             Export Full Herd Report (CSV/Excel)
           </button>
           <button onClick={exportPDF}
-            className="w-full h-14 rounded-2xl font-heading font-black text-base shadow-sm border-2 flex items-center justify-center gap-3 bg-white"
+            className="w-full h-14 rounded-2xl font-heading font-black text-base shadow-sm border-2 flex items-center justify-center gap-3 bg-card"
             style={{ borderColor: PURPLE, color: PURPLE }}>
             <FileText className="w-5 h-5" />
             Download Printable PDF Report

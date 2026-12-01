@@ -1,3 +1,4 @@
+import { EmptyGlyph } from '@/components/shared/Icons';
 import { fetchTagHistory } from '@/lib/herd';
 import React, { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -6,10 +7,10 @@ import { ArrowLeft, Send, Copy, Loader, ExternalLink, Download, Eye } from 'luci
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
-const PURPLE = '#6B2D5E';
-const PURPLE_DARK = '#4A1F40';
-const PURPLE_BG = '#F9F4F8';
-const PURPLE_LIGHT = '#F3E8F0';
+const PURPLE = 'hsl(var(--primary))';
+const PURPLE_DARK = 'hsl(var(--primary-deep))';
+const PURPLE_BG = 'hsl(var(--background))';
+const PURPLE_LIGHT = 'hsl(var(--primary-soft))';
 
 // ── Response renderer with actions ────────────────────────────────────────────
 function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, onOpenSpreadsheet }) {
@@ -22,41 +23,41 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+    <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
       <div className="px-5 py-5 space-y-4">
 
         {/* Main text response */}
         {response.text && (
           <div>
-            <p className="text-base leading-relaxed text-gray-800 whitespace-pre-wrap">{response.text}</p>
+            <p className="text-base leading-relaxed text-foreground whitespace-pre-wrap">{response.text}</p>
           </div>
         )}
 
         {/* Structured data: animal list */}
         {response.type === 'animal_list' && response.data?.animals?.length > 0 && (
-          <div className="space-y-2 mt-3 pt-3 border-t border-gray-100">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Results ({response.data.animals.length})</p>
+          <div className="space-y-2 mt-3 pt-3 border-t border-border">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Results ({response.data.animals.length})</p>
             {response.data.animals.slice(0, 10).map((a, i) => (
               <button key={a.id || i}
                 onClick={() => onOpenDetail(a.id)}
-                className="w-full flex items-start justify-between gap-3 p-3 rounded-xl hover:bg-purple-50 active:bg-purple-100 text-left transition-colors border border-purple-50">
+                className="w-full flex items-start justify-between gap-3 p-3 rounded-xl hover:bg-primary/5 active:bg-primary/10 text-left transition-colors border border-primary/5">
                 <div className="flex-1 min-w-0">
                   <p className="font-heading font-black text-lg" style={{ color: PURPLE_DARK }}>#{a.tag_number}</p>
-                  <p className="text-sm text-gray-500 mt-0.5">{a.animal_type} • {a.sex} • {a.status}</p>
+                  <p className="text-sm text-muted-foreground mt-0.5">{a.animal_type} • {a.sex} • {a.status}</p>
                 </div>
-                <Eye className="w-4 h-4 text-gray-300 shrink-0 mt-1" />
+                <Eye className="w-4 h-4 text-muted-foreground/60 shrink-0 mt-1" />
               </button>
             ))}
             {response.data.animals.length > 10 && (
-              <p className="text-xs text-gray-400 text-center py-1">+{response.data.animals.length - 10} more</p>
+              <p className="text-xs text-muted-foreground text-center py-1">+{response.data.animals.length - 10} more</p>
             )}
           </div>
         )}
 
         {/* Structured data: tag history table */}
         {response.type === 'tag_history' && response.data?.history?.length > 0 && (
-          <div className="space-y-2 mt-3 pt-3 border-t border-gray-100 overflow-x-auto">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Tag Changes ({response.data.history.length})</p>
+          <div className="space-y-2 mt-3 pt-3 border-t border-border overflow-x-auto">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Tag Changes ({response.data.history.length})</p>
             <div className="space-y-2">
               {response.data.history.slice(0, 8).map((h, i) => (
                 <div key={h.id || i} className="flex items-start justify-between gap-2 p-3 rounded-xl" style={{ background: PURPLE_LIGHT }}>
@@ -64,11 +65,11 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
                     <p className="font-heading font-black text-sm" style={{ color: PURPLE_DARK }}>
                       {h.old_tag_number || '(original)'} → #{h.new_tag_number}
                     </p>
-                    {h.reason && <p className="text-xs text-gray-500 mt-0.5">{h.reason}</p>}
-                    {h.changed_by && <p className="text-xs text-gray-400 mt-1">by {h.changed_by}</p>}
+                    {h.reason && <p className="text-xs text-muted-foreground mt-0.5">{h.reason}</p>}
+                    {h.changed_by && <p className="text-xs text-muted-foreground mt-1">by {h.changed_by}</p>}
                   </div>
                   {h.change_date && (
-                    <p className="text-xs text-gray-400 shrink-0 whitespace-nowrap mt-0.5">
+                    <p className="text-xs text-muted-foreground shrink-0 whitespace-nowrap mt-0.5">
                       {format(new Date(h.change_date), 'MM/dd/yy')}
                     </p>
                   )}
@@ -80,11 +81,11 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
 
         {/* Structured data: statistics */}
         {response.type === 'stats' && response.data && (
-          <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-gray-100">
+          <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-border">
             {Object.entries(response.data).map(([key, value]) => (
               <div key={key} className="rounded-2xl py-4 px-3 text-center" style={{ background: PURPLE_LIGHT }}>
                 <p className="font-heading font-black text-3xl" style={{ color: PURPLE_DARK }}>{value}</p>
-                <p className="text-xs font-bold text-gray-500 mt-1 leading-tight">{key}</p>
+                <p className="text-xs font-bold text-muted-foreground mt-1 leading-tight">{key}</p>
               </div>
             ))}
           </div>
@@ -92,14 +93,14 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
 
         {/* Action buttons */}
         {response.data?.animal_id && (
-          <div className="flex gap-2 pt-3 border-t border-gray-100">
+          <div className="flex gap-2 pt-3 border-t border-border">
             <button onClick={() => onOpenDetail(response.data.animal_id)}
               className="flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-sm font-bold"
               style={{ background: PURPLE_LIGHT, color: PURPLE_DARK }}>
               <Eye className="w-4 h-4" /> View Detail
             </button>
             <button onClick={() => onOpenSpreadsheet(response.data.animal_id)}
-              className="flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-sm font-bold bg-white border-2"
+              className="flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-sm font-bold bg-card border-2"
               style={{ borderColor: PURPLE, color: PURPLE }}>
               <ExternalLink className="w-4 h-4" /> Open in Spreadsheet
             </button>
@@ -109,9 +110,9 @@ function ResponseCard({ response, animals, pastures, tagHistory, onOpenDetail, o
       </div>
 
       {/* Copy button in footer */}
-      <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
+      <div className="px-5 py-3 bg-muted border-t border-border flex items-center justify-end gap-2">
         <button onClick={handleCopy}
-          className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-gray-100 transition-colors"
+          className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-muted transition-colors"
           style={{ color: PURPLE }}>
           <Copy className="w-3.5 h-3.5" />
           {copied ? 'Copied!' : 'Copy'}
@@ -328,14 +329,14 @@ Provide ONLY the response text that the rancher should see. No meta-commentary.`
       <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
         {messages.length === 0 && (
           <div className="text-center py-12 px-4">
-            <p className="text-5xl mb-4">🤖</p>
-            <p className="font-heading font-black text-xl text-gray-800 mb-2">Herd Management AI</p>
-            <p className="text-sm text-gray-500 leading-relaxed">
+            <EmptyGlyph name="ai" />
+            <p className="font-heading font-black text-xl text-foreground mb-2">Herd Management AI</p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
               Ask questions about your animals, tag history, locations, or herd statistics. I'll use your live herd data to answer.
             </p>
             <div className="mt-6 space-y-2">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Example questions:</p>
-              <div className="space-y-1 text-xs text-gray-600 max-w-xs mx-auto">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Example questions:</p>
+              <div className="space-y-1 text-xs text-muted-foreground max-w-xs mx-auto">
                 <p>• "How many cows are alive?"</p>
                 <p>• "Show tag history for #101"</p>
                 <p>• "All animals in North Pasture"</p>
@@ -368,10 +369,10 @@ Provide ONLY the response text that the rancher should see. No meta-commentary.`
 
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-white rounded-2xl border border-purple-100 shadow-sm p-4">
+            <div className="bg-card rounded-2xl border border-primary/10 shadow-sm p-4">
               <div className="flex items-center gap-2">
                 <Loader className="w-5 h-5 animate-spin" style={{ color: PURPLE }} />
-                <p className="text-sm text-gray-600">Thinking...</p>
+                <p className="text-sm text-muted-foreground">Thinking...</p>
               </div>
             </div>
           </div>
@@ -381,14 +382,14 @@ Provide ONLY the response text that the rancher should see. No meta-commentary.`
       </div>
 
       {/* ── Input ──────────────────────────────────────────── */}
-      <div className="shrink-0 px-4 py-4 bg-white border-t border-purple-100">
+      <div className="shrink-0 px-4 py-4 bg-card border-t border-primary/10">
         <div className="flex gap-2 max-w-lg mx-auto">
           <input
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask about your herd..."
-            className="flex-1 h-12 px-4 rounded-2xl border border-gray-200 text-base outline-none focus:border-purple-400"
+            className="flex-1 h-12 px-4 rounded-2xl border border-border text-base outline-none focus:border-primary"
           />
           <button onClick={handleSend} disabled={loading || !input.trim()}
             className="h-12 w-12 rounded-2xl flex items-center justify-center text-white font-bold shadow-md disabled:opacity-50"

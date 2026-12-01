@@ -31,7 +31,7 @@ export default function MarkerPopup({ item, itemType, onClose, onSave, onDelete 
 
   return (
     <div className="absolute bottom-6 left-4 right-4 z-[9200] pointer-events-none">
-      <div className="pointer-events-auto bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
+      <div className="pointer-events-auto bg-card rounded-3xl shadow-2xl border border-border overflow-hidden">
         {/* Header */}
         <div className="flex items-center gap-3 px-5 pt-4 pb-3">
           <span className="text-3xl">{displayIcon}</span>
@@ -43,16 +43,16 @@ export default function MarkerPopup({ item, itemType, onClose, onSave, onDelete 
                 onChange={e => setName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') setEditing(false); }}
                 placeholder={itemType === 'gate' ? 'e.g. North Entry' : `e.g. East ${item.type}`}
-                className="w-full h-9 px-3 rounded-xl border-2 border-blue-400 outline-none text-sm font-semibold text-gray-900"
+                className="w-full h-9 px-3 rounded-xl border-2 border-blue-400 outline-none text-sm font-semibold text-foreground"
               />
             ) : (
               <>
-                <p className="font-heading font-bold text-base text-gray-900 truncate">{displayLabel}</p>
-                {subLabel && <p className="text-xs text-gray-400">{subLabel}</p>}
+                <p className="font-heading font-bold text-base text-foreground truncate">{displayLabel}</p>
+                {subLabel && <p className="text-xs text-muted-foreground">{subLabel}</p>}
               </>
             )}
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 shrink-0">
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -71,7 +71,7 @@ export default function MarkerPopup({ item, itemType, onClose, onSave, onDelete 
               </button>
               <button
                 onClick={() => { setEditing(false); setName(item.name || ''); }}
-                className="h-10 px-4 rounded-2xl border-2 border-gray-200 font-bold text-sm text-gray-600"
+                className="h-10 px-4 rounded-2xl border-2 border-border font-bold text-sm text-muted-foreground"
               >
                 Cancel
               </button>

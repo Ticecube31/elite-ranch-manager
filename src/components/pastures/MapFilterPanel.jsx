@@ -46,7 +46,7 @@ export default function MapFilterPanel({ viewMode, setViewMode, filters, setFilt
       >
         🎛 Filters
         {count > 0 && (
-          <span className="bg-white text-[#1E5F8E] rounded-full text-[10px] font-black w-4 h-4 flex items-center justify-center leading-none">
+          <span className="bg-card text-[#1E5F8E] rounded-full text-[10px] font-black w-4 h-4 flex items-center justify-center leading-none">
             {count}
           </span>
         )}
@@ -54,12 +54,12 @@ export default function MapFilterPanel({ viewMode, setViewMode, filters, setFilt
 
       {open && (
         <div
-          className="absolute top-11 left-0 z-[2000] bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 w-64"
+          className="absolute top-11 left-0 z-[2000] bg-card rounded-2xl shadow-2xl border border-border p-4 w-64"
           style={{ maxHeight: '60vh', overflowY: 'auto' }}
         >
           {/* Map View */}
           <Section title="Map View">
-            <div className="flex rounded-xl overflow-hidden border border-gray-200">
+            <div className="flex rounded-xl overflow-hidden border border-border">
               {['satellite', 'outlines'].map(v => (
                 <button
                   key={v}
@@ -133,10 +133,10 @@ export default function MapFilterPanel({ viewMode, setViewMode, filters, setFilt
                   onClick={() => setFilters(f => ({ ...f, pastures: new Set(pastures.map(p => p.id)) }))}
                   className="text-[11px] font-bold text-[#1E5F8E]"
                 >All</button>
-                <span className="text-gray-300">|</span>
+                <span className="text-muted-foreground/60">|</span>
                 <button
                   onClick={() => setFilters(f => ({ ...f, pastures: new Set() }))}
-                  className="text-[11px] font-bold text-gray-400"
+                  className="text-[11px] font-bold text-muted-foreground"
                 >None</button>
               </div>
               {pastures.map(p => (
@@ -158,7 +158,7 @@ export default function MapFilterPanel({ viewMode, setViewMode, filters, setFilt
 function Section({ title, children }) {
   return (
     <div className="mb-4 last:mb-0">
-      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">{title}</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">{title}</p>
       <div className="space-y-1.5">{children}</div>
     </div>
   );
@@ -166,15 +166,15 @@ function Section({ title, children }) {
 
 function Toggle({ label, checked, onChange }) {
   return (
-    <label className="flex items-center justify-between cursor-pointer py-1 px-2 rounded-xl hover:bg-gray-50">
-      <span className="text-sm font-medium text-gray-700">{label}</span>
+    <label className="flex items-center justify-between cursor-pointer py-1 px-2 rounded-xl hover:bg-muted">
+      <span className="text-sm font-medium text-foreground">{label}</span>
       <div
         onClick={onChange}
         className="w-9 h-5 rounded-full relative transition-colors"
         style={{ background: checked ? '#1E5F8E' : '#d1d5db' }}
       >
         <div
-          className="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform"
+          className="absolute top-0.5 w-4 h-4 rounded-full bg-card shadow transition-transform"
           style={{ left: checked ? '18px' : '2px' }}
         />
       </div>

@@ -10,7 +10,7 @@ export default function ColumnHeaderMenu({ colKey, label, onSort, onFilter, onCl
     <div className="relative inline-flex items-center h-full">
       <button
         onClick={() => setShowMenu(!showMenu)}
-        className="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+        className="flex items-center gap-1 px-2 py-1 rounded hover:bg-muted transition-colors"
       >
         {label}
         <div className="flex items-center gap-0.5">
@@ -29,11 +29,11 @@ export default function ColumnHeaderMenu({ colKey, label, onSort, onFilter, onCl
       </button>
 
       {showMenu && (
-        <div className="absolute top-full left-0 bg-white border border-gray-300 rounded-lg shadow-lg p-2 z-50 min-w-[160px] mt-1">
+        <div className="absolute top-full left-0 bg-card border border-border rounded-lg shadow-lg p-2 z-50 min-w-[160px] mt-1">
           {/* Sort options */}
           <button
             onClick={() => { onSort('asc'); setShowMenu(false); }}
-            className={`w-full text-left px-3 py-2 text-xs font-semibold rounded hover:bg-gray-100 flex items-center gap-2 ${
+            className={`w-full text-left px-3 py-2 text-xs font-semibold rounded hover:bg-muted flex items-center gap-2 ${
               isSorted && sortDir === 'asc' ? 'bg-blue-50 text-blue-700' : ''
             }`}
           >
@@ -41,7 +41,7 @@ export default function ColumnHeaderMenu({ colKey, label, onSort, onFilter, onCl
           </button>
           <button
             onClick={() => { onSort('desc'); setShowMenu(false); }}
-            className={`w-full text-left px-3 py-2 text-xs font-semibold rounded hover:bg-gray-100 flex items-center gap-2 ${
+            className={`w-full text-left px-3 py-2 text-xs font-semibold rounded hover:bg-muted flex items-center gap-2 ${
               isSorted && sortDir === 'desc' ? 'bg-blue-50 text-blue-700' : ''
             }`}
           >
@@ -53,7 +53,7 @@ export default function ColumnHeaderMenu({ colKey, label, onSort, onFilter, onCl
               <div className="my-1 border-t" />
               <button
                 onClick={() => { onClear(); setShowMenu(false); }}
-                className="w-full text-left px-3 py-2 text-xs font-semibold rounded hover:bg-gray-100 flex items-center gap-2 text-gray-600"
+                className="w-full text-left px-3 py-2 text-xs font-semibold rounded hover:bg-muted flex items-center gap-2 text-muted-foreground"
               >
                 <X className="w-3 h-3" /> Clear Filters & Sort
               </button>

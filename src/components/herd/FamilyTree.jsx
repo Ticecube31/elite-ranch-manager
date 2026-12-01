@@ -74,9 +74,9 @@ export default function FamilyTree({ animal, animals = [], onNavigateToAnimal })
   const offspringCount = calves.length;
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-8">
-        🌳 Family Tree
+    <div className="bg-card rounded-2xl border border-border shadow-sm p-8">
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-8">
+        Family Tree
       </p>
 
       <div className="flex flex-col items-center gap-0">
@@ -157,7 +157,7 @@ export default function FamilyTree({ animal, animals = [], onNavigateToAnimal })
         {/* No offspring message */}
         {calves.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-sm text-gray-400">No offspring recorded</p>
+            <p className="text-sm text-muted-foreground">No offspring recorded</p>
           </div>
         )}
       </div>

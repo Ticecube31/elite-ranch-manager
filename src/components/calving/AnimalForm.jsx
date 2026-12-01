@@ -32,22 +32,22 @@ function MotherInput({ validMothers, motherId, motherTagInput, onSelect, onInput
           onFocus={() => setShowSuggestions(true)}
           onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
           placeholder="Type mother's tag number..."
-          className={`h-14 text-lg ${motherId ? 'border-green-400 bg-green-50' : motherTagInput ? 'border-orange-400 bg-orange-50' : ''}`}
+          className={`h-14 text-lg ${motherId ? 'border-primary bg-primary/5' : motherTagInput ? 'border-orange-400 bg-orange-50' : ''}`}
         />
         {showSuggestions && filtered.length > 0 && (
-          <div className="absolute z-20 w-full bg-white border border-gray-200 rounded-xl shadow-lg mt-1 overflow-hidden">
+          <div className="absolute z-20 w-full bg-card border border-border rounded-xl shadow-lg mt-1 overflow-hidden">
             {filtered.map(m => (
               <button
                 key={m.id}
                 type="button"
                 onMouseDown={() => { onSelect(m); setShowSuggestions(false); }}
-                className="w-full text-left px-4 py-3 hover:bg-green-50 active:bg-green-100 border-b border-gray-100 last:border-0"
+                className="w-full text-left px-4 py-3 hover:bg-primary/5 active:bg-primary/10 border-b border-border last:border-0"
               >
                 <span className="font-bold text-base">#{m.tag_number}</span>
-                <span className="ml-2 text-sm text-gray-500">{m.animal_type}</span>
-                {m.birth_year && <span className="ml-2 text-xs text-gray-400">born {m.birth_year}</span>}
+                <span className="ml-2 text-sm text-muted-foreground">{m.animal_type}</span>
+                {m.birth_year && <span className="ml-2 text-xs text-muted-foreground">born {m.birth_year}</span>}
                 {m.date_of_birth && !m.birth_year && (
-                  <span className="ml-2 text-xs text-gray-400">born {parseDate(m.date_of_birth).getFullYear()}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">born {parseDate(m.date_of_birth).getFullYear()}</span>
                 )}
               </button>
             ))}
@@ -55,17 +55,17 @@ function MotherInput({ validMothers, motherId, motherTagInput, onSelect, onInput
         )}
       </div>
       {motherId && selectedMother && (
-        <p className="text-xs text-green-600 mt-1 font-semibold">
+        <p className="text-xs text-primary mt-1 font-semibold">
           ✓ {selectedMother.animal_type} #{selectedMother.tag_number}
           {(selectedMother.birth_year || selectedMother.date_of_birth) && (
-            <span className="ml-1 text-gray-400">
+            <span className="ml-1 text-muted-foreground">
               — born {selectedMother.birth_year || parseDate(selectedMother.date_of_birth).getFullYear()}
             </span>
           )}
         </p>
       )}
       {motherTagInput && !motherId && (
-        <p className="text-xs text-orange-600 mt-1 font-semibold">⚠️ No matching mother found</p>
+        <p className="text-xs text-orange-600 mt-1 font-semibold">No matching mother found</p>
       )}
     </div>
   );
@@ -320,10 +320,10 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
           onValueChange={(v) => update('status', v)}
           triggerClassName="h-14 text-lg mt-1"
         >
-          <MobileSelectItem value="Alive">✅ Alive</MobileSelectItem>
-          <MobileSelectItem value="Sold">💰 Sold</MobileSelectItem>
-          <MobileSelectItem value="Died">💀 Died</MobileSelectItem>
-          <MobileSelectItem value="Missing">❓ Missing</MobileSelectItem>
+          <MobileSelectItem value="Alive">Alive</MobileSelectItem>
+          <MobileSelectItem value="Sold">Sold</MobileSelectItem>
+          <MobileSelectItem value="Died">Died</MobileSelectItem>
+          <MobileSelectItem value="Missing">Missing</MobileSelectItem>
         </MobileSelect>
       </div>
 
@@ -339,7 +339,7 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
           <MobileSelectItem value="__none__">— No pasture assigned —</MobileSelectItem>
           {pastures.map(p => (
             <MobileSelectItem key={p.id} value={p.id}>
-              🌿 {p.pasture_name}{p.current_herd_count !== undefined ? ` (${p.current_herd_count})` : ''}
+              {p.pasture_name}{p.current_herd_count !== undefined ? ` (${p.current_herd_count})` : ''}
             </MobileSelectItem>
           ))}
         </MobileSelect>

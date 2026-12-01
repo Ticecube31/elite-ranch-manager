@@ -190,7 +190,7 @@ export default function CalfSuccessAnimation({ calfData, onAddAnother, onBack })
 
         {/* Text */}
         <h1
-          className="font-heading font-black text-3xl text-gray-900 mb-1 z-10"
+          className="font-heading font-black text-3xl text-foreground mb-1 z-10"
           style={{ animation: 'slide-up-fade 0.5s ease-out 0.2s both' }}
         >
           Calf Added! 🎉
@@ -201,7 +201,7 @@ export default function CalfSuccessAnimation({ calfData, onAddAnother, onBack })
             <p className="text-2xl font-black mb-1" style={{ color: '#2E7D32' }}>
               #{calfData.tag_number}
             </p>
-            <p className="text-gray-500 text-base">
+            <p className="text-muted-foreground text-base">
               {calfData.sex} · {calfData.animal_type}
             </p>
           </div>
@@ -222,7 +222,7 @@ export default function CalfSuccessAnimation({ calfData, onAddAnother, onBack })
             </button>
             <button
               onClick={onBack}
-              className="w-full h-14 rounded-2xl font-semibold text-base border-2 border-gray-300 bg-white text-gray-700 active:scale-[0.98] transition-all"
+              className="w-full h-14 rounded-2xl font-semibold text-base border-2 border-border bg-card text-foreground active:scale-[0.98] transition-all"
             >
               Back to Main Screen
             </button>

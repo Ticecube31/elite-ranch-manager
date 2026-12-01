@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Plus, X } from 'lucide-react';
 
-const PURPLE = '#6B2D5E';
+const PURPLE = 'hsl(var(--primary))';
 
 export default function ChildrenCell({ animalId, animals, onAddChild, onRemoveChild }) {
   const [showMenu, setShowMenu] = useState(false);
@@ -57,7 +57,7 @@ export default function ChildrenCell({ animalId, animals, onAddChild, onRemoveCh
 
   // Non-female animals show only a dash
   if (!isFemale) {
-    return <span className="text-xs text-gray-300">—</span>;
+    return <span className="text-xs text-muted-foreground/60">—</span>;
   }
 
   return (
@@ -83,14 +83,14 @@ export default function ChildrenCell({ animalId, animals, onAddChild, onRemoveCh
             ))}
           </>
         ) : (
-          <span className="text-xs text-gray-300">—</span>
+          <span className="text-xs text-muted-foreground/60">—</span>
         )}
         
         {/* Add child button - only for females */}
         <button
           ref={buttonRef}
           onClick={() => setShowMenu(!showMenu)}
-          className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-purple-50 transition-colors"
+          className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-primary/5 transition-colors"
           style={{ color: PURPLE }}
           title="Add child"
         >
@@ -100,14 +100,14 @@ export default function ChildrenCell({ animalId, animals, onAddChild, onRemoveCh
 
       {/* Dropdown menu */}
       {showMenu && (
-        <div ref={menuRef} className="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] min-w-[240px]" style={{ top: `${menuPos.top}px`, left: `${menuPos.left}px` }}>
+        <div ref={menuRef} className="fixed bg-card border border-border rounded-lg shadow-lg z-[9999] min-w-[240px]" style={{ top: `${menuPos.top}px`, left: `${menuPos.left}px` }}>
           <input
             autoFocus
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
-            className="w-full px-3 py-2 text-xs border-b border-gray-200 outline-none focus:bg-purple-50"
+            className="w-full px-3 py-2 text-xs border-b border-border outline-none focus:bg-primary/5"
           />
           <div className="max-h-48 overflow-y-auto p-2">
             {filteredChildren.length > 0 ? (
@@ -118,13 +118,13 @@ export default function ChildrenCell({ animalId, animals, onAddChild, onRemoveCh
                     handleAddChild(child.id);
                     setSearch('');
                   }}
-                  className="w-full text-left px-2 py-1 text-xs hover:bg-purple-50 rounded text-gray-700 whitespace-nowrap"
+                  className="w-full text-left px-2 py-1 text-xs hover:bg-primary/5 rounded text-foreground whitespace-nowrap"
                 >
                   <strong>#{child.tag_number}</strong> ({child.animal_type}) ({child.birth_year || '—'})
                 </button>
               ))
             ) : (
-              <p className="text-xs text-gray-400 px-2 py-1">No animals found</p>
+              <p className="text-xs text-muted-foreground px-2 py-1">No animals found</p>
             )}
           </div>
         </div>

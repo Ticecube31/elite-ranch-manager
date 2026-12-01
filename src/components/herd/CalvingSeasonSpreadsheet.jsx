@@ -1,3 +1,4 @@
+import { EmptyGlyph, SectionIcon } from '@/components/shared/Icons';
 import { deleteCalvingSeason, saveErrorMessage } from '@/lib/herd';
 import React, { useState, useMemo, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -6,10 +7,10 @@ import { ArrowLeft, Plus, Download, Search, X, ChevronUp, ChevronDown, Trash2, C
 import { toast } from 'sonner';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 
-const PURPLE = '#6B2D5E';
-const PURPLE_DARK = '#4A1F40';
-const PURPLE_BG = '#F9F4F8';
-const PURPLE_LIGHT = '#F3E8F0';
+const PURPLE = 'hsl(var(--primary))';
+const PURPLE_DARK = 'hsl(var(--primary-deep))';
+const PURPLE_BG = 'hsl(var(--background))';
+const PURPLE_LIGHT = 'hsl(var(--primary-soft))';
 
 function CellText({ value, onCommit, placeholder = '—' }) {
   const [editing, setEditing] = useState(false);
@@ -21,15 +22,15 @@ function CellText({ value, onCommit, placeholder = '—' }) {
       onChange={e => setVal(e.target.value)}
       onBlur={() => { setEditing(false); onCommit(val); }}
       onKeyDown={e => { if (e.key === 'Escape') setEditing(false); }}
-      className="w-full px-1 text-sm border border-purple-400 rounded outline-none bg-white resize-none"
+      className="w-full px-1 text-sm border border-primary rounded outline-none bg-card resize-none"
       style={{ minWidth: 60 }}
       rows={3}
     />
   );
   return (
     <button onClick={() => { setVal(value || ''); setEditing(true); }}
-      className="w-full text-left text-sm whitespace-normal px-1 py-1 rounded hover:bg-purple-50 active:bg-purple-100 overflow-hidden">
-      {value || <span className="text-gray-300">{placeholder}</span>}
+      className="w-full text-left text-sm whitespace-normal px-1 py-1 rounded hover:bg-primary/5 active:bg-primary/10 overflow-hidden">
+      {value || <span className="text-muted-foreground/60">{placeholder}</span>}
     </button>
   );
 }
@@ -43,13 +44,13 @@ function CellNumber({ value, onCommit }) {
       defaultValue={value || ''}
       onBlur={e => { setEditing(false); onCommit(parseInt(e.target.value) || null); }}
       onKeyDown={e => { if (e.key === 'Escape') setEditing(false); }}
-      className="w-full h-8 px-1 text-sm border border-purple-400 rounded outline-none bg-white"
+      className="w-full h-8 px-1 text-sm border border-primary rounded outline-none bg-card"
     />
   );
   return (
     <button onClick={() => setEditing(true)}
-      className="w-full text-left text-sm px-1 py-1 rounded hover:bg-purple-50 active:bg-purple-100 overflow-hidden">
-      {value || <span className="text-gray-300">—</span>}
+      className="w-full text-left text-sm px-1 py-1 rounded hover:bg-primary/5 active:bg-primary/10 overflow-hidden">
+      {value || <span className="text-muted-foreground/60">—</span>}
     </button>
   );
 }
@@ -57,11 +58,11 @@ function CellNumber({ value, onCommit }) {
 function DeleteConfirm({ year, onConfirm, onCancel }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pb-6">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+      <div className="bg-card rounded-2xl p-6 w-full max-w-sm shadow-2xl">
         <h3 className="font-heading font-bold text-lg mb-2">Delete Year {year}?</h3>
-        <p className="text-sm text-gray-500 mb-6">This will permanently remove this calving season and cannot be undone.</p>
+        <p className="text-sm text-muted-foreground mb-6">This will permanently remove this calving season and cannot be undone.</p>
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 h-12 rounded-xl border-2 border-gray-200 font-semibold text-gray-600">Cancel</button>
+          <button onClick={onCancel} className="flex-1 h-12 rounded-xl border-2 border-border font-semibold text-muted-foreground">Cancel</button>
           <button onClick={onConfirm} className="flex-1 h-12 rounded-xl bg-red-500 text-white font-bold">Delete</button>
         </div>
       </div>
@@ -84,21 +85,21 @@ function AddRowModal({ onSave, onClose, existingYears }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-0 pb-0">
-      <div className="bg-white rounded-t-3xl p-6 w-full max-w-lg shadow-2xl space-y-4">
+      <div className="bg-card rounded-t-3xl p-6 w-full max-w-lg shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-heading font-bold text-xl" style={{ color: PURPLE_DARK }}>Add Calving Season</h3>
-          <button onClick={onClose}><X className="w-6 h-6 text-gray-400" /></button>
+          <button onClick={onClose}><X className="w-6 h-6 text-muted-foreground" /></button>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500">Year *</label>
-          <input type="number" value={year} onChange={e => setYear(parseInt(e.target.value))} className="w-full h-12 border border-gray-200 rounded-xl px-3 mt-1" />
+          <label className="text-xs font-semibold text-muted-foreground">Year *</label>
+          <input type="number" value={year} onChange={e => setYear(parseInt(e.target.value))} className="w-full h-12 border border-border rounded-xl px-3 mt-1" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500">Notes</label>
-          <textarea value={notes} onChange={e => setNotes(e.target.value)} className="w-full h-20 border border-gray-200 rounded-xl px-3 mt-1 resize-none" placeholder="Season notes..." />
+          <label className="text-xs font-semibold text-muted-foreground">Notes</label>
+          <textarea value={notes} onChange={e => setNotes(e.target.value)} className="w-full h-20 border border-border rounded-xl px-3 mt-1 resize-none" placeholder="Season notes..." />
         </div>
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 h-13 py-3 rounded-xl border-2 border-gray-200 font-semibold text-gray-600">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-13 py-3 rounded-xl border-2 border-border font-semibold text-muted-foreground">Cancel</button>
           <button onClick={handleSave} disabled={saving} className="flex-1 h-13 py-3 rounded-xl text-white font-bold" style={{ background: `linear-gradient(135deg, ${PURPLE}, ${PURPLE_DARK})` }}>
             {saving ? 'Saving...' : 'Add Season'}
           </button>
@@ -266,37 +267,37 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
         {/* Search */}
         <div className="px-4 pb-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search..."
-              className="w-full h-11 pl-9 pr-9 rounded-xl text-sm bg-white border-0 outline-none"
+              className="w-full h-11 pl-9 pr-9 rounded-xl text-sm bg-card border-0 outline-none"
             />
-            {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-gray-400" /></button>}
+            {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-muted-foreground" /></button>}
           </div>
         </div>
       </div>
 
       {/* Count + Add */}
       <div className="flex items-center justify-between px-4 py-2 shrink-0">
-        <p className="text-xs font-semibold text-gray-400">{filtered.length} seasons{selected.size > 0 ? ` · ${selected.size} selected` : ''}</p>
+        <p className="text-xs font-semibold text-muted-foreground">{filtered.length} seasons{selected.size > 0 ? ` · ${selected.size} selected` : ''}</p>
         <div className="flex gap-2">
           <button
             onClick={handleSaveLayout}
-            className="h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold hover:bg-gray-100 border border-gray-200"
+            className="h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold hover:bg-muted border border-border"
             title="Save layout as default"
           >
             <Save className="w-4 h-4" /> Save Layout
           </button>
           <div className="relative">
-            <button onClick={() => setShowColMenu(!showColMenu)} className="h-9 w-9 rounded-xl flex items-center justify-center text-sm font-bold hover:bg-gray-100 border border-gray-200" title="Show/hide columns">
-              ⚙️
+            <button onClick={() => setShowColMenu(!showColMenu)} className="h-9 w-9 rounded-xl flex items-center justify-center text-sm font-bold hover:bg-muted border border-border" title="Show/hide columns">
+              <SectionIcon name="settings" className="w-4 h-4" />
             </button>
             {showColMenu && (
-              <div className="absolute top-10 right-0 bg-white border border-gray-200 rounded-lg shadow-lg p-2 z-50 w-48">
+              <div className="absolute top-10 right-0 bg-card border border-border rounded-lg shadow-lg p-2 z-50 w-48">
                 {COLS.map(col => (
-                  <label key={col.key} className="flex items-center gap-2 px-2 py-1 cursor-pointer hover:bg-gray-50 rounded text-xs">
+                  <label key={col.key} className="flex items-center gap-2 px-2 py-1 cursor-pointer hover:bg-muted rounded text-xs">
                     <input type="checkbox" checked={visibleCols.has(col.key)} onChange={() => toggleColVisibility(col.key)} className="w-4 h-4 rounded" />
                     {col.label}
                   </label>
@@ -314,23 +315,23 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
       <div className="flex-1 overflow-auto px-2 pb-16 flex flex-col">
         {isLoading ? (
           <div className="flex justify-center py-16">
-            <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: `${PURPLE}30`, borderTopColor: PURPLE }} />
+            <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: 'hsl(var(--primary) / 0.2)', borderTopColor: PURPLE }} />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
-            <p className="text-4xl mb-3">📅</p>
-            <p className="font-semibold text-gray-600">No seasons found</p>
+          <div className="text-center py-16 text-muted-foreground">
+            <EmptyGlyph name="calendar" />
+            <p className="font-semibold text-muted-foreground">No seasons found</p>
           </div>
         ) : (
           <DragDropContext onDragEnd={handleDragEnd}>
-          <div className="flex-1 overflow-y-auto bg-white border border-gray-300">
+          <div className="flex-1 overflow-y-auto bg-card border border-border">
             {/* Header row */}
-            <div className="flex items-center bg-gray-50 sticky top-0 z-10" style={{ borderBottom: '2px solid #999' }}>
+            <div className="flex items-center bg-muted sticky top-0 z-10" style={{ borderBottom: '2px solid #999' }}>
               <div style={{ width: 40, minWidth: 40, maxWidth: 40, borderRight: '1px solid #ccc' }} className="flex items-center justify-center px-2 py-3 shrink-0">
                 <button onClick={toggleAll}>
                   {selected.size === filtered.length && filtered.length > 0
                     ? <CheckSquare className="w-5 h-5" style={{ color: PURPLE }} />
-                    : <Square className="w-5 h-5 text-gray-300" />}
+                    : <Square className="w-5 h-5 text-muted-foreground/60" />}
                 </button>
               </div>
               {colOrder.map(colKey => {
@@ -349,7 +350,7 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
                   >
                     <button
                       onClick={() => handleSort(col.key)}
-                      className="w-full text-left text-xs font-bold px-2 py-3 uppercase tracking-wide overflow-hidden cursor-pointer hover:bg-gray-100"
+                      className="w-full text-left text-xs font-bold px-2 py-3 uppercase tracking-wide overflow-hidden cursor-pointer hover:bg-muted"
                       style={{ color: PURPLE_DARK }}
                     >
                       {col.label} <SortIcon col={col.key} />
@@ -375,7 +376,7 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
                         document.addEventListener('mousemove', onMove);
                         document.addEventListener('mouseup', onUp);
                       }}
-                      className="absolute right-0 top-0 h-full w-1 bg-gray-400 hover:bg-purple-500 cursor-col-resize opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute right-0 top-0 h-full w-1 bg-gray-400 hover:bg-primary cursor-col-resize opacity-0 group-hover:opacity-100 transition-opacity"
                     />
                   </div>
                 );
@@ -394,12 +395,12 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
                     ref={provided.innerRef}
                     {...provided.draggableProps}
                     {...provided.dragHandleProps}
-                    className={`flex transition-all ${snapshot.isDragging ? 'bg-blue-100 shadow-lg' : selected.has(season.id) ? 'bg-purple-100' : 'bg-white'}`}
+                    className={`flex transition-all ${snapshot.isDragging ? 'bg-blue-100 shadow-lg' : selected.has(season.id) ? 'bg-primary/10' : 'bg-card'}`}
                     style={{ borderBottom: '1px solid #ccc', ...provided.draggableProps.style }}
                   >
                     <div style={{ width: 40, minWidth: 40, maxWidth: 40, borderRight: '1px solid #ccc' }} className="flex items-center justify-center shrink-0 py-2">
                       <button onClick={() => toggleSelect(season.id)}>
-                        {selected.has(season.id) ? <CheckSquare className="w-5 h-5" style={{ color: PURPLE }} /> : <Square className="w-5 h-5 text-gray-200" />}
+                        {selected.has(season.id) ? <CheckSquare className="w-5 h-5" style={{ color: PURPLE }} /> : <Square className="w-5 h-5 text-muted-foreground/40" />}
                       </button>
                     </div>
 
@@ -425,7 +426,7 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
                     )}
 
                     <div style={{ width: 40, minWidth: 40, maxWidth: 40, borderRight: '1px solid #ccc' }} className="flex items-center justify-center shrink-0">
-                      <button onClick={() => setDeleteTarget(season)} className="p-1.5 hover:bg-gray-100">
+                      <button onClick={() => setDeleteTarget(season)} className="p-1.5 hover:bg-muted">
                         <Trash2 className="w-4 h-4 text-red-300 hover:text-red-500" />
                       </button>
                     </div>

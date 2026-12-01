@@ -63,7 +63,7 @@ export default function TagSearchBar({ animals, onSelect }) {
   return (
     <div ref={ref} className="relative w-full">
       <div className="relative flex items-center">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
         <input
           type="text"
           value={query}
@@ -71,19 +71,19 @@ export default function TagSearchBar({ animals, onSelect }) {
           onFocus={() => query && setOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder="Search by tag #…"
-          className="w-full h-8 pl-8 pr-8 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full h-8 pl-8 pr-8 rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
         />
         {query && (
-          <button onClick={clearSearch} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+          <button onClick={clearSearch} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground">
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
       {open && displayList.length > 0 && (
-        <div className="absolute top-full mt-1 left-0 w-64 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden max-h-72 overflow-y-auto">
+        <div className="absolute top-full mt-1 left-0 w-64 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden max-h-72 overflow-y-auto">
           {isDisambiguating && (
-            <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b border-gray-100">
+            <div className="px-3 py-2 text-xs font-semibold text-muted-foreground bg-muted border-b border-border">
               Multiple animals with tag #{query} — pick a year:
             </div>
           )}
@@ -91,14 +91,14 @@ export default function TagSearchBar({ animals, onSelect }) {
             <button
               key={animal.id}
               onClick={() => handleSelect(animal)}
-              className="w-full text-left px-3 py-2.5 hover:bg-purple-50 flex items-center justify-between gap-2 border-b border-gray-50 last:border-0"
+              className="w-full text-left px-3 py-2.5 hover:bg-primary/5 flex items-center justify-between gap-2 border-b border-gray-50 last:border-0"
             >
               <div>
-                <span className="font-heading font-bold text-sm text-gray-800">#{animal.tag_number}</span>
-                <span className="text-xs text-gray-500 ml-2">{animal.animal_type}</span>
+                <span className="font-heading font-bold text-sm text-foreground">#{animal.tag_number}</span>
+                <span className="text-xs text-muted-foreground ml-2">{animal.animal_type}</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-xs text-gray-400">{animal.birth_year ?? '—'}</span>
+                <span className="text-xs text-muted-foreground">{animal.birth_year ?? '—'}</span>
                 <div
                   className="w-2.5 h-2.5 rounded-full"
                   style={{
@@ -114,8 +114,8 @@ export default function TagSearchBar({ animals, onSelect }) {
       )}
 
       {open && query.trim() && displayList.length === 0 && (
-        <div className="absolute top-full mt-1 left-0 w-56 bg-white border border-gray-200 rounded-xl shadow-xl z-50 px-3 py-3 text-sm text-gray-400">
-          No animals found for "<span className="font-semibold text-gray-600">{query}</span>"
+        <div className="absolute top-full mt-1 left-0 w-56 bg-card border border-border rounded-xl shadow-xl z-50 px-3 py-3 text-sm text-muted-foreground">
+          No animals found for "<span className="font-semibold text-muted-foreground">{query}</span>"
         </div>
       )}
     </div>

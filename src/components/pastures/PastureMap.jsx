@@ -119,7 +119,7 @@ function AddressSearch() {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search address..."
-            className="h-9 px-3 rounded-xl text-sm font-medium border border-gray-200 shadow-lg outline-none w-52"
+            className="h-9 px-3 rounded-xl text-sm font-medium border border-border shadow-lg outline-none w-52"
             style={{ background: 'rgba(255,255,255,0.95)' }}
           />
           <button
@@ -172,9 +172,9 @@ function NamePastureDialog({ points, onSave, onCancel }) {
 
   return (
     <div className="absolute inset-0 z-[9999] flex items-end justify-center pb-8 pointer-events-none">
-      <div className="pointer-events-auto w-full max-w-md mx-4 bg-white rounded-3xl shadow-2xl p-6 border border-gray-200">
-        <h3 className="font-heading font-bold text-lg text-gray-900 mb-1">Name this Pasture</h3>
-        <p className="text-sm text-gray-500 mb-4">{points.length} boundary points drawn</p>
+      <div className="pointer-events-auto w-full max-w-md mx-4 bg-card rounded-3xl shadow-2xl p-6 border border-border">
+        <h3 className="font-heading font-bold text-lg text-foreground mb-1">Name this Pasture</h3>
+        <p className="text-sm text-muted-foreground mb-4">{points.length} boundary points drawn</p>
         <input
           ref={inputRef}
           type="text"
@@ -182,10 +182,10 @@ function NamePastureDialog({ points, onSave, onCancel }) {
           onChange={e => setName(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSave()}
           placeholder="e.g. North Pasture, Back 40..."
-          className="w-full h-12 px-4 rounded-xl border-2 border-gray-200 focus:border-green-500 outline-none text-base font-medium mb-4"
+          className="w-full h-12 px-4 rounded-xl border-2 border-border focus:border-primary outline-none text-base font-medium mb-4"
         />
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 h-12 rounded-xl border-2 border-gray-200 font-bold text-gray-600 text-sm">
+          <button onClick={onCancel} className="flex-1 h-12 rounded-xl border-2 border-border font-bold text-muted-foreground text-sm">
             Cancel
           </button>
           <button
@@ -209,11 +209,11 @@ function PasturePopup({ pasture, onClose, onViewDetails }) {
 
   return (
     <div className="absolute bottom-6 left-4 right-4 z-[9999] pointer-events-none flex justify-center">
-      <div className="pointer-events-auto w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
+      <div className="pointer-events-auto w-full max-w-sm bg-card rounded-3xl shadow-2xl border border-border overflow-hidden">
         <div className="px-5 pt-5 pb-4">
           <div className="flex items-start justify-between mb-3">
             <div>
-              <h3 className="font-heading font-bold text-lg text-gray-900 leading-tight">{pasture.pasture_name}</h3>
+              <h3 className="font-heading font-bold text-lg text-foreground leading-tight">{pasture.pasture_name}</h3>
               <span
                 className="inline-block text-xs font-bold px-2 py-0.5 rounded-full text-white mt-1"
                 style={{ background: isActive ? '#16a34a' : '#6b7280' }}
@@ -223,20 +223,20 @@ function PasturePopup({ pasture, onClose, onViewDetails }) {
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-lg font-bold leading-none -mt-1 -mr-1"
+              className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground text-lg font-bold leading-none -mt-1 -mr-1"
             >
               ×
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-3 mb-4">
-            <div className="bg-gray-50 rounded-2xl p-3 text-center">
-              <p className="text-2xl font-heading font-black text-gray-900">{pasture.current_herd_count ?? 0}</p>
-              <p className="text-xs text-gray-500 font-medium mt-0.5">head of cattle</p>
+            <div className="bg-muted rounded-2xl p-3 text-center">
+              <p className="text-2xl font-heading font-black text-foreground">{pasture.current_herd_count ?? 0}</p>
+              <p className="text-xs text-muted-foreground font-medium mt-0.5">head of cattle</p>
             </div>
-            <div className="bg-gray-50 rounded-2xl p-3 text-center">
-              <p className="text-base font-heading font-black text-gray-900 leading-tight">{daysLabel}</p>
-              <p className="text-xs text-gray-500 font-medium mt-0.5">{isActive ? 'days w/ cows' : 'days empty'}</p>
+            <div className="bg-muted rounded-2xl p-3 text-center">
+              <p className="text-base font-heading font-black text-foreground leading-tight">{daysLabel}</p>
+              <p className="text-xs text-muted-foreground font-medium mt-0.5">{isActive ? 'days w/ cows' : 'days empty'}</p>
             </div>
           </div>
 
@@ -264,21 +264,21 @@ function PinTypeSelector({ onSelect, onCancel }) {
   ];
   return (
     <div className="absolute bottom-6 left-4 right-4 z-[9999] pointer-events-none">
-      <div className="pointer-events-auto bg-white rounded-3xl shadow-2xl border border-gray-100 p-5">
-        <h3 className="font-heading font-bold text-base text-gray-900 mb-3">What are you pinning?</h3>
+      <div className="pointer-events-auto bg-card rounded-3xl shadow-2xl border border-border p-5">
+        <h3 className="font-heading font-bold text-base text-foreground mb-3">What are you pinning?</h3>
         <div className="grid grid-cols-3 gap-2 mb-3">
           {types.map(t => (
             <button
               key={t.label}
               onClick={() => onSelect(t.label)}
-              className="flex flex-col items-center gap-1 py-3 rounded-2xl border-2 border-gray-100 bg-gray-50 active:scale-95 transition-transform"
+              className="flex flex-col items-center gap-1 py-3 rounded-2xl border-2 border-border bg-muted active:scale-95 transition-transform"
             >
               <span className="text-2xl">{t.icon}</span>
-              <span className="text-xs font-bold text-gray-700">{t.label}</span>
+              <span className="text-xs font-bold text-foreground">{t.label}</span>
             </button>
           ))}
         </div>
-        <button onClick={onCancel} className="w-full h-10 rounded-xl border-2 border-gray-200 font-bold text-sm text-gray-600">
+        <button onClick={onCancel} className="w-full h-10 rounded-xl border-2 border-border font-bold text-sm text-muted-foreground">
           Cancel
         </button>
       </div>
@@ -553,7 +553,7 @@ export default function PastureMap({ pastures }) {
             <button
               onClick={handleUndoPoint}
               disabled={drawPoints.length === 0}
-              className="h-9 px-3 rounded-xl text-xs font-bold bg-white/90 text-gray-700 shadow-lg disabled:opacity-40"
+              className="h-9 px-3 rounded-xl text-xs font-bold bg-white/90 text-foreground shadow-lg disabled:opacity-40"
             >
               ↩ Undo
             </button>
@@ -567,7 +567,7 @@ export default function PastureMap({ pastures }) {
             </button>
             <button
               onClick={handleCancelDraw}
-              className="h-9 px-3 rounded-xl text-xs font-bold bg-white/90 text-gray-700 shadow-lg"
+              className="h-9 px-3 rounded-xl text-xs font-bold bg-white/90 text-foreground shadow-lg"
             >
               ✕
             </button>
@@ -576,12 +576,12 @@ export default function PastureMap({ pastures }) {
 
         {mode === 'pin-place' && (
           <div className="flex gap-2 ml-auto items-center">
-            <span className="bg-white/90 text-gray-800 text-xs font-bold px-3 py-2 rounded-xl shadow">
+            <span className="bg-white/90 text-foreground text-xs font-bold px-3 py-2 rounded-xl shadow">
               Tap map to place {pinType}
             </span>
             <button
               onClick={() => { setPinType(null); setMode('view'); }}
-              className="h-9 px-3 rounded-xl text-xs font-bold bg-white/90 text-gray-700 shadow-lg"
+              className="h-9 px-3 rounded-xl text-xs font-bold bg-white/90 text-foreground shadow-lg"
             >
               ✕
             </button>

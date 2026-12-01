@@ -3,7 +3,7 @@ import { Beef, Baby, TreePine } from 'lucide-react';
 
 const stats = [
   { key: 'totalAnimals',  label: 'Total Animals',         icon: Beef,           bg: 'bg-primary/10',     text: 'text-primary'      },
-  { key: 'calvesThisYear', label: 'Calves This Year',     icon: Baby,           bg: 'bg-emerald-100',    text: 'text-emerald-700'  },
+  { key: 'calvesThisYear', label: 'Calves This Year',     icon: Baby,           bg: 'bg-primary/10',    text: 'text-primary'  },
   { key: 'activePastures', label: 'Active Pastures',      icon: TreePine,       bg: 'bg-amber-100',      text: 'text-amber-700'    },
 ];
 

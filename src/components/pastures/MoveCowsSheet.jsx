@@ -86,16 +86,16 @@ export default function MoveCowsSheet({ open, onOpenChange, pastures }) {
             <Label className="text-sm font-semibold">Number of Head *</Label>
             {/* Display */}
             <div 
-              className="mt-1 h-14 rounded-xl border-2 border-gray-200 bg-gray-50 flex items-center justify-between px-4 cursor-text"
+              className="mt-1 h-14 rounded-xl border-2 border-border bg-muted flex items-center justify-between px-4 cursor-text"
               onClick={() => setCountFocused(true)}
               onBlur={() => setCountFocused(false)}
               tabIndex={0}
             >
-              <span className={`font-heading font-black text-2xl ${count ? 'text-gray-900' : 'text-gray-300'}`}>
+              <span className={`font-heading font-black text-2xl ${count ? 'text-foreground' : 'text-muted-foreground/60'}`}>
                 {count || '0'}
               </span>
               {fromPasture && (
-                <span className="text-xs text-gray-400">{fromPasture.pasture_name}: {fromPasture.current_herd_count ?? 0} head</span>
+                <span className="text-xs text-muted-foreground">{fromPasture.pasture_name}: {fromPasture.current_herd_count ?? 0} head</span>
               )}
             </div>
             {/* Keypad — only visible when focused */}
@@ -106,7 +106,7 @@ export default function MoveCowsSheet({ open, onOpenChange, pastures }) {
                     key={n}
                     type="button"
                     onClick={() => setCount(prev => prev === '0' ? n : (prev + n))}
-                    className="h-12 rounded-xl bg-gray-200 border-2 border-gray-300 active:bg-gray-300 font-heading font-black text-xl text-gray-900 transition-colors shadow-sm"
+                    className="h-12 rounded-xl bg-muted border-2 border-border active:bg-muted font-heading font-black text-xl text-foreground transition-colors shadow-sm"
                   >
                     {n}
                   </button>
@@ -114,23 +114,23 @@ export default function MoveCowsSheet({ open, onOpenChange, pastures }) {
                 <button
                   type="button"
                   onClick={() => setCount('')}
-                  className="h-12 rounded-xl bg-gray-200 border-2 border-gray-300 active:bg-gray-300 font-bold text-sm text-gray-700 transition-colors shadow-sm"
+                  className="h-12 rounded-xl bg-muted border-2 border-border active:bg-muted font-bold text-sm text-foreground transition-colors shadow-sm"
                 >
                   C
                 </button>
                 <button
                   type="button"
                   onClick={() => setCount(prev => prev === '0' ? '0' : (prev + '0'))}
-                  className="h-12 rounded-xl bg-gray-200 border-2 border-gray-300 active:bg-gray-300 font-heading font-black text-xl text-gray-900 transition-colors shadow-sm"
+                  className="h-12 rounded-xl bg-muted border-2 border-border active:bg-muted font-heading font-black text-xl text-foreground transition-colors shadow-sm"
                 >
                   0
                 </button>
                 <button
                   type="button"
                   onClick={() => setCount(prev => prev.slice(0, -1))}
-                  className="h-12 rounded-xl bg-gray-200 border-2 border-gray-300 active:bg-gray-300 flex items-center justify-center transition-colors shadow-sm"
+                  className="h-12 rounded-xl bg-muted border-2 border-border active:bg-muted flex items-center justify-center transition-colors shadow-sm"
                 >
-                  <Delete className="w-5 h-5 text-gray-700" />
+                  <Delete className="w-5 h-5 text-foreground" />
                 </button>
               </div>
             )}
@@ -138,11 +138,11 @@ export default function MoveCowsSheet({ open, onOpenChange, pastures }) {
 
           {/* From Pasture (optional) */}
           <div>
-            <Label className="text-sm font-semibold">From Pasture <span className="font-normal text-gray-400">(optional)</span></Label>
+            <Label className="text-sm font-semibold">From Pasture <span className="font-normal text-muted-foreground">(optional)</span></Label>
             <select
               value={fromId}
               onChange={e => setFromId(e.target.value)}
-              className="w-full h-12 mt-1 px-4 rounded-xl border-2 border-gray-200 focus:border-blue-400 outline-none text-base font-medium bg-white"
+              className="w-full h-12 mt-1 px-4 rounded-xl border-2 border-border focus:border-blue-400 outline-none text-base font-medium bg-card"
             >
               <option value="">— None —</option>
               {pastures.filter(p => p.id !== toId).map(p => (
@@ -157,7 +157,7 @@ export default function MoveCowsSheet({ open, onOpenChange, pastures }) {
             <select
               value={toId}
               onChange={e => setToId(e.target.value)}
-              className="w-full h-12 mt-1 px-4 rounded-xl border-2 border-gray-200 focus:border-blue-400 outline-none text-base font-medium bg-white"
+              className="w-full h-12 mt-1 px-4 rounded-xl border-2 border-border focus:border-blue-400 outline-none text-base font-medium bg-card"
             >
               <option value="">— Select destination —</option>
               {pastures.filter(p => p.id !== fromId).map(p => (
@@ -168,7 +168,7 @@ export default function MoveCowsSheet({ open, onOpenChange, pastures }) {
 
           {/* Notes */}
           <div>
-            <Label className="text-sm font-semibold">Notes <span className="font-normal text-gray-400">(optional)</span></Label>
+            <Label className="text-sm font-semibold">Notes <span className="font-normal text-muted-foreground">(optional)</span></Label>
             <Textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}

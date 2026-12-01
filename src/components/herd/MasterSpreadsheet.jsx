@@ -1,3 +1,4 @@
+import { EmptyGlyph, SectionIcon } from '@/components/shared/Icons';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -18,10 +19,10 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { createAnimal, updateAnimal, BREEDING_FEMALE_STAGES, tagConflict, saveErrorMessage, deleteAnimal } from '@/lib/herd';
 
-const PURPLE = '#6B2D5E';
-const PURPLE_DARK = '#4A1F40';
-const PURPLE_BG = '#F9F4F8';
-const PURPLE_LIGHT = '#F3E8F0';
+const PURPLE = 'hsl(var(--primary))';
+const PURPLE_DARK = 'hsl(var(--primary-deep))';
+const PURPLE_BG = 'hsl(var(--background))';
+const PURPLE_LIGHT = 'hsl(var(--primary-soft))';
 
 const ANIMAL_TYPES = ['Cow', '1st Calf Heifer', 'Heifer', 'Calf - Heifer', 'Bull', 'Calf - Steer'];
 const STATUSES = ['Alive', 'Sold', 'Died', 'Missing'];
@@ -44,15 +45,15 @@ function CellText({ value, onCommit, placeholder = '—' }) {
       onChange={e => setVal(e.target.value)}
       onBlur={() => { setEditing(false); onCommit(val); }}
       onKeyDown={e => { if (e.key === 'Escape') setEditing(false); }}
-      className="w-full px-1 text-sm border border-purple-400 rounded outline-none bg-white resize-none"
+      className="w-full px-1 text-sm border border-primary rounded outline-none bg-card resize-none"
       style={{ minWidth: 60 }}
       rows={3}
     />
   );
   return (
     <button onClick={() => { setVal(value || ''); setEditing(true); }}
-      className="w-full text-left text-sm whitespace-normal px-1 py-1 rounded hover:bg-purple-50 active:bg-purple-100 overflow-hidden">
-      {value || <span className="text-gray-300">{placeholder}</span>}
+      className="w-full text-left text-sm whitespace-normal px-1 py-1 rounded hover:bg-primary/5 active:bg-primary/10 overflow-hidden">
+      {value || <span className="text-muted-foreground/60">{placeholder}</span>}
     </button>
   );
 }
@@ -65,7 +66,7 @@ function CellSelect({ value, options, onCommit }) {
       value={value || ''}
       onChange={e => { onCommit(e.target.value); setEditing(false); }}
       onBlur={() => setEditing(false)}
-      className="w-full h-8 px-1 text-sm border border-purple-400 rounded outline-none bg-white"
+      className="w-full h-8 px-1 text-sm border border-primary rounded outline-none bg-card"
     >
       <option value="">—</option>
       {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -73,8 +74,8 @@ function CellSelect({ value, options, onCommit }) {
   );
   return (
     <button onClick={() => setEditing(true)}
-      className="w-full text-left text-sm whitespace-normal px-1 py-1 rounded hover:bg-purple-50 active:bg-purple-100 overflow-hidden">
-      {value || <span className="text-gray-300">—</span>}
+      className="w-full text-left text-sm whitespace-normal px-1 py-1 rounded hover:bg-primary/5 active:bg-primary/10 overflow-hidden">
+      {value || <span className="text-muted-foreground/60">—</span>}
     </button>
   );
 }
@@ -88,13 +89,13 @@ function CellDate({ value, onCommit }) {
       defaultValue={value || ''}
       onBlur={e => { setEditing(false); onCommit(e.target.value); }}
       onKeyDown={e => { if (e.key === 'Escape') setEditing(false); }}
-      className="w-full h-8 px-1 text-sm border border-purple-400 rounded outline-none bg-white"
+      className="w-full h-8 px-1 text-sm border border-primary rounded outline-none bg-card"
     />
   );
   return (
     <button onClick={() => setEditing(true)}
-      className="w-full text-left text-sm truncate px-1 py-1 rounded hover:bg-purple-50 active:bg-purple-100 min-h-[32px]">
-      {value ? format(parseDate(value), 'MM/dd/yy') : <span className="text-gray-300">—</span>}
+      className="w-full text-left text-sm truncate px-1 py-1 rounded hover:bg-primary/5 active:bg-primary/10 min-h-[32px]">
+      {value ? format(parseDate(value), 'MM/dd/yy') : <span className="text-muted-foreground/60">—</span>}
     </button>
   );
 }
@@ -114,13 +115,13 @@ function CellPhoto({ value, onCommit }) {
     <div className="flex items-center justify-center">
       <button onClick={() => inputRef.current?.click()} className="relative">
         {value ? (
-          <img src={value} alt="" className="w-8 h-8 rounded object-cover border border-purple-200" />
+          <img src={value} alt="" className="w-8 h-8 rounded object-cover border border-primary/20" />
         ) : (
-          <div className="w-8 h-8 rounded flex items-center justify-center bg-purple-50 border border-purple-100">
+          <div className="w-8 h-8 rounded flex items-center justify-center bg-primary/5 border border-primary/10">
             <Camera className="w-4 h-4" style={{ color: PURPLE }} />
           </div>
         )}
-        {uploading && <div className="absolute inset-0 flex items-center justify-center bg-white/70 rounded"><div className="w-4 h-4 border-2 border-t-purple-600 rounded-full animate-spin" /></div>}
+        {uploading && <div className="absolute inset-0 flex items-center justify-center bg-white/70 rounded"><div className="w-4 h-4 border-2 border-t-primary rounded-full animate-spin" /></div>}
       </button>
       <input ref={inputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleUpload} />
     </div>
@@ -132,14 +133,14 @@ function CellPhoto({ value, onCommit }) {
 function DeleteConfirm({ tagNumber, onConfirm, onCancel }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pb-6">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+      <div className="bg-card rounded-2xl p-6 w-full max-w-sm shadow-2xl">
         <div className="flex items-center gap-3 mb-4">
           <AlertTriangle className="w-6 h-6 text-red-500" />
           <h3 className="font-heading font-bold text-lg">Delete #{tagNumber}?</h3>
         </div>
-        <p className="text-sm text-gray-500 mb-6">This will permanently remove this animal record. This cannot be undone.</p>
+        <p className="text-sm text-muted-foreground mb-6">This will permanently remove this animal record. This cannot be undone.</p>
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 h-12 rounded-xl border-2 border-gray-200 font-semibold text-gray-600">Cancel</button>
+          <button onClick={onCancel} className="flex-1 h-12 rounded-xl border-2 border-border font-semibold text-muted-foreground">Cancel</button>
           <button onClick={onConfirm} className="flex-1 h-12 rounded-xl bg-red-500 text-white font-bold">Delete</button>
         </div>
       </div>
@@ -168,7 +169,7 @@ function BulkBar({ count, pastures, onChangeStatus, onChangeLocation, onExport, 
           <div className="grid grid-cols-4 gap-1">
             {STATUSES.map(s => (
               <button key={s} onClick={() => { onChangeStatus(s); setShowStatus(false); }}
-                className="h-9 rounded-lg bg-white text-xs font-bold" style={{ color: PURPLE_DARK }}>{s}</button>
+                className="h-9 rounded-lg bg-card text-xs font-bold" style={{ color: PURPLE_DARK }}>{s}</button>
             ))}
           </div>
         )}
@@ -176,7 +177,7 @@ function BulkBar({ count, pastures, onChangeStatus, onChangeLocation, onExport, 
           <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto">
             {pastures.map(p => (
               <button key={p.id} onClick={() => { onChangeLocation(p.id, p.pasture_name); setShowLocation(false); }}
-                className="h-9 rounded-lg bg-white text-xs font-bold text-left px-2" style={{ color: PURPLE_DARK }}>{p.pasture_name}</button>
+                className="h-9 rounded-lg bg-card text-xs font-bold text-left px-2" style={{ color: PURPLE_DARK }}>{p.pasture_name}</button>
             ))}
           </div>
         )}
@@ -253,22 +254,22 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-card rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h3 className="font-heading font-bold text-xl" style={{ color: PURPLE_DARK }}>Add New Animal</h3>
-          <button onClick={onClose}><X className="w-6 h-6 text-gray-400" /></button>
+          <button onClick={onClose}><X className="w-6 h-6 text-muted-foreground" /></button>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-semibold text-gray-500">Tag # *</label>
+            <label className="text-xs font-semibold text-muted-foreground">Tag # *</label>
             <Input value={form.tag_number} onChange={e => upd('tag_number', e.target.value)} className="h-12 text-lg mt-1" placeholder="e.g. 142" />
           </div>
           <div>
-            <label className="text-xs font-semibold text-gray-500">Sex *</label>
+            <label className="text-xs font-semibold text-muted-foreground">Sex *</label>
             <div className="flex gap-2 mt-1">
               {['Male', 'Female'].map(s => (
                 <button key={s} type="button" onClick={() => { upd('sex', s); upd('animal_type', ''); }}
-                  className={`flex-1 h-12 rounded-xl border-2 font-bold text-sm transition-all ${form.sex === s ? (s === 'Male' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-pink-500 bg-pink-50 text-pink-700') : 'border-gray-200 text-gray-400'}`}>
+                  className={`flex-1 h-12 rounded-xl border-2 font-bold text-sm transition-all ${form.sex === s ? (s === 'Male' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-pink-500 bg-pink-50 text-pink-700') : 'border-border text-muted-foreground'}`}>
                   {s === 'Male' ? '♂' : '♀'}
                 </button>
               ))}
@@ -276,22 +277,22 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
           </div>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500">Animal Type *</label>
+          <label className="text-xs font-semibold text-muted-foreground">Animal Type *</label>
           <div className="grid grid-cols-3 gap-2 mt-1">
             {(form.sex ? ANIMAL_TYPES.filter(t => SEX_FOR_TYPE[t] === form.sex) : ANIMAL_TYPES).map(t => (
               <button key={t} type="button" onClick={() => { upd('animal_type', t); if (SEX_FOR_TYPE[t]) upd('sex', SEX_FOR_TYPE[t]); }}
-                className={`h-10 rounded-xl border-2 font-semibold text-xs transition-all ${form.animal_type === t ? 'border-purple-600 bg-purple-50 text-purple-700' : 'border-gray-200 text-gray-400'}`}>
+                className={`h-10 rounded-xl border-2 font-semibold text-xs transition-all ${form.animal_type === t ? 'border-primary bg-primary/5 text-primary' : 'border-border text-muted-foreground'}`}>
                 {t}
               </button>
             ))}
           </div>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-500">Birth Year</label>
+          <label className="text-xs font-semibold text-muted-foreground">Birth Year</label>
           <select
             value={form.birth_year ?? ''}
             onChange={e => upd('birth_year', e.target.value)}
-            className="w-full h-12 mt-1 rounded-xl border border-gray-200 px-3 text-base bg-white"
+            className="w-full h-12 mt-1 rounded-xl border border-border px-3 text-base bg-card"
           >
             <option value="">Select birth year</option>
             {birthYearOptions.map(year => (
@@ -305,7 +306,7 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold text-gray-700 flex items-center justify-center gap-2"
+              className="w-full h-10 rounded-xl border border-border bg-muted text-sm font-semibold text-foreground flex items-center justify-center gap-2"
             >
               {advancedOpen ? 'Hide Advanced Fields' : 'Show Advanced Fields'}
               {advancedOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -314,19 +315,19 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
           <CollapsibleContent className="pt-3 space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-gray-500">Date Tagged</label>
+                <label className="text-xs font-semibold text-muted-foreground">Date Tagged</label>
                 <Input type="date" value={form.date_of_birth} onChange={e => upd('date_of_birth', e.target.value)} className="h-12 mt-1" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500">Status</label>
+                <label className="text-xs font-semibold text-muted-foreground">Status</label>
                 <select value={form.status} onChange={e => upd('status', e.target.value)}
-                  className="w-full h-12 mt-1 rounded-xl border border-gray-200 px-3 text-sm">
+                  className="w-full h-12 mt-1 rounded-xl border border-border px-3 text-sm">
                   {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
             </div>
             <div className="relative">
-              <label className="text-xs font-semibold text-gray-500">Mother Tag # (optional)</label>
+              <label className="text-xs font-semibold text-muted-foreground">Mother Tag # (optional)</label>
               <Input 
                 ref={motherInputRef}
                 value={motherSearch} 
@@ -339,7 +340,7 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
                 placeholder="Search by tag number..." 
               />
               {showMotherSuggestions && motherSuggestions.length > 0 && (
-                <div ref={motherSuggestionsRef} className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                <div ref={motherSuggestionsRef} className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
                   {motherSuggestions.map(mother => (
                     <button
                       key={mother.id}
@@ -349,16 +350,16 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
                         setMotherSearch('');
                         setShowMotherSuggestions(false);
                       }}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-purple-50 border-b border-gray-100 last:border-0"
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-primary/5 border-b border-border last:border-0"
                     >
                       <span className="font-semibold">#{mother.tag_number}</span>
-                      <span className="text-xs text-gray-500 ml-2">({mother.birth_year || '—'})</span>
+                      <span className="text-xs text-muted-foreground ml-2">({mother.birth_year || '—'})</span>
                     </button>
                   ))}
                 </div>
               )}
               {form.mother_animal_number && (
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Selected: #{form.mother_animal_number}
                   {(() => {
                     const selected = existingAnimals.find(a => a.tag_number === form.mother_animal_number);
@@ -369,9 +370,9 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
             </div>
             {pastures.length > 0 && (
               <div>
-                <label className="text-xs font-semibold text-gray-500">Location</label>
+                <label className="text-xs font-semibold text-muted-foreground">Location</label>
                 <select value={form.pasture_id || ''} onChange={e => upd('pasture_id', e.target.value)}
-                  className="w-full h-12 mt-1 rounded-xl border border-gray-200 px-3 text-sm">
+                  className="w-full h-12 mt-1 rounded-xl border border-border px-3 text-sm">
                   <option value="">— No location —</option>
                   {pastures.map(p => <option key={p.id} value={p.id}>{p.pasture_name}</option>)}
                 </select>
@@ -380,7 +381,7 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
           </CollapsibleContent>
         </Collapsible>
         <div className="flex gap-3 pt-1">
-          <button onClick={onClose} className="flex-1 h-13 py-3 rounded-xl border-2 border-gray-200 font-semibold text-gray-600">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-13 py-3 rounded-xl border-2 border-border font-semibold text-muted-foreground">Cancel</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 h-13 py-3 rounded-xl text-white font-bold text-base"
             style={{ background: `linear-gradient(135deg, ${PURPLE}, ${PURPLE_DARK})` }}>
@@ -768,7 +769,7 @@ export default function MasterSpreadsheet({ onBack }) {
     { key: 'twin', label: 'Twin' },
     { key: 'children', label: 'Children' },
     { key: 'notes', label: 'Notes' },
-    { key: 'photo_url', label: '📷' },
+    { key: 'photo_url', label: 'Photo' },
     { key: 'is_archived', label: 'Archived' },
     { key: 'created_date', label: 'Created' },
   ];
@@ -788,7 +789,7 @@ export default function MasterSpreadsheet({ onBack }) {
   };
 
   const statusBadgeColor = (s) => {
-    if (s === 'Alive') return 'bg-emerald-100 text-emerald-700';
+    if (s === 'Alive') return 'bg-primary/10 text-primary';
     if (s === 'Sold') return 'bg-blue-100 text-blue-700';
     if (s === 'Died') return 'bg-red-100 text-red-700';
     return 'bg-yellow-100 text-yellow-700';
@@ -826,7 +827,7 @@ export default function MasterSpreadsheet({ onBack }) {
               : { background: 'rgba(0,0,0,0.1)', color: 'rgba(255,255,255,0.4)' }
             }
           >
-            🐄 Animals
+            Animals
           </button>
           <button
             onClick={() => setActiveTab('seasons')}
@@ -836,21 +837,21 @@ export default function MasterSpreadsheet({ onBack }) {
               : { background: 'rgba(0,0,0,0.1)', color: 'rgba(255,255,255,0.4)' }
             }
           >
-            📅 Calving Seasons
+            Calving Seasons
           </button>
         </div>
 
         {/* Search */}
         <div className="px-4 pb-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search any field..."
-              className="w-full h-11 pl-9 pr-9 rounded-xl text-sm bg-white border-0 outline-none"
+              className="w-full h-11 pl-9 pr-9 rounded-xl text-sm bg-card border-0 outline-none"
             />
-            {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-gray-400" /></button>}
+            {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-muted-foreground" /></button>}
           </div>
         </div>
 
@@ -871,11 +872,11 @@ export default function MasterSpreadsheet({ onBack }) {
 
       {/* ── Count + Add ──────────────────────────────────────── */}
       <div className="flex items-center justify-between px-4 py-2 shrink-0">
-        <p className="text-xs font-semibold text-gray-400">{filtered.length} animals{selected.size > 0 ? ` · ${selected.size} selected` : ''}</p>
+        <p className="text-xs font-semibold text-muted-foreground">{filtered.length} animals{selected.size > 0 ? ` · ${selected.size} selected` : ''}</p>
         <div className="flex gap-2 items-center">
           <button
             onClick={handleSaveLayout}
-            className="h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold hover:bg-gray-100 border border-gray-200"
+            className="h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold hover:bg-muted border border-border"
             title="Save layout as default"
           >
             <Save className="w-4 h-4" /> Save Layout
@@ -883,15 +884,15 @@ export default function MasterSpreadsheet({ onBack }) {
           <div className="relative" ref={colMenuRef}>
             <button
               onClick={() => setShowColMenu(!showColMenu)}
-              className="h-9 w-9 rounded-xl flex items-center justify-center text-sm font-bold hover:bg-gray-100 border border-gray-200"
+              className="h-9 w-9 rounded-xl flex items-center justify-center text-sm font-bold hover:bg-muted border border-border"
               title="Show/hide columns"
             >
-              ⚙️
+              <SectionIcon name="settings" className="w-4 h-4" />
             </button>
             {showColMenu && (
-              <div className="absolute top-10 right-0 bg-white border border-gray-200 rounded-lg shadow-lg p-2 z-50 w-48">
+              <div className="absolute top-10 right-0 bg-card border border-border rounded-lg shadow-lg p-2 z-50 w-48">
                 {COLS.map(col => (
-                  <label key={col.key} className="flex items-center gap-2 px-2 py-1 cursor-pointer hover:bg-gray-50 rounded text-xs">
+                  <label key={col.key} className="flex items-center gap-2 px-2 py-1 cursor-pointer hover:bg-muted rounded text-xs">
                     <input
                       type="checkbox"
                       checked={visibleCols.has(col.key)}
@@ -906,10 +907,10 @@ export default function MasterSpreadsheet({ onBack }) {
           </div>
           <button
             onClick={() => setEditMode(!editMode)}
-            className={`h-9 px-4 rounded-xl text-sm font-bold shadow-md flex items-center gap-1.5 ${editMode ? 'text-white' : 'bg-white text-gray-700 border border-gray-200'}`}
+            className={`h-9 px-4 rounded-xl text-sm font-bold shadow-md flex items-center gap-1.5 ${editMode ? 'text-white' : 'bg-card text-foreground border border-border'}`}
             style={editMode ? { background: `linear-gradient(135deg, ${PURPLE}, ${PURPLE_DARK})` } : {}}
           >
-            ✏️ {editMode ? 'Done Editing' : 'Edit'}
+            {editMode ? 'Done Editing' : 'Edit'}
           </button>
           <button onClick={() => setShowAddModal(true)}
             className="flex items-center gap-1.5 h-9 px-4 rounded-xl text-white text-sm font-bold shadow-md"
@@ -923,23 +924,23 @@ export default function MasterSpreadsheet({ onBack }) {
       <div className="flex-1 overflow-auto px-2 pb-32 flex flex-col">
         {isLoading ? (
           <div className="flex justify-center py-16">
-            <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: `${PURPLE}30`, borderTopColor: PURPLE }} />
+            <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: 'hsl(var(--primary) / 0.2)', borderTopColor: PURPLE }} />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
-            <p className="text-4xl mb-3">🐄</p>
-            <p className="font-semibold text-gray-600">No animals found</p>
+          <div className="text-center py-16 text-muted-foreground">
+            <EmptyGlyph name="herd" />
+            <p className="font-semibold text-muted-foreground">No animals found</p>
             <p className="text-sm mt-1">Try clearing filters or adding a new animal.</p>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto bg-white border border-gray-300">
+          <div className="flex-1 overflow-y-auto bg-card border border-border">
             {/* Headers (checkbox + columns + actions) */}
-            <div className="flex items-center bg-gray-50 sticky top-0 z-10" style={{ borderBottom: '2px solid #999' }}>
+            <div className="flex items-center bg-muted sticky top-0 z-10" style={{ borderBottom: '2px solid #999' }}>
               <div style={{ width: 40, minWidth: 40, maxWidth: 40, borderRight: '1px solid #ccc' }} className="flex items-center justify-center px-2 py-3 shrink-0">
                 <button onClick={toggleAll}>
                   {selected.size === filtered.length && filtered.length > 0
                     ? <CheckSquare className="w-5 h-5" style={{ color: PURPLE }} />
-                    : <Square className="w-5 h-5 text-gray-300" />}
+                    : <Square className="w-5 h-5 text-muted-foreground/60" />}
                 </button>
               </div>
 
@@ -951,13 +952,13 @@ export default function MasterSpreadsheet({ onBack }) {
                   <div
                     key={col.key}
                     style={{ width, minWidth: width, maxWidth: width, borderRight: '1px solid #ccc', opacity: draggedCol === col.key ? 0.5 : 1, background: draggedCol === col.key ? '#f3e8f0' : 'rgb(249, 240, 245)' }}
-                    className="relative shrink-0 group flex items-center select-none bg-gray-50 hover:bg-gray-100 transition-all"
+                    className="relative shrink-0 group flex items-center select-none bg-muted hover:bg-muted transition-all"
                     draggable
                     onDragStart={(e) => handleColDragStart(e, col.key)}
                     onDragOver={handleColDragOver}
                     onDrop={(e) => handleColDrop(e, col.key)}
                   >
-                    <div className="p-1 cursor-move text-gray-400 group-hover:text-gray-600 transition-colors" title="Drag to reorder">
+                    <div className="p-1 cursor-move text-muted-foreground group-hover:text-muted-foreground transition-colors" title="Drag to reorder">
                       <GripHorizontal className="w-4 h-4" />
                     </div>
                     <ColumnHeaderMenu
@@ -990,7 +991,7 @@ export default function MasterSpreadsheet({ onBack }) {
                         document.addEventListener('mousemove', onMove);
                         document.addEventListener('mouseup', onUp);
                       }}
-                      className="absolute right-0 top-0 h-full w-1 bg-gray-400 hover:bg-purple-500 cursor-col-resize opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute right-0 top-0 h-full w-1 bg-gray-400 hover:bg-primary cursor-col-resize opacity-0 group-hover:opacity-100 transition-opacity"
                     />
                   </div>
                 );
@@ -1012,7 +1013,7 @@ export default function MasterSpreadsheet({ onBack }) {
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
-                            className={`flex transition-all ${snapshot.isDragging ? 'bg-blue-100 shadow-lg' : selected.has(animal.id) ? 'bg-purple-100' : 'bg-white'}`}
+                            className={`flex transition-all ${snapshot.isDragging ? 'bg-blue-100 shadow-lg' : selected.has(animal.id) ? 'bg-primary/10' : 'bg-card'}`}
                             style={{ borderBottom: '1px solid #ccc', ...provided.draggableProps.style }}
                           >
                             {/* Checkbox */}
@@ -1020,7 +1021,7 @@ export default function MasterSpreadsheet({ onBack }) {
                               <button onClick={() => toggleSelect(animal.id)}>
                                 {selected.has(animal.id)
                                   ? <CheckSquare className="w-5 h-5" style={{ color: PURPLE }} />
-                                  : <Square className="w-5 h-5 text-gray-200" />}
+                                  : <Square className="w-5 h-5 text-muted-foreground/40" />}
                               </button>
                             </div>
 
@@ -1113,7 +1114,7 @@ export default function MasterSpreadsheet({ onBack }) {
                                     <span className="text-sm">{animal.is_archived ? '✓' : '—'}</span>
                                   )}
                                   {col.key === 'created_date' && (
-                                    <span className="text-xs text-gray-400">{animal.created_date ? format(new Date(animal.created_date), 'MM/dd/yy') : '—'}</span>
+                                    <span className="text-xs text-muted-foreground">{animal.created_date ? format(new Date(animal.created_date), 'MM/dd/yy') : '—'}</span>
                                   )}
                                 </div>
                               );
@@ -1121,13 +1122,13 @@ export default function MasterSpreadsheet({ onBack }) {
 
                             {/* View detail */}
                             <div style={{ width: 32, minWidth: 32, maxWidth: 32, borderRight: '1px solid #ccc' }} className="flex items-center justify-center shrink-0">
-                              <button onClick={() => setDetailAnimalId(animal.id)} className="p-1.5 hover:bg-gray-100" title="View Details">
+                              <button onClick={() => setDetailAnimalId(animal.id)} className="p-1.5 hover:bg-muted" title="View Details">
                                 <ExternalLink className="w-4 h-4" style={{ color: PURPLE }} />
                               </button>
                             </div>
                             {/* Delete */}
                             <div style={{ width: 40, minWidth: 40, maxWidth: 40 }} className="flex items-center justify-center shrink-0">
-                              <button onClick={() => setDeleteTarget(animal)} className="p-1.5 hover:bg-gray-100">
+                              <button onClick={() => setDeleteTarget(animal)} className="p-1.5 hover:bg-muted">
                                 <Trash2 className="w-4 h-4 text-red-300 hover:text-red-500" />
                               </button>
                             </div>

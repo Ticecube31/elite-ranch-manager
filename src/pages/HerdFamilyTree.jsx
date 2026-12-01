@@ -1,3 +1,4 @@
+import { EmptyGlyph } from '@/components/shared/Icons';
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import FamilyTreeCanvas from '@/components/herd/FamilyTreeCanvas';
 import TagSearchBar from '@/components/herd/TagSearchBar';
 
-const PURPLE_DARK = '#4A1F40';
+const PURPLE_DARK = 'hsl(var(--primary-deep))';
 
 export default function HerdFamilyTree() {
   const navigate = useNavigate();
@@ -65,7 +66,7 @@ export default function HerdFamilyTree() {
   }, [animals, fromYear, toYear]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-muted flex flex-col">
       {/* Header */}
       <div
         className="sticky top-[var(--app-header-h)] z-30 flex items-center gap-3 px-4 h-14 border-b border-white/10"
@@ -100,7 +101,7 @@ export default function HerdFamilyTree() {
       </div>
 
       {/* Controls bar */}
-      <div className="sticky top-[calc(var(--app-header-h)+3.5rem)] z-20 bg-white border-b border-gray-200 px-4 py-3 flex flex-wrap gap-3 items-center shadow-sm">
+      <div className="sticky top-[calc(var(--app-header-h)+3.5rem)] z-20 bg-card border-b border-border px-4 py-3 flex flex-wrap gap-3 items-center shadow-sm">
         {/* Tag search */}
         <div className="flex-1 min-w-[200px] max-w-xs">
           <TagSearchBar
@@ -111,20 +112,20 @@ export default function HerdFamilyTree() {
 
         {/* Year range */}
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-gray-500 font-medium">Years:</span>
+          <span className="text-muted-foreground font-medium">Years:</span>
           <input
             type="number"
             value={fromYear ?? ''}
             onChange={e => setFromYear(Number(e.target.value))}
-            className="w-20 h-8 border border-gray-300 rounded-lg px-2 text-sm text-center"
+            className="w-20 h-8 border border-border rounded-lg px-2 text-sm text-center"
             placeholder={String(minYear)}
           />
-          <span className="text-gray-400">—</span>
+          <span className="text-muted-foreground">—</span>
           <input
             type="number"
             value={toYear ?? ''}
             onChange={e => setToYear(Number(e.target.value))}
-            className="w-20 h-8 border border-gray-300 rounded-lg px-2 text-sm text-center"
+            className="w-20 h-8 border border-border rounded-lg px-2 text-sm text-center"
             placeholder={String(maxYear)}
           />
         </div>
@@ -135,14 +136,14 @@ export default function HerdFamilyTree() {
             <button
               key={n}
               onClick={() => { setFromYear(maxYear - n + 1); setToYear(maxYear); }}
-              className="px-2 h-8 rounded-lg text-xs font-semibold border border-gray-300 hover:bg-gray-100"
+              className="px-2 h-8 rounded-lg text-xs font-semibold border border-border hover:bg-muted"
             >
               {n}yr
             </button>
           ))}
           <button
             onClick={() => { setFromYear(minYear); setToYear(maxYear); }}
-            className="px-2 h-8 rounded-lg text-xs font-semibold border border-gray-300 hover:bg-gray-100"
+            className="px-2 h-8 rounded-lg text-xs font-semibold border border-border hover:bg-muted"
           >
             All
           </button>
@@ -153,12 +154,12 @@ export default function HerdFamilyTree() {
       <div className="flex-1 overflow-auto">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin" />
+            <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
           </div>
         ) : filteredAnimals.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-64 text-gray-400">
-            <p className="text-4xl mb-3">🌳</p>
-            <p className="font-semibold text-gray-600">No animals in this year range</p>
+          <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+            <EmptyGlyph name="tree" />
+            <p className="font-semibold text-muted-foreground">No animals in this year range</p>
             <p className="text-sm mt-1">Try adjusting the year filter above.</p>
           </div>
         ) : (
@@ -173,12 +174,12 @@ export default function HerdFamilyTree() {
       </div>
 
       {/* Legend */}
-      <div className="sticky bottom-0 bg-white border-t border-gray-200 px-4 py-2 flex flex-wrap gap-4 text-xs text-gray-600 z-20">
+      <div className="sticky bottom-0 bg-card border-t border-border px-4 py-2 flex flex-wrap gap-4 text-xs text-muted-foreground z-20">
         <div className="flex items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-pink-400" /><span>Female – Alive</span></div>
         <div className="flex items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-pink-200" /><span>Female – Not Alive</span></div>
         <div className="flex items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-blue-400" /><span>Male – Alive</span></div>
         <div className="flex items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-blue-200" /><span>Male – Not Alive</span></div>
-        <div className="flex items-center gap-1.5 ml-auto"><span className="text-gray-400">Tap a node to view details</span></div>
+        <div className="flex items-center gap-1.5 ml-auto"><span className="text-muted-foreground">Tap a node to view details</span></div>
       </div>
     </div>
   );

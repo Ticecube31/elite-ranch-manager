@@ -1,45 +1,36 @@
-import React, { useEffect, useState, createContext, useContext } from 'react';
+import React, { useEffect, useState, createContext } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Baby, ArrowLeftRight, TreePine, HeartPulse, Rows3, Moon, Sun, Settings, LogOut, LogIn } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Home, Baby, ArrowLeftRight, TreePine, Rows3, Moon, Sun, Settings, LogOut, LogIn } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { cn } from '@/lib/utils';
 import { base44 } from '@/api/base44Client';
 import { useTheme } from '@/lib/ThemeContext';
 import AISearchBar from '@/components/layout/AISearchBar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { saveTabPath, getTabPath } from '@/lib/tabHistory';
 
-// Context so CalvingSeason page can register its AI open handler
+// Lets the Calving and Herd pages hand their in-page assistant to the header search bar
 export const CalvingAIContext = createContext({ openCalvingAI: null, setOpenCalvingAI: () => {} });
 
-const bottomNavItems = [
-  { path: '/',              icon: Home,           label: 'Home',    activeColor: 'text-primary',      activeBg: 'bg-primary/10'   },
-  { path: '/calving',       icon: Baby,           label: 'Calving', activeColor: 'text-emerald-500',  activeBg: 'bg-emerald-50'   },
-  { path: '/sorting',       icon: ArrowLeftRight, label: 'Sorting', activeColor: 'text-blue-500',     activeBg: 'bg-blue-50'      },
-  { path: '/pastures',      icon: TreePine,       label: 'Pastures',activeColor: 'text-amber-600',    activeBg: 'bg-amber-50'     },
-  { path: '/preg-checking', icon: HeartPulse,     label: 'Preg',    activeColor: 'text-orange-500',   activeBg: 'bg-orange-50'    },
-  { path: '/herd',          icon: Rows3,          label: 'Herd',    activeColor: 'text-purple-700',   activeBg: 'bg-purple-50'    },
+// Five tabs. Preg Check and the family tree live under Herd.
+const TABS = [
+  { path: '/',         icon: Home,           label: 'Home',     match: (p) => p === '/' },
+  { path: '/calving',  icon: Baby,           label: 'Calving',  match: (p) => p.startsWith('/calving') },
+  { path: '/sorting',  icon: ArrowLeftRight, label: 'Sorting',  match: (p) => p.startsWith('/sorting') },
+  { path: '/pastures', icon: TreePine,       label: 'Pastures', match: (p) => p.startsWith('/pastures') },
+  { path: '/herd',     icon: Rows3,          label: 'Herd',     match: (p) => ['/herd', '/preg-checking', '/family-tree'].some((root) => p.startsWith(root)) },
 ];
-
-function UserAvatar({ user }) {
-  const initials = user?.full_name
-    ? user.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
-    : user?.email?.[0]?.toUpperCase() ?? '?';
-  return (
-    <div className="w-9 h-9 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center shrink-0">
-      <span className="text-sm font-bold text-white">{initials}</span>
-    </div>
-  );
-}
 
 export default function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { headerStyle, mode, setMode } = useTheme();
+  const { mode, setMode } = useTheme();
   const isDark = mode === 'dark';
-  const toggleTheme = () => setMode(isDark ? 'light' : 'dark');
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [openCalvingAI, setOpenCalvingAI] = useState(null); // registered by the Calving page
+  const [openHerdAI, setOpenHerdAI] = useState(null); // registered by the Herd page
+
   // Shares the ['ranch-settings'] cache with the Settings page, so a saved name or logo shows here immediately.
   const { data: settingsList = [] } = useQuery({
     queryKey: ['ranch-settings'],
@@ -48,116 +39,80 @@ export default function AppLayout() {
   });
   const ranchName = settingsList[0]?.ranch_name || 'Elite Ranch Manager';
   const logoUrl = settingsList[0]?.logo_url || '';
-  const [openCalvingAI, setOpenCalvingAI] = useState(null); // fn registered by CalvingSeason
-  const [openHerdAI, setOpenHerdAI] = useState(null); // fn registered by HerdManagement
-
-  const isColoredHeader = !!headerStyle.background;
-
-  const handleLogout = async () => {
-    await base44.auth.logout();
-  };
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {}).finally(() => setAuthChecked(true));
   }, []);
 
-  // Save current path for tab restoration
+  // Remember where the user was inside each tab
   useEffect(() => { saveTabPath(location.pathname); }, [location.pathname]);
 
+  const goToTab = (tab) => {
+    // Tapping the tab you are on returns to its first screen; otherwise pick up where you left off
+    navigate(tab.match(location.pathname) ? tab.path : getTabPath(tab.path));
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
 
-      {/* ── Top Bar ─────────────────────────────────────────── */}
-      <header
-        className="sticky top-0 z-50 border-b safe-top shadow-sm transition-colors duration-300"
-        style={isColoredHeader
-          ? { ...headerStyle, borderColor: 'rgba(255,255,255,0.15)' }
-          : { background: 'hsl(var(--card) / 0.97)', backdropFilter: 'blur(12px)', borderColor: 'hsl(var(--border))' }
-        }
-      >
-        <div className="flex items-center gap-2 px-3 h-14 max-w-3xl mx-auto w-full">
+      <header className="sticky top-0 z-50 safe-top border-b border-border bg-card/95 backdrop-blur">
+        <div className="flex items-center gap-3 px-4 h-14 max-w-5xl mx-auto w-full">
 
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 shrink-0 mr-1">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
             {logoUrl ? (
-              <img src={logoUrl} alt="Ranch Logo" className="w-8 h-8 rounded-lg object-cover" />
+              <img src={logoUrl} alt="" className="w-8 h-8 rounded-lg object-cover" />
             ) : (
-              <div className={cn(
-                    'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
-                    isColoredHeader ? 'bg-white/20' : 'bg-primary'
-                  )}>
-                    <Home className={cn('w-4 h-4', isColoredHeader ? 'text-white' : 'text-primary-foreground')} />
-                  </div>
+              <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-heading font-bold text-sm">
+                {ranchName.charAt(0).toUpperCase()}
+              </div>
             )}
-            <span className={cn(
-              'font-heading font-bold text-sm truncate hidden sm:block max-w-[120px]',
-              isColoredHeader ? 'text-white' : 'text-foreground'
-            )}>
+            <span className="font-heading font-bold text-sm text-foreground truncate max-w-[8rem] sm:max-w-[14rem]">
               {ranchName}
             </span>
           </Link>
 
-          {/* AI Search Bar — takes remaining space */}
-          <div className="flex-1">
-            <AISearchBar headerStyle={headerStyle} onCalvingAI={openCalvingAI || undefined} onHerdAI={openHerdAI || undefined} />
+          <div className="flex-1 min-w-0 flex">
+            <AISearchBar headerStyle={{}} onCalvingAI={openCalvingAI || undefined} onHerdAI={openHerdAI || undefined} />
           </div>
 
-          {/* Desktop nav links */}
           <nav className="hidden md:flex items-center gap-1 shrink-0">
-            {[
-              { path: '/calving',       label: 'Calving'  },
-              { path: '/sorting',       label: 'Sorting'  },
-              { path: '/pastures',      label: 'Pastures' },
-              { path: '/preg-checking', label: 'Preg'     },
-              { path: '/herd',          label: 'Herd'     },
-            ].map(({ path, label }) => (
-              <Link
-                key={path}
-                to={path}
-                className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors',
-                  isColoredHeader
-                    ? location.pathname.startsWith(path)
-                      ? 'bg-white/25 text-white'
-                      : 'text-white/70 hover:text-white hover:bg-white/10'
-                    : location.pathname.startsWith(path)
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {label}
-              </Link>
-            ))}
+            {TABS.slice(1).map((tab) => {
+              const active = tab.match(location.pathname);
+              return (
+                <Link
+                  key={tab.path}
+                  to={tab.path}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                    active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* User Menu */}
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className={cn(
-                    'w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors hover:opacity-80',
-                    isColoredHeader
-                      ? 'bg-white/20 border-2 border-white/30'
-                      : 'bg-primary/15 border-2 border-primary/30'
-                  )}
+                  aria-label="Account menu"
+                  className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 text-sm font-bold transition-colors hover:bg-primary/20"
                 >
-                  <span className={cn('text-sm font-bold', isColoredHeader ? 'text-white' : 'text-primary')}>
-                    {user.full_name?.[0]?.toUpperCase() ?? user.email?.[0]?.toUpperCase() ?? '?'}
-                  </span>
+                  {user.full_name?.[0]?.toUpperCase() ?? user.email?.[0]?.toUpperCase() ?? '?'}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-52">
                 <div className="px-2 py-1.5">
-                  <p className="text-xs font-bold text-muted-foreground uppercase">Account</p>
-                  <p className="text-sm font-semibold text-foreground">{user.full_name || 'User'}</p>
-                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                  <p className="text-sm font-semibold text-foreground truncate">{user.full_name || 'User'}</p>
+                  <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={toggleTheme} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => setMode(isDark ? 'light' : 'dark')} className="cursor-pointer">
                   {isDark ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
-                  {isDark ? 'Light Mode' : 'Dark Mode'}
+                  {isDark ? 'Light mode' : 'Dark mode'}
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/settings" className="cursor-pointer">
@@ -166,20 +121,18 @@ export default function AppLayout() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
+                <DropdownMenuItem onClick={() => base44.auth.logout()} className="cursor-pointer text-destructive">
                   <LogOut className="w-4 h-4 mr-2" />
-                  Logout
+                  Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+
           {authChecked && !user && (
             <button
               onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className={cn(
-                'h-9 px-3 rounded-full flex items-center gap-1.5 shrink-0 text-xs font-semibold transition-colors',
-                isColoredHeader ? 'bg-white/20 text-white hover:bg-white/30' : 'bg-primary text-primary-foreground hover:bg-primary/90'
-              )}
+              className="h-9 px-3 rounded-full bg-primary text-primary-foreground flex items-center gap-1.5 shrink-0 text-xs font-semibold transition-colors hover:bg-primary/90"
             >
               <LogIn className="w-4 h-4" />
               Sign in
@@ -188,37 +141,30 @@ export default function AppLayout() {
         </div>
       </header>
 
-      {/* ── Main Content ────────────────────────────────────── */}
-      <main className="flex-1 pb-[calc(60px+env(safe-area-inset-bottom,0px))] md:pb-6">
+      <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-8">
         <CalvingAIContext.Provider value={{ openCalvingAI, setOpenCalvingAI, openHerdAI, setOpenHerdAI }}>
           <Outlet />
         </CalvingAIContext.Provider>
       </main>
 
-      {/* ── Bottom Tab Bar ───────────────────────────────────── */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t-2 border-border safe-bottom md:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.12)]">
-        <div className="flex items-stretch justify-around h-[60px] max-w-lg mx-auto px-0.5">
-          {bottomNavItems.map(({ path, icon: Icon, label, activeColor, activeBg }) => {
-            const isActive = path === '/'
-              ? location.pathname === '/'
-              : location.pathname.startsWith(path);
+      <nav className="fixed bottom-0 inset-x-0 z-50 md:hidden border-t border-border bg-card/95 backdrop-blur safe-bottom">
+        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto">
+          {TABS.map((tab) => {
+            const active = tab.match(location.pathname);
+            const Icon = tab.icon;
             return (
               <button
-                key={path}
-                onClick={() => {
-                  // If already on this tab, go to root; otherwise restore last path
-                  const alreadyOnTab = path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
-                  navigate(alreadyOnTab ? path : getTabPath(path));
-                }}
+                key={tab.path}
+                onClick={() => goToTab(tab)}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-[2px] flex-1 rounded-lg my-1 transition-all',
-                  isActive ? `${activeColor} ${activeBg}` : 'text-foreground/50'
+                  'relative flex flex-col items-center justify-center gap-1 text-[11px] transition-colors',
+                  active ? 'text-primary font-semibold' : 'text-muted-foreground font-medium'
                 )}
               >
-                <Icon className={cn('w-[22px] h-[22px]', isActive && 'stroke-[2.5px]')} />
-                <span className={cn('text-[9px] leading-none font-medium', isActive && 'font-bold')}>
-                  {label}
-                </span>
+                {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />}
+                <Icon className={cn('w-[22px] h-[22px]', active && 'stroke-[2.4px]')} />
+                {tab.label}
               </button>
             );
           })}

@@ -6,10 +6,10 @@ import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
-const BLUE = '#2196F3';
-const BLUE_DARK = '#1976D2';
-const BLUE_BG = '#E3F2FD';
-const BLUE_LIGHT = '#BBDEFB';
+const BLUE = 'hsl(var(--primary))';
+const BLUE_DARK = 'hsl(var(--primary-deep))';
+const BLUE_BG = 'hsl(var(--background))';
+const BLUE_LIGHT = 'hsl(var(--primary-soft))';
 
 function SexButton({ sex, selected, onTap }) {
   return (
@@ -18,7 +18,7 @@ function SexButton({ sex, selected, onTap }) {
       className={`w-full h-16 rounded-2xl font-heading font-bold text-base transition-all active:scale-[0.98] border-2 ${
         selected
           ? 'text-white border-0 shadow-lg'
-          : 'border-blue-200 text-gray-600 bg-white hover:bg-blue-50'
+          : 'border-blue-200 text-muted-foreground bg-card hover:bg-blue-50'
       }`}
       style={selected ? { background: `linear-gradient(135deg, ${BLUE}, ${BLUE_DARK})` } : {}}
     >
@@ -120,34 +120,34 @@ export default function PreSessionSetup() {
 
         {/* ── Session Name & Date ────────────────────────── */}
         <div className="space-y-3">
-          <label className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Session Name</label>
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Session Name</label>
           <input
             type="text"
             value={sessionName}
             onChange={(e) => setSessionName(e.target.value)}
             placeholder="e.g., Spring Calf Sort 2026"
-            className="w-full h-12 px-4 rounded-2xl border border-blue-200 bg-white text-base font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full h-12 px-4 rounded-2xl border border-blue-200 bg-card text-base font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
           />
         </div>
 
         {/* ── Session Date ────────────────────────────────── */}
         <div className="space-y-3">
-          <label className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Date</label>
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Date</label>
           <input
             type="date"
             value={sessionDate}
             onChange={(e) => setSessionDate(e.target.value)}
-            className="w-full h-12 px-4 rounded-2xl border border-blue-200 bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full h-12 px-4 rounded-2xl border border-blue-200 bg-card text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-400"
           />
         </div>
 
         {/* ── Calving Season ─────────────────────────────── */}
         <div className="space-y-3">
-          <label className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Calving Season</label>
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Calving Season</label>
           <select
             value={selectedSeasonId}
             onChange={(e) => setSelectedSeasonId(e.target.value)}
-            className="w-full h-12 px-4 rounded-2xl border border-blue-200 bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full h-12 px-4 rounded-2xl border border-blue-200 bg-card text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-400"
           >
             <option value="">None selected</option>
             {seasons.map((season) => (
@@ -171,7 +171,7 @@ export default function PreSessionSetup() {
                  onChange={(e) => setLeftLabel(e.target.value)}
                  placeholder="Left"
                  maxLength="20"
-                 className="w-full h-9 px-3 rounded-xl border border-blue-200 bg-white text-sm font-semibold text-center placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                 className="w-full h-9 px-3 rounded-xl border border-blue-200 bg-card text-sm font-semibold text-center placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
                />
                <SexButton sex="Male" selected={leftSex === 'Male'} onTap={handleLeftSexChange} />
                <SexButton sex="Female" selected={leftSex === 'Female'} onTap={handleLeftSexChange} />
@@ -185,7 +185,7 @@ export default function PreSessionSetup() {
                  onChange={(e) => setRightLabel(e.target.value)}
                  placeholder="Right"
                  maxLength="20"
-                 className="w-full h-9 px-3 rounded-xl border border-blue-200 bg-white text-sm font-semibold text-center placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                 className="w-full h-9 px-3 rounded-xl border border-blue-200 bg-card text-sm font-semibold text-center placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
                />
                <SexButton sex="Male" selected={rightSex === 'Male'} onTap={handleRightSexChange} />
                <SexButton sex="Female" selected={rightSex === 'Female'} onTap={handleRightSexChange} />
@@ -194,7 +194,7 @@ export default function PreSessionSetup() {
 
            {/* Live Preview */}
            <div className="mt-4 rounded-2xl p-4 border-2 border-blue-200" style={{ background: BLUE_LIGHT }}>
-             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Preview</p>
+             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Preview</p>
              <p className="font-heading font-bold text-base" style={{ color: BLUE_DARK }}>
                {leftLabel} = {leftSexDisplay}
              </p>
@@ -206,17 +206,17 @@ export default function PreSessionSetup() {
 
         {/* ── Session Notes ──────────────────────────────── */}
         <div className="space-y-3">
-          <label className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Notes (optional)</label>
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Notes (optional)</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g., Weather, crew, pen conditions..."
-            className="w-full px-4 py-3 rounded-2xl border border-blue-200 bg-white text-base font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none h-20"
+            className="w-full px-4 py-3 rounded-2xl border border-blue-200 bg-card text-base font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none h-20"
           />
         </div>
 
         {/* ── Bottom Action Bar (in scroll) ──────────────── */}
-        <div className="px-0 py-3 bg-white border-t border-blue-100 mt-2">
+        <div className="px-0 py-3 bg-card border-t border-blue-100 mt-2">
           <div className="px-4">
             <button
               onClick={handleStart}
@@ -230,7 +230,7 @@ export default function PreSessionSetup() {
               {!saving && <ChevronRight className="w-5 h-5" />}
             </button>
             {!isReady && (
-              <p className="text-center text-xs text-gray-500 mt-2">Assign both left and right pens to start</p>
+              <p className="text-center text-xs text-muted-foreground mt-2">Assign both left and right pens to start</p>
             )}
           </div>
         </div>

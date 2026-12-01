@@ -1,3 +1,4 @@
+import { EmptyGlyph, SectionIcon, EventIcon, stageCode } from '@/components/shared/Icons';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { CalvingAIContext } from '@/components/layout/AppLayout';
@@ -5,7 +6,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import PullToRefreshIndicator from '@/components/shared/PullToRefreshIndicator';
-import { Search, Filter, ArrowLeft, Edit2, ChevronRight, TableProperties, List, BarChart3, Tag, GitBranch } from 'lucide-react';
+import { Search, Filter, ArrowLeft, Edit2, ChevronRight, TableProperties, List, BarChart3, Tag, GitBranch, HeartPulse, ClipboardCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import HerdReports from '@/components/herd/HerdReports';
 import HerdManagementAIAssistant from '@/components/herd/HerdManagementAIAssistant';
@@ -21,29 +22,26 @@ import { toast } from 'sonner';
 import { updateAnimal, motherOf, fetchEvents, fetchTagHistory, timelineFor, saveErrorMessage } from '@/lib/herd';
 import CalvingSeasonSpreadsheet from '@/components/herd/CalvingSeasonSpreadsheet';
 
-const PURPLE = '#6B2D5E';
-const PURPLE_DARK = '#4A1F40';
-const PURPLE_BG = '#F9F4F8';
-const PURPLE_LIGHT = '#F3E8F0';
+const PURPLE = 'hsl(var(--primary))';
+const PURPLE_DARK = 'hsl(var(--primary-deep))';
+const PURPLE_BG = 'hsl(var(--background))';
+const PURPLE_LIGHT = 'hsl(var(--primary-soft))';
 
 const statusColors = {
-  Alive:   'bg-emerald-100 text-emerald-800 border-emerald-200',
+  Alive:   'bg-primary/10 text-primary border-primary/20',
   Sold:    'bg-blue-100 text-blue-800 border-blue-200',
   Died:    'bg-red-100 text-red-800 border-red-200',
   Missing: 'bg-yellow-100 text-yellow-800 border-yellow-200',
 };
 
-const typeEmoji = {
-  'Cow': '🐮', '1st Calf Heifer': '🐮', 'Heifer': '🐮', 'Calf - Heifer': '🐄', 'Bull': '🐂', 'Calf - Steer': '🐂',
-};
 
 // ── Summary Card ─────────────────────────────────────────────
 function SummaryCard({ emoji, label, value, accent }) {
   return (
-    <div className="bg-white rounded-2xl border border-purple-100 shadow-sm p-4 flex flex-col items-center justify-center text-center min-h-[100px]">
+    <div className="bg-card rounded-2xl border border-primary/10 shadow-sm p-4 flex flex-col items-center justify-center text-center min-h-[100px]">
       <p className="text-3xl mb-1">{emoji}</p>
       <p className="font-heading font-black text-3xl" style={{ color: accent || PURPLE }}>{value}</p>
-      <p className="text-xs text-gray-500 font-semibold mt-0.5 leading-tight">{label}</p>
+      <p className="text-xs text-muted-foreground font-semibold mt-0.5 leading-tight">{label}</p>
     </div>
   );
 }
@@ -247,54 +245,54 @@ export default function HerdManagement() {
           <button onClick={() => setView('edit')} className="text-white/90 text-sm font-semibold pr-1">Edit</button>
         </div>
         <div className="px-4 py-5 max-w-2xl mx-auto space-y-4">
-          <div className="bg-white rounded-2xl overflow-hidden border border-purple-100 shadow-sm">
+          <div className="bg-card rounded-2xl overflow-hidden border border-primary/10 shadow-sm">
             {selectedAnimal.photo_url ? (
               <img src={selectedAnimal.photo_url} alt="" className="w-full h-44 object-cover" />
             ) : (
               <div className="w-full h-28 flex items-center justify-center text-6xl" style={{ background: PURPLE_LIGHT }}>
-                {typeEmoji[selectedAnimal.animal_type] || '🐄'}
+                {stageCode(selectedAnimal.animal_type)}
               </div>
             )}
             <div className="p-5">
               <div className="flex items-start justify-between">
                 <div>
                   <h1 className="font-heading font-black text-3xl" style={{ color: PURPLE_DARK }}>#{selectedAnimal.tag_number}</h1>
-                  <p className="text-gray-500 text-sm mt-0.5">{selectedAnimal.animal_type} · {selectedAnimal.sex}</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">{selectedAnimal.animal_type} · {selectedAnimal.sex}</p>
                 </div>
                 <Badge variant="outline" className={statusColors[selectedAnimal.status] || ''}>{selectedAnimal.status}</Badge>
               </div>
               <div className="grid grid-cols-2 gap-3 mt-4 text-sm">
                 {selectedAnimal.date_of_birth && (
                   <div className="rounded-xl p-3" style={{ background: PURPLE_LIGHT }}>
-                    <p className="text-xs text-gray-400">Date of Birth</p>
+                    <p className="text-xs text-muted-foreground">Date of Birth</p>
                     <p className="font-semibold mt-0.5">{format(parseDate(selectedAnimal.date_of_birth), 'MMM d, yyyy')}</p>
                   </div>
                 )}
                 {getPastureName(selectedAnimal.pasture_id) && (
                   <div className="rounded-xl p-3" style={{ background: PURPLE_LIGHT }}>
-                    <p className="text-xs text-gray-400">Pasture</p>
-                    <p className="font-semibold mt-0.5">📍 {getPastureName(selectedAnimal.pasture_id)}</p>
+                    <p className="text-xs text-muted-foreground">Pasture</p>
+                    <p className="font-semibold mt-0.5">{getPastureName(selectedAnimal.pasture_id)}</p>
                   </div>
                 )}
                 {getSeasonLabel(selectedAnimal.calving_season_id) && (
                   <div className="rounded-xl p-3" style={{ background: PURPLE_LIGHT }}>
-                    <p className="text-xs text-gray-400">Calving Season</p>
-                    <p className="font-semibold mt-0.5">🗓 {getSeasonLabel(selectedAnimal.calving_season_id)}</p>
+                    <p className="text-xs text-muted-foreground">Calving Season</p>
+                    <p className="font-semibold mt-0.5">{getSeasonLabel(selectedAnimal.calving_season_id)}</p>
                   </div>
                 )}
                 {selectedAnimal.birth_year && (
                   <div className="rounded-xl p-3" style={{ background: PURPLE_LIGHT }}>
-                    <p className="text-xs text-gray-400">Birth Year</p>
+                    <p className="text-xs text-muted-foreground">Birth Year</p>
                     <p className="font-semibold mt-0.5">{selectedAnimal.birth_year}</p>
                   </div>
                 )}
               </div>
               {selectedAnimal.mother_animal_number && (
                 <div className="mt-4 rounded-xl p-3" style={{ background: PURPLE_LIGHT }}>
-                  <p className="text-xs text-gray-400 mb-1">Mother Tag #</p>
+                  <p className="text-xs text-muted-foreground mb-1">Mother Tag #</p>
                   {mother ? (
                     <button onClick={() => setSelectedAnimal(mother)} className="flex items-center gap-2 font-semibold text-sm" style={{ color: PURPLE }}>
-                      🐮 #{mother.tag_number} — {mother.animal_type}
+                      #{mother.tag_number} — {mother.animal_type}
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   ) : (
@@ -304,7 +302,7 @@ export default function HerdManagement() {
               )}
               {selectedAnimal.notes && (
                 <div className="mt-4 rounded-xl p-3" style={{ background: PURPLE_LIGHT }}>
-                  <p className="text-xs text-gray-400 mb-1">Notes</p>
+                  <p className="text-xs text-muted-foreground mb-1">Notes</p>
                   <p className="text-sm whitespace-pre-wrap">{selectedAnimal.notes}</p>
                 </div>
               )}
@@ -312,16 +310,16 @@ export default function HerdManagement() {
           </div>
           {timeline.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">History Timeline</p>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">History Timeline</p>
               <div className="space-y-2">
                 {timeline.map((ev, i) => (
-                  <div key={i} className="flex items-start gap-3 bg-white border border-purple-100 rounded-xl px-4 py-3">
+                  <div key={i} className="flex items-start gap-3 bg-card border border-primary/10 rounded-xl px-4 py-3">
                     <span className="text-lg shrink-0">
-                      {ev.emoji}
+                      <EventIcon type={ev.type} />
                     </span>
                     <div>
-                      <p className="text-sm font-medium text-gray-800">{ev.label}</p>
-                      {ev.date && <p className="text-xs text-gray-400 mt-0.5">{format(parseDate(ev.date), 'MMM d, yyyy')}</p>}
+                      <p className="text-sm font-medium text-foreground">{ev.label}</p>
+                      {ev.date && <p className="text-xs text-muted-foreground mt-0.5">{format(parseDate(ev.date), 'MMM d, yyyy')}</p>}
                     </div>
                   </div>
                 ))}
@@ -349,12 +347,12 @@ export default function HerdManagement() {
           <div className="px-4 pb-4 space-y-2">
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Search by tag # or mother #..."
-                  className="pl-10 h-12 text-base bg-white border-0 rounded-2xl"
+                  className="pl-10 h-12 text-base bg-card border-0 rounded-2xl"
                 />
               </div>
               <button
@@ -368,7 +366,7 @@ export default function HerdManagement() {
             {showFilters && (
               <div className="grid grid-cols-2 gap-2">
                 <Select value={typeFilter} onValueChange={setTypeFilter}>
-                  <SelectTrigger className="h-10 bg-white border-0 rounded-xl"><SelectValue placeholder="All Types" /></SelectTrigger>
+                  <SelectTrigger className="h-10 bg-card border-0 rounded-xl"><SelectValue placeholder="All Types" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
                     <SelectItem value="Cow">Cow</SelectItem>
@@ -379,7 +377,7 @@ export default function HerdManagement() {
                   </SelectContent>
                 </Select>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-10 bg-white border-0 rounded-xl"><SelectValue placeholder="All Statuses" /></SelectTrigger>
+                  <SelectTrigger className="h-10 bg-card border-0 rounded-xl"><SelectValue placeholder="All Statuses" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Statuses</SelectItem>
                     <SelectItem value="Alive">Alive</SelectItem>
@@ -393,16 +391,16 @@ export default function HerdManagement() {
           </div>
         </div>
 
-        <p className="px-4 pt-3 pb-1 text-sm font-semibold text-gray-400">{filtered.length} animals</p>
+        <p className="px-4 pt-3 pb-1 text-sm font-semibold text-muted-foreground">{filtered.length} animals</p>
 
         {isLoading ? (
           <div className="flex justify-center py-16">
-            <div className="w-8 h-8 border-4 border-t-purple-600 rounded-full animate-spin" style={{ borderColor: `${PURPLE}30`, borderTopColor: PURPLE }} />
+            <div className="w-8 h-8 border-4 border-t-primary rounded-full animate-spin" style={{ borderColor: 'hsl(var(--primary) / 0.2)', borderTopColor: PURPLE }} />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 text-gray-400 px-4">
-            <p className="text-4xl mb-3">🐄</p>
-            <p className="font-semibold text-gray-600">No animals found</p>
+          <div className="text-center py-16 text-muted-foreground px-4">
+            <EmptyGlyph name="herd" />
+            <p className="font-semibold text-muted-foreground">No animals found</p>
             <p className="text-sm mt-1">Adjust your filters or add animals in Calving Season.</p>
           </div>
         ) : (
@@ -411,14 +409,14 @@ export default function HerdManagement() {
               <button
                 key={animal.id}
                 onClick={() => { setSelectedAnimal(animal); setView('detail'); }}  
-                className="w-full text-left bg-white rounded-2xl border border-purple-100 p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+                className="w-full text-left bg-card rounded-2xl border border-primary/10 p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
               >
                 <div className="flex items-start gap-3">
                   {animal.photo_url ? (
                     <img src={animal.photo_url} alt="" className="w-14 h-14 rounded-xl object-cover shrink-0" />
                   ) : (
                     <div className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shrink-0" style={{ background: PURPLE_LIGHT }}>
-                      {typeEmoji[animal.animal_type] || '🐄'}
+                      {stageCode(animal.animal_type)}
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
@@ -426,12 +424,12 @@ export default function HerdManagement() {
                       <h3 className="font-heading font-bold text-lg truncate" style={{ color: PURPLE_DARK }}>#{animal.tag_number}</h3>
                       <Badge variant="outline" className={`text-[10px] shrink-0 ${statusColors[animal.status] || ''}`}>{animal.status}</Badge>
                     </div>
-                    <p className="text-sm text-gray-500 mt-0.5">{animal.animal_type} · {animal.sex}</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">{animal.animal_type} · {animal.sex}</p>
                     {animal.date_of_birth && (
-                      <p className="text-xs text-gray-400 mt-0.5">Born: {format(parseDate(animal.date_of_birth), 'MMM d, yyyy')}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Born: {format(parseDate(animal.date_of_birth), 'MMM d, yyyy')}</p>
                     )}
                     {getPastureName(animal.pasture_id) && (
-                      <p className="text-xs text-gray-400 mt-0.5">📍 {getPastureName(animal.pasture_id)}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{getPastureName(animal.pasture_id)}</p>
                     )}
                   </div>
                 </div>
@@ -457,22 +455,22 @@ export default function HerdManagement() {
 
         {/* Summary Cards */}
         <div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Quick Summary</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Summary</p>
           <div className="grid grid-cols-2 gap-3">
-            <SummaryCard emoji="🐄" label="Total Animals" value={total} accent={PURPLE_DARK} />
-            <SummaryCard emoji="✅" label="Active (Alive)" value={alive} accent="#2E7D32" />
-            <SummaryCard emoji="🐮" label="Cows & Heifers" value={cowsAndHeifers} accent="#C2185B" />
-            <SummaryCard emoji="🐂" label="Steers & Bulls" value={steersAndBulls} accent="#1565C0" />
+            <SummaryCard emoji={<SectionIcon name="herd" />} label="Total Animals" value={total} accent={PURPLE_DARK} />
+            <SummaryCard emoji={<SectionIcon name="info" />} label="Active (Alive)" value={alive} accent="#2E7D32" />
+            <SummaryCard emoji={<SectionIcon name="herd" />} label="Cows & Heifers" value={cowsAndHeifers} accent="#C2185B" />
+            <SummaryCard emoji={<SectionIcon name="herd" />} label="Steers & Bulls" value={steersAndBulls} accent="#1565C0" />
           </div>
           <div className="mt-3">
-            <div className="bg-white rounded-2xl border border-purple-100 shadow-sm px-5 py-4 flex items-center justify-between">
+            <div className="bg-card rounded-2xl border border-primary/10 shadow-sm px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: PURPLE_LIGHT }}>
                   <Tag className="w-5 h-5" style={{ color: PURPLE }} />
                 </div>
                 <div>
                   <p className="font-heading font-black text-2xl" style={{ color: PURPLE }}>{recentTagChanges}</p>
-                  <p className="text-xs text-gray-500 font-semibold">Tag Changes (last 7 days)</p>
+                  <p className="text-xs text-muted-foreground font-semibold">Tag Changes (last 7 days)</p>
                 </div>
               </div>
               {recentTagChanges > 0 && (
@@ -494,14 +492,14 @@ export default function HerdManagement() {
             <TableProperties className="w-7 h-7 stroke-[2.5px]" />
             Open Master Spreadsheet
           </button>
-          <p className="text-center text-xs text-gray-400 mt-2">View &amp; edit all animals in one Excel-like table</p>
+          <p className="text-center text-xs text-muted-foreground mt-2">View &amp; edit all animals in one Excel-like table</p>
         </div>
 
         {/* Secondary Actions */}
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={() => setView('all-animals')}
-            className="h-16 rounded-2xl font-heading font-bold text-base border-2 bg-white active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            className="h-16 rounded-2xl font-heading font-bold text-base border-2 bg-card active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             style={{ borderColor: PURPLE, color: PURPLE }}
           >
             <List className="w-5 h-5" />
@@ -509,7 +507,7 @@ export default function HerdManagement() {
           </button>
           <button
             onClick={() => setView('reports')}
-            className="h-16 rounded-2xl font-heading font-bold text-base border-2 bg-white active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            className="h-16 rounded-2xl font-heading font-bold text-base border-2 bg-card active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             style={{ borderColor: PURPLE, color: PURPLE }}
           >
             <BarChart3 className="w-5 h-5" />
@@ -517,11 +515,27 @@ export default function HerdManagement() {
           </button>
           <button
             onClick={() => navigate('/family-tree')}
-            className="col-span-2 h-16 rounded-2xl font-heading font-bold text-base border-2 bg-white active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            className="col-span-2 h-16 rounded-2xl font-heading font-bold text-base border-2 bg-card active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             style={{ borderColor: PURPLE, color: PURPLE }}
           >
             <GitBranch className="w-5 h-5" />
             Herd Family Tree
+          </button>
+          <button
+            onClick={() => navigate('/preg-checking')}
+            className="h-16 rounded-2xl font-heading font-bold text-base border-2 bg-card active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            style={{ borderColor: PURPLE, color: PURPLE }}
+          >
+            <HeartPulse className="w-5 h-5" />
+            Preg Check
+          </button>
+          <button
+            onClick={() => navigate('/preg-checking/results')}
+            className="h-16 rounded-2xl font-heading font-bold text-base border-2 bg-card active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            style={{ borderColor: PURPLE, color: PURPLE }}
+          >
+            <ClipboardCheck className="w-5 h-5" />
+            Preg Results
           </button>
         </div>
 

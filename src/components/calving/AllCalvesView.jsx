@@ -1,3 +1,4 @@
+import { EmptyGlyph } from '@/components/shared/Icons';
 import { bornOnRanch } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo, useCallback } from 'react';
@@ -7,9 +8,9 @@ import { format } from 'date-fns';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import PullToRefreshIndicator from '@/components/shared/PullToRefreshIndicator';
 
-const GREEN = '#4CAF50';
-const GREEN_DARK = '#2E7D32';
-const GREEN_BG = '#F1F8F1';
+const GREEN = 'hsl(var(--primary))';
+const GREEN_DARK = 'hsl(var(--primary-deep))';
+const GREEN_BG = 'hsl(var(--background))';
 const PAGE_SIZE = 50;
 
 function exportCSV(calves, pastures) {
@@ -60,15 +61,15 @@ function CalfDetailSheet({ calf, pastures, onClose, onEditCalf }) {
           { label: 'Status',       value: calf.status || 'Alive' },
           { label: 'Created By',   value: calf.created_by || '—' },
         ].map(({ label, value }) => (
-          <div key={label} className="bg-white rounded-2xl px-5 py-4 border border-green-100">
-            <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide">{label}</p>
-            <p className="text-xl font-bold text-gray-800 mt-1">{value}</p>
+          <div key={label} className="bg-card rounded-2xl px-5 py-4 border border-primary/10">
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">{label}</p>
+            <p className="text-xl font-bold text-foreground mt-1">{value}</p>
           </div>
         ))}
         {calf.notes && (
-          <div className="bg-white rounded-2xl px-5 py-4 border border-green-100">
-            <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide">Notes</p>
-            <p className="text-base text-gray-700 mt-1 leading-relaxed">{calf.notes}</p>
+          <div className="bg-card rounded-2xl px-5 py-4 border border-primary/10">
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Notes</p>
+            <p className="text-base text-foreground mt-1 leading-relaxed">{calf.notes}</p>
           </div>
         )}
       </div>
@@ -207,11 +208,11 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
               value={search}
               onChange={e => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search by Calf # or Mother #"
-              className="h-14 text-lg pl-5 pr-12 bg-white text-gray-800 border-0 rounded-2xl shadow focus-visible:ring-2 focus-visible:ring-green-300 placeholder:text-gray-400 placeholder:font-medium"
+              className="h-14 text-lg pl-5 pr-12 bg-card text-foreground border-0 rounded-2xl shadow focus-visible:ring-2 focus-visible:ring-primary/30 placeholder:text-muted-foreground placeholder:font-medium"
             />
             {search && (
               <button onClick={() => { setSearch(''); setPage(1); }} className="absolute right-4 top-1/2 -translate-y-1/2">
-                <X className="w-5 h-5 text-gray-400" />
+                <X className="w-5 h-5 text-muted-foreground" />
               </button>
             )}
           </div>
@@ -219,7 +220,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
       </div>
 
       {/* ── Filter chips ────────────────────────────────── */}
-      <div className="bg-white border-b border-green-100 shrink-0">
+      <div className="bg-card border-b border-primary/10 shrink-0">
 
         {/* Row 1: All / Season Year chips */}
         <div className="flex gap-2 px-4 pt-3 pb-2 overflow-x-auto no-scrollbar">
@@ -227,7 +228,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
           <button
             onClick={() => { setSelectedSeasonId(null); setPage(1); }}
             className={`shrink-0 h-10 px-4 rounded-full text-sm font-bold transition-all whitespace-nowrap ${
-              selectedSeasonId === null ? 'text-white shadow' : 'bg-gray-100 text-gray-600'
+              selectedSeasonId === null ? 'text-white shadow' : 'bg-muted text-muted-foreground'
             }`}
             style={selectedSeasonId === null ? { background: GREEN_DARK } : {}}
           >
@@ -240,7 +241,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
               key={s.id}
               onClick={() => { setSelectedSeasonId(s.id); setPage(1); }}
               className={`shrink-0 h-10 px-4 rounded-full text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1 ${
-                selectedSeasonId === s.id ? 'text-white shadow' : 'bg-gray-100 text-gray-600'
+                selectedSeasonId === s.id ? 'text-white shadow' : 'bg-muted text-muted-foreground'
               }`}
               style={selectedSeasonId === s.id ? { background: GREEN_DARK } : {}}
             >
@@ -257,7 +258,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
             className={`shrink-0 h-10 px-4 rounded-full text-sm font-bold transition-all whitespace-nowrap border-2 ${
               showMale
                 ? 'bg-blue-500 text-white border-blue-500 shadow'
-                : 'bg-white text-gray-400 border-gray-200'
+                : 'bg-card text-muted-foreground border-border'
             }`}
           >
             ♂ Male
@@ -269,7 +270,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
             className={`shrink-0 h-10 px-4 rounded-full text-sm font-bold transition-all whitespace-nowrap border-2 ${
               showFemale
                 ? 'bg-pink-500 text-white border-pink-500 shadow'
-                : 'bg-white text-gray-400 border-gray-200'
+                : 'bg-card text-muted-foreground border-border'
             }`}
           >
             ♀ Female
@@ -280,11 +281,11 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
             <button
               onClick={() => setShowLocationPicker(v => !v)}
               className={`h-10 px-4 rounded-full text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1 ${
-                locationFilter ? 'text-white shadow' : 'bg-gray-100 text-gray-600'
+                locationFilter ? 'text-white shadow' : 'bg-muted text-muted-foreground'
               }`}
               style={locationFilter ? { background: GREEN_DARK } : {}}
             >
-              📍 {activeLocationLabel ? activeLocationLabel : 'By Location'}
+              {activeLocationLabel ? activeLocationLabel : 'By Location'}
               {locationFilter ? (
                 <span
                   onClick={e => { e.stopPropagation(); setLocationFilter(null); setPage(1); setShowLocationPicker(false); }}
@@ -296,12 +297,12 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
             </button>
 
             {showLocationPicker && (
-              <div className="absolute left-0 top-12 z-50 w-56 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden">
+              <div className="absolute left-0 top-12 z-50 w-56 bg-card border border-border rounded-2xl shadow-xl overflow-hidden">
                 {pastureOptions.hasUnknown && (
                   <button
                     onClick={() => { setLocationFilter('__unknown__'); setPage(1); setShowLocationPicker(false); }}
-                    className={`w-full text-left px-4 py-3 text-sm font-semibold transition-colors border-b border-gray-100 italic ${
-                      locationFilter === '__unknown__' ? 'text-white' : 'text-gray-500 hover:bg-gray-50'
+                    className={`w-full text-left px-4 py-3 text-sm font-semibold transition-colors border-b border-border italic ${
+                      locationFilter === '__unknown__' ? 'text-white' : 'text-muted-foreground hover:bg-muted'
                     }`}
                     style={locationFilter === '__unknown__' ? { background: GREEN_DARK } : {}}
                   >
@@ -312,8 +313,8 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
                   <button
                     key={p.id}
                     onClick={() => { setLocationFilter(p.id); setPage(1); setShowLocationPicker(false); }}
-                    className={`w-full text-left px-4 py-3 text-sm font-semibold transition-colors border-b border-gray-100 last:border-0 ${
-                      locationFilter === p.id ? 'text-white' : 'text-gray-800 hover:bg-gray-50'
+                    className={`w-full text-left px-4 py-3 text-sm font-semibold transition-colors border-b border-border last:border-0 ${
+                      locationFilter === p.id ? 'text-white' : 'text-foreground hover:bg-muted'
                     }`}
                     style={locationFilter === p.id ? { background: GREEN_DARK } : {}}
                   >
@@ -321,12 +322,12 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
                   </button>
                 ))}
                 {!pastureOptions.hasUnknown && pastureOptions.list.length === 0 && (
-                  <p className="text-gray-400 text-center py-4 text-sm">No locations yet.</p>
+                  <p className="text-muted-foreground text-center py-4 text-sm">No locations yet.</p>
                 )}
                 {(locationFilter) && (
                   <button
                     onClick={() => { setLocationFilter(null); setPage(1); setShowLocationPicker(false); }}
-                    className="w-full px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 border-t border-gray-100 transition-colors"
+                    className="w-full px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 border-t border-border transition-colors"
                   >
                     Clear Filter
                   </button>
@@ -338,24 +339,24 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
       </div>
 
       {/* ── Count ───────────────────────────────────────── */}
-      <p className="px-4 pt-3 pb-1 text-sm text-gray-400 font-semibold shrink-0">
+      <p className="px-4 pt-3 pb-1 text-sm text-muted-foreground font-semibold shrink-0">
         {filtered.length} {filtered.length === 1 ? 'calf' : 'calves'}
       </p>
 
       {/* ── List ────────────────────────────────────────── */}
       <div className="flex-1 px-4 pb-10">
         {filtered.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-green-100 px-5 py-16 text-center mt-2">
-            <p className="text-5xl mb-4">🐄</p>
-            <p className="font-bold text-gray-700 text-xl">No calves tagged yet.</p>
-            <p className="text-base text-gray-400 mt-2 leading-relaxed">
+          <div className="bg-card rounded-2xl border border-primary/10 px-5 py-16 text-center mt-2">
+            <EmptyGlyph name="herd" />
+            <p className="font-bold text-foreground text-xl">No calves tagged yet.</p>
+            <p className="text-base text-muted-foreground mt-2 leading-relaxed">
               {search
                 ? 'Try a different search term or clear the filter.'
                 : 'Tap the big + Add New Calf button on the main screen to get started.'}
             </p>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-green-100 overflow-hidden shadow-sm mt-2 divide-y divide-gray-50">
+          <div className="bg-card rounded-2xl border border-primary/10 overflow-hidden shadow-sm mt-2 divide-y divide-gray-50">
             {paginated.map(a => {
               const pasture = pastures.find(p => p.id === a.pasture_id);
               const locationLabel = pasture?.pasture_name || 'Unknown';
@@ -363,7 +364,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
                 <button
                   key={a.id}
                   onClick={() => setDetail(a)}
-                  className="w-full flex items-center gap-3 px-5 py-4 hover:bg-green-50 active:bg-green-100 transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-5 py-4 hover:bg-primary/5 active:bg-primary/10 transition-colors text-left"
                 >
                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white font-black text-lg shrink-0 ${
                     a.sex === 'Male' ? 'bg-blue-400' : 'bg-pink-400'
@@ -372,37 +373,37 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2 flex-wrap">
-                      <span className="font-heading font-black text-gray-900 text-lg leading-tight">
+                      <span className="font-heading font-black text-foreground text-lg leading-tight">
                         #{a.tag_number}
                       </span>
                       {a.mother_animal_number && (
-                        <span className="text-sm text-gray-400 font-medium">Mother: #{a.mother_animal_number}</span>
+                        <span className="text-sm text-muted-foreground font-medium">Mother: #{a.mother_animal_number}</span>
                       )}
                       {/* Highlight when calf tag matches mother tag — expected for new calves per ranch rules */}
                       {a.tag_number && a.mother_animal_number && a.tag_number === a.mother_animal_number && (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">✓ Tag Match</span>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">✓ Tag Match</span>
                       )}
                       {a.twin && (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">👯 Twin</span>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">Twin</span>
                       )}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       {a.date_of_birth && (
-                        <span className="text-xs text-gray-400 font-medium">
+                        <span className="text-xs text-muted-foreground font-medium">
                           {format(parseDate(a.date_of_birth), 'MMM d, yyyy')}
                         </span>
                       )}
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        pasture ? 'text-green-600 bg-green-50' : 'text-gray-400 bg-gray-100'
+                        pasture ? 'text-primary bg-primary/5' : 'text-muted-foreground bg-muted'
                       }`}>
                         {locationLabel}
                       </span>
                     </div>
                     {a.notes && (
-                      <p className="text-xs text-gray-400 mt-1 truncate">{a.notes}</p>
+                      <p className="text-xs text-muted-foreground mt-1 truncate">{a.notes}</p>
                     )}
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-200 shrink-0" />
+                  <ChevronRight className="w-5 h-5 text-muted-foreground/40 shrink-0" />
                 </button>
               );
             })}
@@ -410,7 +411,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
               <div className="px-5 py-4">
                 <button
                   onClick={() => setPage(p => p + 1)}
-                  className="w-full py-3 rounded-2xl font-bold text-base border-2 border-green-200 text-green-700 hover:bg-green-50 transition-colors"
+                  className="w-full py-3 rounded-2xl font-bold text-base border-2 border-primary/20 text-primary hover:bg-primary/5 transition-colors"
                 >
                   Load More ({filtered.length - paginated.length} remaining)
                 </button>

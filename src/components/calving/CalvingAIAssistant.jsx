@@ -4,9 +4,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { X, Sparkles, Send, Loader2, Baby, TrendingUp } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
-const GREEN = '#4CAF50';
-const GREEN_DARK = '#2E7D32';
-const GREEN_BG = '#F1F8F1';
+const GREEN = 'hsl(var(--primary))';
+const GREEN_DARK = 'hsl(var(--primary-deep))';
+const GREEN_BG = 'hsl(var(--background))';
 
 function buildContext(animals, seasons, pastures, selectedSeasonId) {
   const seasonAnimals = animals.filter(a =>
@@ -107,11 +107,11 @@ INSTRUCTIONS:
 
 function StatCard({ label, value, sub, color = GREEN_DARK }) {
   return (
-    <div className="bg-white rounded-2xl px-5 py-4 shadow-sm border border-green-100 flex items-center gap-4">
+    <div className="bg-card rounded-2xl px-5 py-4 shadow-sm border border-primary/10 flex items-center gap-4">
       <div>
-        <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide">{label}</p>
+        <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">{label}</p>
         <p className="font-heading font-black text-4xl mt-0.5" style={{ color }}>{value}</p>
-        {sub && <p className="text-sm text-gray-500 mt-0.5">{sub}</p>}
+        {sub && <p className="text-sm text-muted-foreground mt-0.5">{sub}</p>}
       </div>
     </div>
   );
@@ -194,7 +194,7 @@ export default function CalvingAIAssistant({ animals, seasons, pastures, selecte
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: GREEN_BG }}>
 
       {/* Header */}
-      <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14 border-b border-green-200 shrink-0"
+      <div className="sticky top-0 z-10 flex items-center justify-between px-4 h-14 border-b border-primary/20 shrink-0"
         style={{ background: GREEN_DARK }}>
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-white/80" />
@@ -211,23 +211,23 @@ export default function CalvingAIAssistant({ animals, seasons, pastures, selecte
         {/* Empty state with suggestions */}
         {messages.length === 0 && (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 bg-white rounded-2xl px-5 py-4 shadow-sm border border-green-100">
+            <div className="flex items-center gap-3 bg-card rounded-2xl px-5 py-4 shadow-sm border border-primary/10">
               <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: GREEN }}>
                 <Baby className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="font-bold text-gray-800">Hey! I know your calving data.</p>
-                <p className="text-sm text-gray-500 mt-0.5">Ask me anything about this season.</p>
+                <p className="font-bold text-foreground">Hey! I know your calving data.</p>
+                <p className="text-sm text-muted-foreground mt-0.5">Ask me anything about this season.</p>
               </div>
             </div>
 
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Try asking:</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Try asking:</p>
             <div className="grid gap-2">
               {suggestions.map((s, i) => (
                 <button
                   key={i}
                   onClick={() => sendMessage(s)}
-                  className="text-left w-full px-4 py-3 rounded-xl bg-white border border-green-200 text-sm font-semibold text-gray-700 hover:bg-green-50 active:scale-[0.98] transition-all shadow-sm"
+                  className="text-left w-full px-4 py-3 rounded-xl bg-card border border-primary/20 text-sm font-semibold text-foreground hover:bg-primary/5 active:scale-[0.98] transition-all shadow-sm"
                 >
                   {s}
                 </button>
@@ -259,8 +259,8 @@ export default function CalvingAIAssistant({ animals, seasons, pastures, selecte
                 </div>
               )}
               {/* Text response */}
-              <div className="bg-white rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm border border-green-100">
-                <p className="text-gray-800 text-base leading-relaxed font-medium">{msg.text}</p>
+              <div className="bg-card rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm border border-primary/10">
+                <p className="text-foreground text-base leading-relaxed font-medium">{msg.text}</p>
               </div>
               {/* Action buttons */}
               <div className="flex gap-2 flex-wrap">
@@ -278,9 +278,9 @@ export default function CalvingAIAssistant({ animals, seasons, pastures, selecte
 
         {/* Loading */}
         {loading && (
-          <div className="flex items-center gap-3 bg-white rounded-2xl px-5 py-4 shadow-sm border border-green-100">
+          <div className="flex items-center gap-3 bg-card rounded-2xl px-5 py-4 shadow-sm border border-primary/10">
             <Loader2 className="w-5 h-5 animate-spin shrink-0" style={{ color: GREEN }} />
-            <p className="text-gray-500 font-medium text-sm">Looking at your calving data...</p>
+            <p className="text-muted-foreground font-medium text-sm">Looking at your calving data...</p>
           </div>
         )}
 
@@ -288,15 +288,15 @@ export default function CalvingAIAssistant({ animals, seasons, pastures, selecte
       </div>
 
       {/* Input bar */}
-      <div className="shrink-0 px-4 pb-6 pt-3 border-t border-green-200" style={{ background: GREEN_BG }}>
-        <div className="flex items-center gap-2 bg-white rounded-2xl border-2 border-green-300 px-4 pr-2 shadow-sm focus-within:border-green-500 transition-colors">
+      <div className="shrink-0 px-4 pb-6 pt-3 border-t border-primary/20" style={{ background: GREEN_BG }}>
+        <div className="flex items-center gap-2 bg-card rounded-2xl border-2 border-primary/30 px-4 pr-2 shadow-sm focus-within:border-primary transition-colors">
           <input
             ref={inputRef}
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendMessage()}
             placeholder="Ask about your calves..."
-            className="flex-1 h-14 text-base font-medium bg-transparent outline-none text-gray-800 placeholder:text-gray-300"
+            className="flex-1 h-14 text-base font-medium bg-transparent outline-none text-foreground placeholder:text-muted-foreground/60"
           />
           <button
             onClick={() => sendMessage()}
@@ -309,7 +309,7 @@ export default function CalvingAIAssistant({ animals, seasons, pastures, selecte
         </div>
         <button
           onClick={onClose}
-          className="w-full mt-3 h-11 rounded-2xl font-bold text-sm border-2 border-gray-200 text-gray-600 bg-white active:scale-[0.98] transition-all"
+          className="w-full mt-3 h-11 rounded-2xl font-bold text-sm border-2 border-border text-muted-foreground bg-card active:scale-[0.98] transition-all"
         >
           Close Assistant
         </button>

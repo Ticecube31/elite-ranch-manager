@@ -81,7 +81,7 @@ function AddressSearch() {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search address..."
-            className="h-9 px-3 rounded-xl text-sm font-medium border border-gray-200 shadow-lg outline-none w-52"
+            className="h-9 px-3 rounded-xl text-sm font-medium border border-border shadow-lg outline-none w-52"
             style={{ background: 'rgba(255,255,255,0.95)' }}
           />
           <button
@@ -276,7 +276,7 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
           )}
           {mode === 'pin-place' && (
             <>
-              <span className="bg-white/90 text-gray-800 text-xs font-bold px-3 py-2 rounded-xl shadow">
+              <span className="bg-white/90 text-foreground text-xs font-bold px-3 py-2 rounded-xl shadow">
                 Tap to place {pinType}
               </span>
               <button
@@ -321,17 +321,17 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
       {/* Pin type selector (bottom sheet) */}
       {mode === 'pin-select' && (
         <div className="absolute bottom-6 left-4 right-4 z-[9100]">
-          <div className="bg-white rounded-3xl shadow-2xl p-5">
-            <h3 className="font-heading font-bold text-base text-gray-900 mb-3">What are you pinning?</h3>
+          <div className="bg-card rounded-3xl shadow-2xl p-5">
+            <h3 className="font-heading font-bold text-base text-foreground mb-3">What are you pinning?</h3>
             <div className="grid grid-cols-3 gap-2 mb-3">
               {PIN_TYPES.map(t => (
                 <button
                   key={t.label}
                   onClick={() => { setPinType(t.label); setMode('pin-place'); setSelectedMarker(null); }}
-                  className="flex flex-col items-center gap-1 py-3 rounded-2xl border-2 border-gray-100 bg-gray-50 active:scale-95 transition-transform"
+                  className="flex flex-col items-center gap-1 py-3 rounded-2xl border-2 border-border bg-muted active:scale-95 transition-transform"
                 >
                   <span className="text-2xl">{t.icon}</span>
-                  <span className="text-xs font-bold text-gray-700">{t.label}</span>
+                  <span className="text-xs font-bold text-foreground">{t.label}</span>
                 </button>
               ))}
             </div>
@@ -347,7 +347,7 @@ function FullscreenDrawMap({ pasture, onSave, onCancel, initialMode = 'draw' }) 
               )}
               <button
                 onClick={() => isPinOnlySession ? onCancel() : setMode('draw')}
-                className="flex-1 h-10 rounded-xl border-2 border-gray-200 font-bold text-sm text-gray-600"
+                className="flex-1 h-10 rounded-xl border-2 border-border font-bold text-sm text-muted-foreground"
               >
                 {isPinOnlySession ? 'Close' : 'Cancel'}
               </button>

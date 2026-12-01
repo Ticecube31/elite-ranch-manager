@@ -88,14 +88,14 @@ export default function WaterSourcesSheet({ open, onOpenChange, pasture }) {
                             placeholder="e.g. East Tank"
                             className="h-8 text-sm"
                           />
-                          <button onClick={() => handleSaveName(i)} className="text-green-600"><Check className="w-4 h-4" /></button>
-                          <button onClick={() => setEditingIndex(null)} className="text-gray-400"><X className="w-4 h-4" /></button>
+                          <button onClick={() => handleSaveName(i)} className="text-primary"><Check className="w-4 h-4" /></button>
+                          <button onClick={() => setEditingIndex(null)} className="text-muted-foreground"><X className="w-4 h-4" /></button>
                         </div>
                       ) : (
                         <>
-                          <p className="font-semibold text-sm text-gray-900">
+                          <p className="font-semibold text-sm text-foreground">
                             {ws.name ? ws.name : ws.type}
-                            {ws.name && <span className="text-xs font-normal text-gray-400 ml-1">({ws.type})</span>}
+                            {ws.name && <span className="text-xs font-normal text-muted-foreground ml-1">({ws.type})</span>}
                           </p>
                           {hasPinMissing ? (
                             <div className="flex items-center gap-1 mt-0.5">
@@ -103,7 +103,7 @@ export default function WaterSourcesSheet({ open, onOpenChange, pasture }) {
                               <p className="text-xs text-yellow-600 font-medium">Pin missing — drop it on the Map tab</p>
                             </div>
                           ) : (
-                            <p className="text-xs text-gray-400">Pinned on map</p>
+                            <p className="text-xs text-muted-foreground">Pinned on map</p>
                           )}
                         </>
                       )}
@@ -111,7 +111,7 @@ export default function WaterSourcesSheet({ open, onOpenChange, pasture }) {
                     {!isEditing && (
                       <button
                         onClick={() => { setEditingIndex(i); setEditName(ws.name || ''); }}
-                        className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:text-gray-600 active:scale-95 transition-all"
+                        className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-foreground hover:text-muted-foreground active:scale-95 transition-all"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -153,7 +153,7 @@ export default function WaterSourcesSheet({ open, onOpenChange, pasture }) {
           {addingType && (
             <div className="space-y-3">
               <div>
-                <Label className="text-sm font-semibold">Name <span className="font-normal text-gray-400">(optional)</span></Label>
+                <Label className="text-sm font-semibold">Name <span className="font-normal text-muted-foreground">(optional)</span></Label>
                 <Input
                   value={newName}
                   onChange={e => setNewName(e.target.value)}

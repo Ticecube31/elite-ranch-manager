@@ -1,3 +1,4 @@
+import { EmptyGlyph, EventIcon } from '@/components/shared/Icons';
 import React, { useState, useEffect, useContext } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -19,9 +20,9 @@ import { logAudit } from '@/lib/auditLogger';
 import { format } from 'date-fns';
 import CalfSuccessAnimation from '@/components/calving/CalfSuccessAnimation';
 
-const GREEN = '#4CAF50';
-const GREEN_DARK = '#2E7D32';
-const GREEN_BG = '#F1F8F1';
+const GREEN = 'hsl(var(--primary))';
+const GREEN_DARK = 'hsl(var(--primary-deep))';
+const GREEN_BG = 'hsl(var(--background))';
 
 export default function CalvingSeason() {
   const [view, setView] = useState('main');           // 'main' | 'add-calf' | 'edit-animal' | 'all-calves' | 'reports'
@@ -226,7 +227,7 @@ export default function CalvingSeason() {
     return (
       <div className="min-h-screen pb-[60px] bg-background">
         {/* Form Header */}
-        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200"
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-primary/20"
           style={{ background: GREEN_DARK }}>
           <button onClick={() => setView('main')} className="text-white/80 hover:text-white p-2 -ml-2">
             <X className="w-6 h-6" />
@@ -283,7 +284,7 @@ export default function CalvingSeason() {
   if (view === 'edit-animal' && editAnimal) {
     return (
       <div className="min-h-screen pb-[60px] bg-background">
-        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200"
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-primary/20"
           style={{ background: GREEN_DARK }}>
           <button onClick={() => { setView('main'); setEditAnimal(null); }} className="text-white/80 hover:text-white p-2 -ml-2">
             <X className="w-6 h-6" />
@@ -356,90 +357,90 @@ export default function CalvingSeason() {
           style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
         >
           <Plus className="w-7 h-7 stroke-[3px]" />
-          Add New Calf{isTwinDefault ? ' 👯' : ''}
+          Add New Calf{isTwinDefault ? ' ' : ''}
         </button>
 
         {/* ── VIEW ALL CALVES + REPORTS BUTTONS ──────────────────── */}
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={() => setView('all-calves')}
-            className="h-14 rounded-2xl font-heading font-bold text-base border-2 border-green-300 text-green-800 bg-white hover:bg-green-50 active:scale-[0.98] transition-all"
+            className="h-14 rounded-2xl font-heading font-bold text-base border-2 border-primary/30 text-primary bg-card hover:bg-primary/5 active:scale-[0.98] transition-all"
           >
             View All ({calves.length})
           </button>
           <button
             onClick={() => setView('reports')}
-            className="h-14 rounded-2xl font-heading font-bold text-base border-2 border-green-300 text-green-800 bg-white hover:bg-green-50 active:scale-[0.98] transition-all"
+            className="h-14 rounded-2xl font-heading font-bold text-base border-2 border-primary/30 text-primary bg-card hover:bg-primary/5 active:scale-[0.98] transition-all"
           >
-            Reports 📊
+            Reports 
           </button>
         </div>
 
         {/* ── ANALYTICS CARD ──────────────────────────── */}
-        <div className="bg-white rounded-2xl shadow-sm border border-green-100 overflow-hidden">
-          <div className="px-5 py-3 border-b border-green-50" style={{ background: '#E8F5E9' }}>
-            <p className="font-bold text-sm text-green-800">Season Overview</p>
+        <div className="bg-card rounded-2xl shadow-sm border border-primary/10 overflow-hidden">
+          <div className="px-5 py-3 border-b border-primary/5" style={{ background: '#E8F5E9' }}>
+            <p className="font-bold text-sm text-primary">Season Overview</p>
           </div>
-          <div className="grid grid-cols-3 divide-x divide-green-100">
+          <div className="grid grid-cols-3 divide-x divide-primary/10">
             <div className="px-4 py-5 text-center">
               <p className="font-heading font-black text-4xl" style={{ color: GREEN_DARK }}>{calves.length}</p>
-              <p className="text-xs text-gray-500 mt-1 font-medium">Total Calves</p>
+              <p className="text-xs text-muted-foreground mt-1 font-medium">Total Calves</p>
             </div>
             <div className="px-4 py-5 text-center">
               <p className="font-heading font-black text-4xl text-blue-600">{maleCalves}</p>
-              <p className="text-xs text-gray-500 mt-1 font-medium">♂ Males</p>
+              <p className="text-xs text-muted-foreground mt-1 font-medium">♂ Males</p>
             </div>
             <div className="px-4 py-5 text-center">
               <p className="font-heading font-black text-4xl text-pink-500">{femaleCalves}</p>
-              <p className="text-xs text-gray-500 mt-1 font-medium">♀ Females</p>
+              <p className="text-xs text-muted-foreground mt-1 font-medium">♀ Females</p>
             </div>
           </div>
         </div>
 
         {/* ── RECENT ACTIVITY ─────────────────────────── */}
         <div>
-          <p className="font-heading font-bold text-lg text-gray-800 mb-3">Recent Activity</p>
+          <p className="font-heading font-bold text-lg text-foreground mb-3">Recent Activity</p>
 
           {isLoading ? (
             <div className="flex justify-center py-10">
-              <div className="w-8 h-8 border-4 border-green-200 border-t-green-600 rounded-full animate-spin" />
+              <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
             </div>
           ) : recentActivity.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-green-100 shadow-sm px-5 py-10 text-center">
-              <p className="text-4xl mb-3">🐄</p>
-              <p className="font-bold text-gray-700">No calves recorded yet</p>
-              <p className="text-sm text-gray-400 mt-1">Tap "Add New Calf" to log your first one.</p>
+            <div className="bg-card rounded-2xl border border-primary/10 shadow-sm px-5 py-10 text-center">
+              <EmptyGlyph name="herd" />
+              <p className="font-bold text-foreground">No calves recorded yet</p>
+              <p className="text-sm text-muted-foreground mt-1">Tap "Add New Calf" to log your first one.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-green-100 shadow-sm overflow-hidden divide-y divide-gray-100">
+            <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden divide-y divide-border">
               {recentActivity.map((entry, i) => (
                 <button
                   key={`${entry.animal?.id}-${i}`}
                   onClick={() => { if (entry.animal?.id) { setEditAnimal(entry.animal); setView('edit-animal'); } }}
-                  className="w-full flex items-center justify-between px-5 py-4 hover:bg-green-50 active:bg-green-100 transition-colors text-left"
+                  className="w-full flex items-center justify-between px-5 py-4 hover:bg-primary/5 active:bg-primary/10 transition-colors text-left"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
                       style={{ background: entry.action === 'Added' ? '#E8F5E9' : '#FFF3E0' }}>
-                      {entry.action === 'Added' ? '🐄' : '✏️'}
+                      <EventIcon type={entry.action === 'Added' ? 'birth' : 'note'} />
                     </div>
                     <div>
-                      <p className="font-heading font-bold text-base text-gray-900">
+                      <p className="font-heading font-bold text-base text-foreground">
                         #{entry.animal?.tag_number}
                         <span className={`ml-2 text-xs font-bold px-2 py-0.5 rounded-full ${
                           entry.action === 'Added'
-                            ? 'bg-green-100 text-green-700'
+                            ? 'bg-primary/10 text-primary'
                             : 'bg-orange-100 text-orange-700'
                         }`}>{entry.action}</span>
                       </p>
-                      <p className="text-xs text-gray-400 mt-0.5">{entry.summary}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{entry.summary}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-muted-foreground">
                       {format(entry.date, 'MMM d, h:mm a')}
                     </span>
-                    <ChevronRight className="w-4 h-4 text-gray-300" />
+                    <ChevronRight className="w-4 h-4 text-muted-foreground/60" />
                   </div>
                 </button>
               ))}
@@ -461,7 +462,7 @@ export default function CalvingSeason() {
               className={`w-full text-left px-4 py-3 rounded-xl font-semibold transition-all ${
                 selectedSeasonId === 'all'
                   ? 'text-white'
-                  : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                  : 'bg-muted text-foreground hover:bg-muted'
               }`}
               style={selectedSeasonId === 'all' ? { background: GREEN } : {}}
             >
@@ -474,7 +475,7 @@ export default function CalvingSeason() {
                 className={`w-full text-left px-4 py-3 rounded-xl font-semibold transition-all flex items-center justify-between ${
                   selectedSeasonId === s.id
                     ? 'text-white'
-                    : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                    : 'bg-muted text-foreground hover:bg-muted'
                 }`}
                 style={selectedSeasonId === s.id ? { background: GREEN } : {}}
               >
@@ -485,7 +486,7 @@ export default function CalvingSeason() {
           </div>
           <button
             onClick={() => { setShowSeasonPicker(false); setNewSeasonYear(new Date().getFullYear()); setShowNewSeasonDialog(true); }}
-            className="w-full h-12 rounded-xl border-2 border-dashed border-gray-300 text-gray-500 font-semibold text-sm hover:border-green-400 hover:text-green-600 transition-colors"
+            className="w-full h-12 rounded-xl border-2 border-dashed border-border text-muted-foreground font-semibold text-sm hover:border-primary hover:text-primary transition-colors"
           >
             + New Season
           </button>

@@ -9,17 +9,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-const BLUE = '#2196F3';
-const BLUE_DARK = '#1976D2';
-const BLUE_BG = '#E3F2FD';
-const BLUE_LIGHT = '#BBDEFB';
+const BLUE = 'hsl(var(--primary))';
+const BLUE_DARK = 'hsl(var(--primary-deep))';
+const BLUE_BG = 'hsl(var(--background))';
+const BLUE_LIGHT = 'hsl(var(--primary-soft))';
 
 function SummaryCard({ emoji, label, value, accent }) {
   return (
-    <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-5 flex flex-col items-center justify-center text-center min-h-[110px]">
+    <div className="bg-card rounded-2xl border border-blue-100 shadow-sm p-5 flex flex-col items-center justify-center text-center min-h-[110px]">
       <p className="text-3xl mb-2">{emoji}</p>
       <p className="font-heading font-black text-3xl" style={{ color: accent || BLUE }}>{value}</p>
-      <p className="text-xs text-gray-500 font-semibold mt-1 leading-tight">{label}</p>
+      <p className="text-xs text-muted-foreground font-semibold mt-1 leading-tight">{label}</p>
     </div>
   );
 }
@@ -30,19 +30,19 @@ function SessionCard({ session, onResume, onFinish, onEdit, onDelete }) {
   const hasValidSessionDate = sessionDate && isValid(sessionDate);
   
   return (
-    <div className="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm">
+    <div className="bg-card rounded-2xl border border-blue-100 p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex-1">
           <h3 className="font-heading font-bold text-lg" style={{ color: BLUE_DARK }}>
             {session.session_name}
           </h3>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-muted-foreground mt-0.5">
             {hasValidSessionDate ? format(sessionDate, 'MMM d, yyyy') : 'No date'}
           </p>
         </div>
         <div className="text-right">
           <p className="font-heading font-black text-2xl" style={{ color: BLUE }}>{session.total_sorted || 0}</p>
-          <p className="text-xs text-gray-400 font-semibold mt-0.5">sorted</p>
+          <p className="text-xs text-muted-foreground font-semibold mt-0.5">sorted</p>
         </div>
       </div>
       <div className="flex gap-2 mb-3 text-xs font-bold">
@@ -211,7 +211,7 @@ export default function CalfSortingDashboard() {
 
         {/* ── Active Session ────────────────────────── */}
          {currentSession && (
-           <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-5">
+           <div className="bg-card rounded-2xl border border-blue-100 shadow-sm p-5">
              <div className="flex items-center justify-between mb-4">
                <h3 className="font-heading font-bold text-lg" style={{ color: BLUE_DARK }}>
                  {currentSession.session_name}
@@ -220,7 +220,7 @@ export default function CalfSortingDashboard() {
                  Live
                </span>
              </div>
-             <p className="text-sm text-gray-500 mb-4">{currentSession.total_sorted || 0} calves sorted</p>
+             <p className="text-sm text-muted-foreground mb-4">{currentSession.total_sorted || 0} calves sorted</p>
              <div className="flex gap-2">
                <button
                  onClick={() => handleResume(currentSession.id)}
@@ -245,7 +245,7 @@ export default function CalfSortingDashboard() {
         {/* ── Recent Sessions ────────────────────────────── */}
          {recentSessions.length > 0 && (
            <div>
-             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Recent Sessions</p>
+             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Recent Sessions</p>
              <div className="space-y-2">
                {recentSessions.map(session => (
                  <SessionCard 
@@ -264,7 +264,7 @@ export default function CalfSortingDashboard() {
         {/* ── View All Groups Button ──────────────────────── */}
          <button
            onClick={() => navigate('/sorting/groups')}
-           className="w-full h-14 rounded-2xl font-heading font-bold text-base border-2 bg-white active:scale-[0.98] transition-all flex items-center justify-between px-5"
+           className="w-full h-14 rounded-2xl font-heading font-bold text-base border-2 bg-card active:scale-[0.98] transition-all flex items-center justify-between px-5"
            style={{ borderColor: BLUE, color: BLUE }}
          >
            <span>View All Sorted Groups</span>
@@ -279,7 +279,7 @@ export default function CalfSortingDashboard() {
             <DialogHeader>
               <DialogTitle>Delete Session?</DialogTitle>
             </DialogHeader>
-            <p className="text-gray-600 py-2">
+            <p className="text-muted-foreground py-2">
               Are you sure you want to delete <strong>{deletingSession?.session_name}</strong>? This cannot be undone.
             </p>
             <DialogFooter>
@@ -302,7 +302,7 @@ export default function CalfSortingDashboard() {
            </DialogHeader>
            <div className="space-y-4 py-4">
              <div>
-               <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Session Name</label>
+               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Session Name</label>
                <input
                  type="text"
                  value={editName}
@@ -312,7 +312,7 @@ export default function CalfSortingDashboard() {
              </div>
              <div className="grid grid-cols-2 gap-3">
                <div>
-                 <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Left Pen</label>
+                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Left Pen</label>
                  <input
                    type="text"
                    value={editLeftLabel}
@@ -321,7 +321,7 @@ export default function CalfSortingDashboard() {
                  />
                </div>
                <div>
-                 <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Right Pen</label>
+                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Right Pen</label>
                  <input
                    type="text"
                    value={editRightLabel}

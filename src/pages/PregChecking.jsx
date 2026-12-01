@@ -1,3 +1,5 @@
+import { EventIcon, stageCode } from '@/components/shared/Icons';
+import { Link } from 'react-router-dom';
 import { updateAnimal, recordPregCheck } from '@/lib/herd';
 import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
@@ -111,16 +113,19 @@ export default function PregChecking() {
         <div>
           <h1 className="font-heading font-black text-2xl text-foreground">Preg Checking</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Record pregnancy status for upcoming calving seasons.</p>
+          <Link to="/preg-checking/results" className="inline-flex items-center gap-1 mt-2 text-sm font-semibold text-primary">
+            View results by season
+          </Link>
         </div>
 
         {/* Big Start Button */}
         <button
           onClick={() => setShowSetupSheet(true)}
           className="w-full rounded-3xl p-7 text-white shadow-xl overflow-hidden relative text-left active:scale-[0.98] transition-transform"
-          style={{ background: 'linear-gradient(135deg, #FF9800 0%, #E65100 100%)' }}
+          style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-deep)))' }}
         >
           <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full bg-white/10 pointer-events-none" />
-          <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl mb-4">🤰</div>
+          <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl mb-4"><EventIcon type="preg" className="w-8 h-8 text-white" /></div>
           <h2 className="font-heading font-black text-2xl mb-1">Start New Preg Check</h2>
           <p className="text-white/80 text-sm mb-5">Select a calving season, then quickly record OPEN or PREGNANT for each cow.</p>
           <span className="inline-flex items-center gap-2 bg-white/20 border border-white/30 font-semibold text-sm px-5 py-3 rounded-xl min-h-[48px]">
@@ -226,16 +231,16 @@ export default function PregChecking() {
 
         {/* Found Cow Info */}
         {foundCow && (
-          <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 rounded-xl p-4">
+          <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-heading font-black text-xl text-green-800 dark:text-green-300">#{foundCow.tag_number}</p>
-                <p className="text-sm text-green-700 dark:text-green-400">{foundCow.animal_type} · {foundCow.sex}</p>
+                <p className="font-heading font-black text-xl text-primary ">#{foundCow.tag_number}</p>
+                <p className="text-sm text-primary ">{foundCow.animal_type} · {foundCow.sex}</p>
                 {foundCow.date_of_birth && (
                   <p className="text-xs text-muted-foreground mt-0.5">Born: {format(parseDate(foundCow.date_of_birth), 'MMM d, yyyy')}</p>
                 )}
               </div>
-              <span className="text-4xl">🐮</span>
+              <span className="font-heading font-black text-2xl text-primary">{stageCode(foundCow.animal_type)}</span>
             </div>
           </div>
         )}
@@ -299,7 +304,7 @@ export default function PregChecking() {
                 {entry.notes && <p className="text-xs text-muted-foreground">{entry.notes}</p>}
               </div>
               <Badge className={entry.result === 'PREGNANT'
-                ? 'bg-green-100 text-green-800 border-green-200'
+                ? 'bg-primary/10 text-primary border-primary/20'
                 : 'bg-red-100 text-red-800 border-red-200'
               }>
                 {entry.result}

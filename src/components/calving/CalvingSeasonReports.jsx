@@ -1,3 +1,4 @@
+import { EmptyGlyph } from '@/components/shared/Icons';
 import { bornOnRanch } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo } from 'react';
@@ -6,9 +7,9 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachWeekOfInterval, eachMonthOfInterval, getWeek } from 'date-fns';
 import jsPDF from 'jspdf';
 
-const GREEN = '#4CAF50';
-const GREEN_DARK = '#2E7D32';
-const GREEN_BG = '#F1F8F1';
+const GREEN = 'hsl(var(--primary))';
+const GREEN_DARK = 'hsl(var(--primary-deep))';
+const GREEN_BG = 'hsl(var(--background))';
 
 export default function CalvingSeasonReports({ animals = [], seasons = [], pastures = [], selectedSeasonId, onBack }) {
   const [pickedSeasonId, setPickedSeasonId] = useState(selectedSeasonId);
@@ -233,7 +234,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
   if (totalCalves === 0 && dateRangeStart === '' && dateRangeEnd === '') {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: GREEN_BG }}>
-        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200" style={{ background: GREEN_DARK }}>
+        <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-primary/20" style={{ background: GREEN_DARK }}>
           <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
             <ArrowLeft className="w-6 h-6" />
           </button>
@@ -242,9 +243,9 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
         </div>
         <div className="flex-1 flex items-center justify-center px-4 text-center">
           <div>
-            <p className="text-4xl mb-3">📊</p>
-            <p className="font-bold text-gray-700 text-lg">No calves in this season yet</p>
-            <p className="text-gray-400 mt-2">Go add some calves!</p>
+            <EmptyGlyph name="chart" />
+            <p className="font-bold text-foreground text-lg">No calves in this season yet</p>
+            <p className="text-muted-foreground mt-2">Go add some calves!</p>
           </div>
         </div>
       </div>
@@ -255,7 +256,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
     <div className="min-h-screen flex flex-col pb-32" style={{ background: GREEN_BG }}>
 
       {/* Header */}
-      <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-green-200" style={{ background: GREEN_DARK }}>
+      <div className="sticky top-[var(--app-header-h)] z-10 flex items-center justify-between px-4 h-14 border-b border-primary/20" style={{ background: GREEN_DARK }}>
         <button onClick={onBack} className="text-white/80 hover:text-white p-2 -ml-2">
           <ArrowLeft className="w-6 h-6" />
         </button>
@@ -278,19 +279,19 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
 
       {/* Date Range Picker */}
       <div className="px-5 py-4 space-y-2">
-        <p className="text-sm font-bold text-gray-700">Date Range</p>
+        <p className="text-sm font-bold text-foreground">Date Range</p>
         <div className="grid grid-cols-2 gap-3">
           <input
             type="date"
             value={dateRangeStart}
             onChange={e => setDateRangeStart(e.target.value)}
-            className="h-12 px-3 rounded-xl border-2 border-gray-200 text-sm font-medium focus:border-green-400 focus:outline-none"
+            className="h-12 px-3 rounded-xl border-2 border-border text-sm font-medium focus:border-primary focus:outline-none"
           />
           <input
             type="date"
             value={dateRangeEnd}
             onChange={e => setDateRangeEnd(e.target.value)}
-            className="h-12 px-3 rounded-xl border-2 border-gray-200 text-sm font-medium focus:border-green-400 focus:outline-none"
+            className="h-12 px-3 rounded-xl border-2 border-border text-sm font-medium focus:border-primary focus:outline-none"
           />
         </div>
       </div>
@@ -299,28 +300,28 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
       <div className="px-5 py-6 space-y-6">
 
         {/* 1. Season Summary Card */}
-        <div className="bg-white rounded-2xl border border-green-100 shadow-sm overflow-hidden">
+        <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
           <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
-            <p className="font-heading font-bold text-lg text-gray-800">Season Summary</p>
+            <p className="font-heading font-bold text-lg text-foreground">Season Summary</p>
           </div>
           <div className="px-6 py-8 space-y-6">
             <div>
-              <p className="text-sm text-gray-500 font-semibold mb-1">Total Calves Born</p>
+              <p className="text-sm text-muted-foreground font-semibold mb-1">Total Calves Born</p>
               <p className="font-heading font-black text-5xl" style={{ color: GREEN_DARK }}>{totalCalves}</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-gray-500 font-semibold mb-1">Survived</p>
-                <p className="font-heading font-black text-4xl text-green-600">{survived}</p>
+                <p className="text-sm text-muted-foreground font-semibold mb-1">Survived</p>
+                <p className="font-heading font-black text-4xl text-primary">{survived}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500 font-semibold mb-1">Died</p>
+                <p className="text-sm text-muted-foreground font-semibold mb-1">Died</p>
                 <p className="font-heading font-black text-4xl text-red-600">{died}</p>
               </div>
             </div>
-            <div className="pt-4 border-t-2 border-green-100">
+            <div className="pt-4 border-t-2 border-primary/10">
               <p className="font-heading font-black text-4xl mb-2" style={{ color: GREEN_DARK }}>{twinCount}</p>
-              <p className="text-xs text-gray-500 leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Twins are automatically counted when the same mother has 2 or more calves in this exact calving season
               </p>
             </div>
@@ -328,18 +329,18 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
         </div>
 
         {/* 2. Breakdown by Sex Card */}
-        <div className="bg-white rounded-2xl border border-green-100 shadow-sm overflow-hidden">
+        <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
           <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
-            <p className="font-heading font-bold text-lg text-gray-800">Breakdown by Sex</p>
+            <p className="font-heading font-bold text-lg text-foreground">Breakdown by Sex</p>
           </div>
           <div className="px-6 py-8">
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div className="bg-blue-50 rounded-2xl p-5 text-center">
-                <p className="text-sm text-gray-500 font-semibold mb-2">Male Calves</p>
+                <p className="text-sm text-muted-foreground font-semibold mb-2">Male Calves</p>
                 <p className="font-heading font-black text-4xl text-blue-600">{maleCount}</p>
               </div>
               <div className="bg-pink-50 rounded-2xl p-5 text-center">
-                <p className="text-sm text-gray-500 font-semibold mb-2">Female Calves</p>
+                <p className="text-sm text-muted-foreground font-semibold mb-2">Female Calves</p>
                 <p className="font-heading font-black text-4xl text-pink-600">{femaleCount}</p>
               </div>
             </div>
@@ -358,14 +359,14 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
         </div>
 
         {/* 3. Breakdown by Time Card */}
-        <div className="bg-white rounded-2xl border border-green-100 shadow-sm overflow-hidden">
+        <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
           <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
-            <p className="font-heading font-bold text-lg text-gray-800">Breakdown by Time</p>
+            <p className="font-heading font-bold text-lg text-foreground">Breakdown by Time</p>
           </div>
           <div className="px-6 py-8 space-y-8">
             {weeklyData.length > 0 && (
               <div>
-                <p className="text-sm font-bold text-gray-700 mb-4">By Week</p>
+                <p className="text-sm font-bold text-foreground mb-4">By Week</p>
                 <ResponsiveContainer width="100%" height={150}>
                   <BarChart data={weeklyData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#ddd" />
@@ -379,7 +380,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
             )}
             {monthlyData.length > 0 && (
               <div>
-                <p className="text-sm font-bold text-gray-700 mb-4">By Month</p>
+                <p className="text-sm font-bold text-foreground mb-4">By Month</p>
                 <ResponsiveContainer width="100%" height={150}>
                   <BarChart data={monthlyData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#ddd" />
@@ -395,23 +396,23 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
         </div>
 
         {/* 4. Breakdown by Location Card */}
-        <div className="bg-white rounded-2xl border border-green-100 shadow-sm overflow-hidden">
+        <div className="bg-card rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
           <div className="px-6 py-4" style={{ background: '#E8F5E9' }}>
-            <p className="font-heading font-bold text-lg text-gray-800">Breakdown by Location</p>
+            <p className="font-heading font-bold text-lg text-foreground">Breakdown by Location</p>
           </div>
           <div className="px-6 py-8">
             {locationData.length === 0 ? (
-              <p className="text-gray-400 text-sm text-center py-4">No location data available</p>
+              <p className="text-muted-foreground text-sm text-center py-4">No location data available</p>
             ) : (
               <div className="space-y-3">
                 {locationData.map((loc, idx) => (
-                  <div key={idx} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <div key={idx} className="bg-muted rounded-xl p-4 border border-border">
                     <div className="flex items-start justify-between mb-2">
-                      <p className="font-bold text-gray-800">{loc.location}</p>
+                      <p className="font-bold text-foreground">{loc.location}</p>
                       <p className="font-bold" style={{ color: GREEN_DARK }}>{loc.total} calves</p>
                     </div>
                     <div className="flex gap-3 text-xs">
-                      <span className="text-green-600">✓ {loc.alive} survived</span>
+                      <span className="text-primary">✓ {loc.alive} survived</span>
                       <span className="text-red-600">✕ {loc.died} died</span>
                     </div>
                   </div>
@@ -424,7 +425,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
       </div>
 
       {/* Fixed Bottom Buttons */}
-      <div className="fixed bottom-0 left-0 right-0 px-5 py-4 space-y-3 bg-white border-t border-green-100 safe-bottom">
+      <div className="fixed bottom-0 left-0 right-0 px-5 py-4 space-y-3 bg-card border-t border-primary/10 safe-bottom">
         <button
           onClick={handleExportExcel}
           className="w-full h-14 rounded-2xl font-heading font-black text-base text-white shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"

@@ -142,28 +142,30 @@ export async function fetchTagHistory(animalId) {
     }));
 }
 
+// Row type for each event type; components/shared/Icons.jsx draws the icon for it
 const TIMELINE = {
-  'Born':       { emoji: '🐣', type: 'birth' },
-  'Added':      { emoji: '➕', type: 'birth' },
-  'Retagged':   { emoji: '🏷️', type: 'tag' },
-  'Stage':      { emoji: '⬆️', type: 'stage' },
-  'Status':     { emoji: '📋', type: 'status' },
-  'Moved':      { emoji: '🌿', type: 'move' },
-  'Sorted':     { emoji: '🔀', type: 'sort' },
-  'Preg Check': { emoji: '🤰', type: 'preg' },
-  'Family':     { emoji: '🧬', type: 'family' },
-  'Note':       { emoji: '📝', type: 'note' },
+  'Born': 'birth',
+  'Added': 'birth',
+  'Retagged': 'tag',
+  'Stage': 'stage',
+  'Status': 'status',
+  'Moved': 'move',
+  'Sorted': 'sort',
+  'Preg Check': 'preg',
+  'Family': 'family',
+  'Note': 'note',
 };
 
-/** One animal's history as timeline rows ({ emoji, type, label, date }), newest first. */
+/** The icon type for a history row. */
+export const eventKind = (event) => TIMELINE[event.event_type] || 'note';
+
+/** One animal's history as timeline rows ({ type, label, date }), newest first. */
 export function timelineFor(events, animalId) {
   return events
     .filter((e) => e.animal_id === animalId)
     .map((e) => {
-      const look = TIMELINE[e.event_type] || TIMELINE.Note;
       return {
-        emoji: look.emoji,
-        type: look.type,
+        type: eventKind(e),
         label: e.notes ? e.summary + ' (' + e.notes + ')' : e.summary,
         date: e.event_date,
       };
@@ -369,4 +371,30 @@ export async function deleteCalvingSeason(id) {
       ' born in this season. Remove or move them before deleting it.');
   }
   await base44.entities.CalvingSeasons.delete(id);
+}
+
+// ── Preg check standing ─────────────────────────────────────────────────────
+
+/**
+ * Where each active cow and heifer stands for one calving season, from her latest
+ * preg-check row. Returns { pregnant, open, unchecked }, each a list of { animal, event }.
+ */
+export function pregSummary(events, animals, seasonId) {
+  const latest = new Map();
+  events
+    .filter((e) => e.event_type === 'Preg Check' && (!seasonId || e.calving_season_id === seasonId))
+    .forEach((e) => {
+      const seen = latest.get(e.animal_id);
+      if (!seen || String(e.event_date || '') > String(seen.event_date || '')) latest.set(e.animal_id, e);
+    });
+  const groups = { pregnant: [], open: [], unchecked: [] };
+  animals
+    .filter((a) => isActive(a) && a.sex === 'Female' && BREEDING_FEMALE_STAGES.includes(a.animal_type))
+    .forEach((animal) => {
+      const event = latest.get(animal.id);
+      if (!event) groups.unchecked.push({ animal });
+      else if (String(event.result).toUpperCase() === 'PREGNANT') groups.pregnant.push({ animal, event });
+      else groups.open.push({ animal, event });
+    });
+  return groups;
 }

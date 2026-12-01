@@ -12,12 +12,12 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import NumericKeypad from '@/components/sorting/NumericKeypad';
 
-const BLUE = '#2196F3';
-const BLUE_DARK = '#1565C0';
-const BLUE_LIGHT = '#E3F2FD';
-const SKY_BLUE = '#81D4FA';
-const GREEN = '#4CAF50';
-const GREEN_DARK = '#2E7D32';
+const BLUE = 'hsl(var(--primary))';
+const BLUE_DARK = 'hsl(var(--primary-deep))';
+const BLUE_LIGHT = 'hsl(var(--primary-soft))';
+const SKY_BLUE = 'hsl(var(--primary-soft))';
+const GREEN = 'hsl(var(--primary))';
+const GREEN_DARK = 'hsl(var(--primary-deep))';
 
 export default function FastSortingInputScreen() {
   const navigate = useNavigate();
@@ -251,7 +251,7 @@ export default function FastSortingInputScreen() {
   if (sessionLoading || !session) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: BLUE_LIGHT }}>
-        <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: `${BLUE}30`, borderTopColor: BLUE }} />
+        <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: 'hsl(var(--primary) / 0.2)', borderTopColor: BLUE }} />
       </div>
     );
   }
@@ -287,7 +287,7 @@ export default function FastSortingInputScreen() {
       <div className="flex-1 overflow-y-auto px-4 py-5 max-w-lg mx-auto w-full space-y-4">
 
         {/* ── COUNT DISPLAY (tap to view log) ──────────────────────── */}
-        <div className="bg-white rounded-2xl border-2 border-blue-300 p-3 flex items-center justify-between">
+        <div className="bg-card rounded-2xl border-2 border-blue-300 p-3 flex items-center justify-between">
           <div className="flex-1 flex items-center justify-center">
             <p className="font-heading font-black text-3xl" style={{ color: BLUE_DARK }}>{session.total_sorted || 0}</p>
           </div>
@@ -325,16 +325,16 @@ export default function FastSortingInputScreen() {
         {/* ── COW TAG INPUT + YEAR DISPLAY ─────────────────────────── */}
         <div className="grid grid-cols-3 gap-3">
           <div className="col-span-2">
-            <div className="bg-white rounded-2xl border-2 border-blue-300 p-3 text-center">
-              <p className="text-xs text-gray-500 font-semibold mb-1">Cow Tag #</p>
+            <div className="bg-card rounded-2xl border-2 border-blue-300 p-3 text-center">
+              <p className="text-xs text-muted-foreground font-semibold mb-1">Cow Tag #</p>
               <p className="font-heading font-black text-3xl" style={{ color: matchedAnimal ? BLUE_DARK : '#ccc' }}>
                 {cowNumber || '—'}
               </p>
             </div>
           </div>
           <div>
-            <div className="bg-white rounded-2xl border-2 border-blue-300 p-3 text-center h-full flex flex-col items-center justify-center">
-              <p className="text-xs text-gray-500 font-semibold">Year</p>
+            <div className="bg-card rounded-2xl border-2 border-blue-300 p-3 text-center h-full flex flex-col items-center justify-center">
+              <p className="text-xs text-muted-foreground font-semibold">Year</p>
               <p className="font-heading font-black text-2xl" style={{ color: BLUE_DARK }}>
                 {matchedAnimal ? getCowBirthYear(matchedAnimal) : '—'}
               </p>
@@ -344,8 +344,8 @@ export default function FastSortingInputScreen() {
 
         {/* ── MATCHED ANIMAL DISPLAY ────────────────────────────────── */}
         {showDuplicateSelector && duplicates.length > 1 && (
-          <div className="bg-white rounded-2xl border-2 p-3 space-y-2" style={{ borderColor: SKY_BLUE }}>
-            <p className="text-xs font-bold text-gray-600 text-center">Multiple cows found — select the correct birth year:</p>
+          <div className="bg-card rounded-2xl border-2 p-3 space-y-2" style={{ borderColor: SKY_BLUE }}>
+            <p className="text-xs font-bold text-muted-foreground text-center">Multiple cows found — select the correct birth year:</p>
             {duplicates.map(dup => (
               <button
                 key={dup.id}
@@ -362,12 +362,12 @@ export default function FastSortingInputScreen() {
         )}
 
         {matchedAnimal && (
-          <div className="text-center bg-white rounded-2xl border-2 border-green-300 p-4">
+          <div className="text-center bg-card rounded-2xl border-2 border-primary/30 p-4">
             <p className="font-heading font-black text-lg" style={{ color: GREEN_DARK }}>
               ✓ #{matchedAnimal.tag_number}
             </p>
-            <p className="text-sm text-gray-600 mt-1">{matchedAnimal.animal_type}</p>
-            <p className="text-xs text-gray-500 mt-1">Birth year: {getCowBirthYear(matchedAnimal)}</p>
+            <p className="text-sm text-muted-foreground mt-1">{matchedAnimal.animal_type}</p>
+            <p className="text-xs text-muted-foreground mt-1">Birth year: {getCowBirthYear(matchedAnimal)}</p>
           </div>
         )}
 
@@ -382,7 +382,7 @@ export default function FastSortingInputScreen() {
 
         {needsTwinWarningAck && (
           <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-center space-y-2">
-            <p className="font-heading font-black text-amber-700">⚠️ Twin calves detected</p>
+            <p className="font-heading font-black text-amber-700">Twin calves detected</p>
             <p className="text-sm text-amber-700">
               Cow #{matchedAnimal.tag_number} has {calvesForMatchedCow.length} calves in this calving season.
               Confirm this before choosing left or right.
@@ -399,8 +399,8 @@ export default function FastSortingInputScreen() {
         )}
 
         {cowNumber.trim() && !matchedAnimal && !showDuplicateSelector && (
-          <div className="text-center bg-white rounded-2xl border-2 border-red-300 p-4">
-            <p className="font-heading font-black text-lg text-red-500">❌ Cow tag not found</p>
+          <div className="text-center bg-card rounded-2xl border-2 border-red-300 p-4">
+            <p className="font-heading font-black text-lg text-red-500">Cow tag not found</p>
           </div>
         )}
 
@@ -420,7 +420,7 @@ export default function FastSortingInputScreen() {
           <button
             onClick={() => setShowNoteDialog(true)}
             disabled={!matchedAnimal}
-            className="h-14 w-full rounded-2xl flex items-center justify-center gap-2 border-2 shadow-lg transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed bg-white font-heading font-bold text-lg"
+            className="h-14 w-full rounded-2xl flex items-center justify-center gap-2 border-2 shadow-lg transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed bg-card font-heading font-bold text-lg"
             style={{ borderColor: BLUE, color: BLUE }}
           >
             <Plus className="w-6 h-6" />
@@ -444,7 +444,7 @@ export default function FastSortingInputScreen() {
               className="min-h-24"
               autoFocus
             />
-            <p className="text-xs text-gray-400 mt-2">Timestamp added automatically</p>
+            <p className="text-xs text-muted-foreground mt-2">Timestamp added automatically</p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowNoteDialog(false)}>Cancel</Button>
@@ -459,7 +459,7 @@ export default function FastSortingInputScreen() {
           <DialogHeader>
             <DialogTitle>Exit Sorting Session?</DialogTitle>
           </DialogHeader>
-          <p className="text-gray-600 py-2">Save your progress before leaving.</p>
+          <p className="text-muted-foreground py-2">Save your progress before leaving.</p>
           <DialogFooter className="flex gap-2 flex-col">
             <Button onClick={() => handleEndSession(true)} style={{ background: BLUE, border: 'none', color: 'white' }}>
               Exit and Save

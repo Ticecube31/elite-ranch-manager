@@ -6,10 +6,10 @@ import { Upload, X, ChevronRight, CheckCircle2, AlertCircle, Loader2 } from 'luc
 import { toast } from 'sonner';
 import { createAnimal, isCalf, tagConflict, BREEDING_FEMALE_STAGES } from '@/lib/herd';
 
-const PURPLE = '#6B2D5E';
-const PURPLE_DARK = '#4A1F40';
-const PURPLE_BG = '#F9F4F8';
-const PURPLE_LIGHT = '#F3E8F0';
+const PURPLE = 'hsl(var(--primary))';
+const PURPLE_DARK = 'hsl(var(--primary-deep))';
+const PURPLE_BG = 'hsl(var(--background))';
+const PURPLE_LIGHT = 'hsl(var(--primary-soft))';
 
 const APP_FIELDS = [
   { key: 'tag_number', label: 'Tag # (Animal Number)', required: true },
@@ -87,14 +87,14 @@ function StepUpload({ onContinue }) {
   return (
     <div className="space-y-6 py-6">
       <div className="text-center">
-        <p className="text-sm text-gray-400 font-semibold uppercase tracking-wide mb-2">Step 1 of 3</p>
+        <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wide mb-2">Step 1 of 3</p>
         <h2 className="font-heading font-black text-2xl" style={{ color: PURPLE_DARK }}>Upload File</h2>
       </div>
 
-      <div className="rounded-2xl border-2 border-dashed border-purple-200 p-8 text-center">
+      <div className="rounded-2xl border-2 border-dashed border-primary/20 p-8 text-center">
         <Upload className="w-12 h-12 mx-auto mb-4" style={{ color: PURPLE }} />
-        <p className="text-gray-600 text-sm mb-1">Choose Excel or CSV File</p>
-        <p className="text-gray-400 text-xs mb-6">Upload your existing spreadsheet to bring in animals or other data</p>
+        <p className="text-muted-foreground text-sm mb-1">Choose Excel or CSV File</p>
+        <p className="text-muted-foreground text-xs mb-6">Upload your existing spreadsheet to bring in animals or other data</p>
         <button
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
@@ -111,11 +111,11 @@ function StepUpload({ onContinue }) {
           onChange={handleFile}
         />
         {file && (
-          <p className="text-xs text-green-600 font-bold mt-3">✓ {file.name} selected</p>
+          <p className="text-xs text-primary font-bold mt-3">✓ {file.name} selected</p>
         )}
       </div>
 
-      <p className="text-center text-xs text-gray-400">Supported formats: CSV, Excel (.xlsx, .xls)</p>
+      <p className="text-center text-xs text-muted-foreground">Supported formats: CSV, Excel (.xlsx, .xls)</p>
     </div>
   );
 }
@@ -127,17 +127,17 @@ function StepPreview({ fileName, rows, headers, onContinue }) {
   return (
     <div className="space-y-6 py-6">
       <div className="text-center">
-        <p className="text-sm text-gray-400 font-semibold uppercase tracking-wide mb-2">Step 2 of 3</p>
+        <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wide mb-2">Step 2 of 3</p>
         <h2 className="font-heading font-black text-2xl" style={{ color: PURPLE_DARK }}>Preview Data</h2>
-        <p className="text-xs text-gray-500 mt-1">{fileName} • {rows.length} rows total</p>
+        <p className="text-xs text-muted-foreground mt-1">{fileName} • {rows.length} rows total</p>
       </div>
 
-      <div className="rounded-2xl border border-purple-100 overflow-x-auto bg-white">
+      <div className="rounded-2xl border border-primary/10 overflow-x-auto bg-card">
         <table className="w-full text-sm">
           <thead style={{ background: PURPLE_LIGHT }}>
             <tr>
               {headers.map((h, i) => (
-                <th key={i} className="px-3 py-2 text-left font-bold text-gray-700 whitespace-nowrap text-xs">
+                <th key={i} className="px-3 py-2 text-left font-bold text-foreground whitespace-nowrap text-xs">
                   {h}
                 </th>
               ))}
@@ -145,9 +145,9 @@ function StepPreview({ fileName, rows, headers, onContinue }) {
           </thead>
           <tbody>
             {previewRows.map((row, i) => (
-              <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+              <tr key={i} className={i % 2 === 0 ? 'bg-card' : 'bg-muted'}>
                 {headers.map((h, j) => (
-                  <td key={j} className="px-3 py-2 text-xs text-gray-700 whitespace-nowrap max-w-[120px] truncate">
+                  <td key={j} className="px-3 py-2 text-xs text-foreground whitespace-nowrap max-w-[120px] truncate">
                     {row[h] || '—'}
                   </td>
                 ))}
@@ -157,7 +157,7 @@ function StepPreview({ fileName, rows, headers, onContinue }) {
         </table>
       </div>
 
-      <p className="text-center text-xs text-gray-500">
+      <p className="text-center text-xs text-muted-foreground">
         Showing first {previewRows.length} of {rows.length} rows
       </p>
 
@@ -195,19 +195,19 @@ function StepMapping({ headers, rows, onImport, importing }) {
   return (
     <div className="space-y-6 py-6">
       <div className="text-center">
-        <p className="text-sm text-gray-400 font-semibold uppercase tracking-wide mb-2">Step 3 of 3</p>
+        <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wide mb-2">Step 3 of 3</p>
         <h2 className="font-heading font-black text-2xl" style={{ color: PURPLE_DARK }}>Match Your Columns</h2>
-        <p className="text-xs text-gray-500 mt-1">Tell us which app field each column represents</p>
+        <p className="text-xs text-muted-foreground mt-1">Tell us which app field each column represents</p>
       </div>
 
       <div className="space-y-3 max-h-[50vh] overflow-y-auto">
         {headers.map((header, colIdx) => (
-          <div key={colIdx} className="rounded-xl p-4 border border-purple-100" style={{ background: PURPLE_LIGHT }}>
-            <p className="text-xs font-bold text-gray-500 uppercase mb-2">{header}</p>
+          <div key={colIdx} className="rounded-xl p-4 border border-primary/10" style={{ background: PURPLE_LIGHT }}>
+            <p className="text-xs font-bold text-muted-foreground uppercase mb-2">{header}</p>
             <select
               value={mapping[colIdx] || ''}
               onChange={e => handleMapChange(colIdx, e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-purple-200 text-sm font-semibold"
+              className="w-full h-10 px-3 rounded-lg border border-primary/20 text-sm font-semibold"
             >
               <option value="">— Don't import —</option>
               {APP_FIELDS.map(field => (
@@ -221,7 +221,7 @@ function StepMapping({ headers, rows, onImport, importing }) {
       </div>
 
       <div className="rounded-xl p-4" style={{ background: '#FFF8E1' }}>
-        <p className="text-xs font-bold text-gray-600">
+        <p className="text-xs font-bold text-muted-foreground">
           * = Required field • Make sure all required fields are mapped
         </p>
       </div>
@@ -259,7 +259,7 @@ function StepSuccess({ count, onClose, onViewSpreadsheet }) {
         <h2 className="font-heading font-black text-2xl mb-2" style={{ color: PURPLE_DARK }}>
           Import Complete!
         </h2>
-        <p className="text-gray-600 text-base font-semibold">
+        <p className="text-muted-foreground text-base font-semibold">
           {count} rows imported successfully
         </p>
       </div>
@@ -274,7 +274,7 @@ function StepSuccess({ count, onClose, onViewSpreadsheet }) {
         </button>
         <button
           onClick={onClose}
-          className="w-full h-14 rounded-xl border-2 border-purple-200 font-bold text-base"
+          className="w-full h-14 rounded-xl border-2 border-primary/20 font-bold text-base"
           style={{ color: PURPLE_DARK }}
         >
           Close
@@ -295,11 +295,11 @@ function StepError({ error, onBack }) {
         <h2 className="font-heading font-black text-2xl mb-2" style={{ color: PURPLE_DARK }}>
           Import Failed
         </h2>
-        <p className="text-gray-600 text-sm">{error}</p>
+        <p className="text-muted-foreground text-sm">{error}</p>
       </div>
       <button
         onClick={onBack}
-        className="w-full h-14 rounded-xl border-2 border-purple-200 font-bold text-base"
+        className="w-full h-14 rounded-xl border-2 border-primary/20 font-bold text-base"
         style={{ color: PURPLE_DARK }}
       >
         Try Again
@@ -416,14 +416,14 @@ export default function ImportWizard({ onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 pb-0">
-      <div className="bg-white rounded-t-3xl w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
+      <div className="bg-card rounded-t-3xl w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-purple-100 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-primary/10 shrink-0">
           <h1 className="font-heading font-black text-lg" style={{ color: PURPLE_DARK }}>
             Import Animals
           </h1>
-          <button onClick={onClose} className="p-2 -mr-2 rounded-lg hover:bg-gray-100">
-            <X className="w-6 h-6 text-gray-400" />
+          <button onClick={onClose} className="p-2 -mr-2 rounded-lg hover:bg-muted">
+            <X className="w-6 h-6 text-muted-foreground" />
           </button>
         </div>
 

@@ -10,8 +10,8 @@ import { Save, X, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import NumericInput from '@/components/shared/NumericInput';
 
-const GREEN = '#4CAF50';
-const GREEN_DARK = '#2E7D32';
+const GREEN = 'hsl(var(--primary))';
+const GREEN_DARK = 'hsl(var(--primary-deep))';
 
 export default function QuickCalfForm({ animals = [], seasons = [], pastures = [], defaultSeasonId, isTwinDefault = false, onSave, onCancel, onAnimalsRefresh }) {
   const validMothers = animals.filter(
@@ -192,7 +192,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
                   ? s === 'Male'
                     ? 'border-blue-500 bg-blue-50 text-blue-700 font-black text-xl shadow-md'
                     : 'border-pink-500 bg-pink-50 text-pink-700 font-black text-xl shadow-md'
-                  : 'border-gray-200 bg-white text-gray-400 font-semibold'
+                  : 'border-border bg-card text-muted-foreground font-semibold'
               }`}
             >
               {s === 'Male' ? '(M) Steer' : '(F) Heifer'}
@@ -236,12 +236,12 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
           }}
           placeholder="Mother's tag #"
           className={`h-14 text-base mt-1 ${
-            motherTagInput && !motherId ? 'border-orange-400 bg-orange-50' : motherId ? 'border-green-400 bg-green-50' : ''
+            motherTagInput && !motherId ? 'border-orange-400 bg-orange-50' : motherId ? 'border-primary bg-primary/5' : ''
           }`}
         />
         {motherTagInput && !motherId && (
           <div className="mt-2 space-y-2">
-            <p className="text-xs text-orange-600 font-semibold">⚠️ No cow found with tag #{motherTagInput}</p>
+            <p className="text-xs text-orange-600 font-semibold">No cow found with tag #{motherTagInput}</p>
             <button
               type="button"
               onClick={() => {
@@ -255,10 +255,10 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
           </div>
         )}
         {motherId && (
-          <p className="text-xs text-green-600 mt-1 font-semibold">
+          <p className="text-xs text-primary mt-1 font-semibold">
             ✓ {selectedMother?.animal_type} found
             {motherBirthYear && (
-              <span className="text-gray-500"> — born {motherBirthYear}</span>
+              <span className="text-muted-foreground"> — born {motherBirthYear}</span>
             )}
           </p>
         )}
@@ -284,24 +284,24 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
           </p>
         )}
         {motherId && tagNumber && validMothers.find(m => m.id === motherId)?.tag_number === tagNumber && (
-          <p className="text-xs text-green-600 mt-1 font-semibold">✓ Tag matches mother (correct per ranch rules)</p>
+          <p className="text-xs text-primary mt-1 font-semibold">✓ Tag matches mother (correct per ranch rules)</p>
         )}
       </div>
 
       {/* Twin toggle */}
-      <div className="flex items-center justify-between bg-purple-50 rounded-2xl px-4 py-3 border border-purple-100">
+      <div className="flex items-center justify-between bg-primary/5 rounded-2xl px-4 py-3 border border-primary/10">
         <div>
-          <p className="font-semibold text-sm text-gray-700">Twin calf?</p>
-          <p className="text-xs text-gray-400">Same mother, same birth date</p>
+          <p className="font-semibold text-sm text-foreground">Twin calf?</p>
+          <p className="text-xs text-muted-foreground">Same mother, same birth date</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => setTwin(false)}
-            className={`px-4 py-1.5 rounded-xl font-bold text-sm border-2 transition-all ${!twin ? 'border-gray-400 bg-gray-200 text-gray-700' : 'border-gray-200 bg-white text-gray-400'}`}>
+            className={`px-4 py-1.5 rounded-xl font-bold text-sm border-2 transition-all ${!twin ? 'border-border bg-muted text-foreground' : 'border-border bg-card text-muted-foreground'}`}>
             No
           </button>
           <button type="button" onClick={() => setTwin(true)}
-            className={`px-4 py-1.5 rounded-xl font-bold text-sm border-2 transition-all ${twin ? 'border-purple-500 bg-purple-500 text-white' : 'border-gray-200 bg-white text-gray-400'}`}>
-            👯 Twin
+            className={`px-4 py-1.5 rounded-xl font-bold text-sm border-2 transition-all ${twin ? 'border-primary bg-primary text-white' : 'border-border bg-card text-muted-foreground'}`}>
+            Twin
           </button>
         </div>
       </div>
@@ -334,7 +334,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
             className="h-14 text-base mt-1"
           />
           {showPastureSuggestions && (
-            <div className="absolute z-20 w-full bg-white border border-gray-200 rounded-xl shadow-lg mt-1 overflow-hidden">
+            <div className="absolute z-20 w-full bg-card border border-border rounded-xl shadow-lg mt-1 overflow-hidden">
               {pastures
                 .filter(p => !pastureInput || p.pasture_name.toLowerCase().includes(pastureInput.toLowerCase()))
                 .map(p => (
@@ -346,7 +346,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
                       setPastureInput(p.pasture_name);
                       setShowPastureSuggestions(false);
                     }}
-                    className="w-full text-left px-4 py-3 text-base hover:bg-green-50 active:bg-green-100 border-b border-gray-100 last:border-0"
+                    className="w-full text-left px-4 py-3 text-base hover:bg-primary/5 active:bg-primary/10 border-b border-border last:border-0"
                   >
                     {p.pasture_name}
                   </button>
@@ -355,7 +355,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
           )}
           {pastureInput && !pastureId && (
            <div className="mt-2 space-y-2">
-             <p className="text-xs text-orange-600 font-semibold">⚠️ No pasture found with name "{pastureInput}"</p>
+             <p className="text-xs text-orange-600 font-semibold">No pasture found with name "{pastureInput}"</p>
              <button
                type="button"
                onClick={handleAddPasture}
@@ -401,11 +401,11 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
       {/* Add Cow Modal */}
       {showAddCowModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl p-6 space-y-4 mx-4">
+          <div className="bg-card rounded-3xl w-full max-w-lg shadow-2xl p-6 space-y-4 mx-4">
             <div className="flex items-center justify-between">
               <h3 className="font-heading font-bold text-xl" style={{ color: GREEN_DARK }}>Add New Cow</h3>
-              <button onClick={() => setShowAddCowModal(false)} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X className="w-6 h-6 text-gray-400" />
+              <button onClick={() => setShowAddCowModal(false)} className="p-1 hover:bg-muted rounded-lg">
+                <X className="w-6 h-6 text-muted-foreground" />
               </button>
             </div>
 
@@ -430,8 +430,8 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
                       onClick={() => setNewCowForm(prev => ({ ...prev, animal_type: t }))}
                       className={`h-12 rounded-xl border-2 font-bold text-sm transition-all ${
                         newCowForm.animal_type === t
-                          ? 'border-green-500 bg-green-50 text-green-700'
-                          : 'border-gray-200 text-gray-400'
+                          ? 'border-primary bg-primary/5 text-primary'
+                          : 'border-border text-muted-foreground'
                       }`}
                     >
                       {t}
