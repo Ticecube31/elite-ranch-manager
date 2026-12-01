@@ -1,98 +1,115 @@
 {
   "name": "SortingSessions",
-  "type": "object",
   "properties": {
-    "session_name": {
-      "type": "string",
-      "description": "Name of this sorting session (e.g. Spring Sort 2026)"
+    "calving_season_id": {
+      "description": "ID of the CalvingSeasons record whose calves are being sorted",
+      "type": "string"
     },
-    "session_date": {
-      "type": "string",
-      "format": "date",
-      "description": "Date the sort took place"
+    "completed_at": {
+      "description": "ISO timestamp when session was marked Complete",
+      "type": "string"
     },
-    "status": {
-      "type": "string",
-      "enum": [
-        "Active",
-        "Completed"
-      ],
-      "default": "Active",
-      "description": "Active = in progress; Completed = finished and locked"
+    "left_count": {
+      "default": 0,
+      "description": "Cached count of animals sorted Left",
+      "type": "number"
     },
     "left_pen_label": {
-      "type": "string",
       "default": "Left",
-      "description": "Custom label for the left pen (e.g. Heifers, Keep, South Pasture)"
+      "description": "Custom label for the left pen (e.g. Heifers, Keep, South Pasture)",
+      "type": "string"
+    },
+    "notes": {
+      "description": "Session-level notes (e.g. weather, crew, pen conditions)",
+      "type": "string"
+    },
+    "right_count": {
+      "default": 0,
+      "description": "Cached count of animals sorted Right",
+      "type": "number"
     },
     "right_pen_label": {
-      "type": "string",
       "default": "Right",
-      "description": "Custom label for the right pen (e.g. Steers, Sell, North Pasture)"
+      "description": "Custom label for the right pen (e.g. Steers, Sell, North Pasture)",
+      "type": "string"
+    },
+    "session_date": {
+      "description": "Date the sort took place",
+      "format": "date",
+      "type": "string"
+    },
+    "session_name": {
+      "description": "Name of this sorting session (e.g. Spring Sort 2026)",
+      "type": "string"
     },
     "sorted_animals": {
-      "type": "array",
-      "description": "Full list of all sorted animal entries in this session",
+      "description": "One entry per cow keyed in at the gate. The animal is identified by record id; the tag fields are copies for display.",
       "items": {
-        "type": "object",
         "properties": {
-          "animal_number": {
+          "animal_id": {
+            "description": "Record id of the animal sorted: the cow's calf, or the cow herself when she has no calf on record",
             "type": "string"
           },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "Left",
-              "Right"
-            ]
-          },
-          "sex": {
+          "animal_number": {
+            "description": "Tag keyed in at the gate, for display",
             "type": "string"
           },
           "animal_type": {
             "type": "string"
           },
-          "mother_animal_number": {
+          "direction": {
+            "enum": [
+              "Left",
+              "Right"
+            ],
             "type": "string"
           },
           "location": {
             "type": "string"
           },
-          "timestamp": {
+          "mother_animal_number": {
+            "type": "string"
+          },
+          "mother_id": {
+            "description": "Record id of the cow whose number was keyed in",
+            "type": "string"
+          },
+          "sex": {
             "type": "string"
           },
           "sorted_by": {
-            "type": "string",
-            "description": "Email of user who performed the sort"
+            "description": "Email of user who performed the sort",
+            "type": "string"
+          },
+          "tag_number": {
+            "description": "Tag keyed in at the gate, for display",
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
           }
-        }
-      }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "status": {
+      "default": "Active",
+      "description": "Active = in progress; Completed = finished and locked",
+      "enum": [
+        "Active",
+        "Completed"
+      ],
+      "type": "string"
     },
     "total_sorted": {
-      "type": "number",
       "default": 0,
-      "description": "Cached count of total animals sorted \u2014 updated on each sort action"
-    },
-    "left_count": {
-      "type": "number",
-      "default": 0,
-      "description": "Cached count of animals sorted Left"
-    },
-    "right_count": {
-      "type": "number",
-      "default": 0,
-      "description": "Cached count of animals sorted Right"
-    },
-    "notes": {
-      "type": "string",
-      "description": "Session-level notes (e.g. weather, crew, pen conditions)"
-    },
-    "completed_at": {
-      "type": "string",
-      "description": "ISO timestamp when session was marked Complete"
+      "description": "Cached count of total animals sorted, updated on each sort action",
+      "type": "number"
     }
   },
   "required": [
     "session_name"
-  ]
+  ],
+  "type": "object"
 }
