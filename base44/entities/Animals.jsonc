@@ -1,92 +1,93 @@
 {
   "name": "Animals",
-  "type": "object",
   "properties": {
-    "tag_number": {
-      "type": "string",
-      "description": "Unique ear-tag or cow number \u2014 must be unique across all animals"
-    },
-    "sex": {
-      "type": "string",
-      "enum": [
-        "Male",
-        "Female"
-      ],
-      "description": "Sex of the animal."
-    },
     "animal_type": {
-      "type": "string",
+      "description": "Current life stage. Moves forward on the same record: Calf - Heifer -> Heifer (retagged, kept as a replacement) -> 1st Calf Heifer (first calf) -> Cow (second calf). Bull/Calf - Steer = Male only; the rest = Female only. Every change is written to AnimalEvents.",
       "enum": [
         "Cow",
         "1st Calf Heifer",
+        "Heifer",
         "Calf - Heifer",
         "Bull",
         "Calf - Steer"
       ],
-      "description": "Type enforced by sex rules: Bull/Calf - Steer = Male only; Cow/1st Calf Heifer/Calf - Heifer = Female only"
-    },
-    "mother_id": {
-      "type": "string",
-      "description": "Unique system ID of the mother animal \u2014 for relational integrity"
-    },
-    "mother_animal_number": {
-      "type": "string",
-      "description": "Mother's tag number \u2014 for display/reference only. Deprecated: use mother_id for relational queries."
-    },
-    "date_of_birth": {
-      "type": "string",
-      "format": "date",
-      "description": "Date of birth or date first tagged in the field"
+      "type": "string"
     },
     "birth_year": {
-      "type": "number",
-      "description": "Year of birth \u2014 automatically derived from date_of_birth (e.g. 2025)"
+      "description": "Year of birth, derived from date_of_birth (e.g. 2025)",
+      "type": "number"
+    },
+    "born_pasture_id": {
+      "description": "ID of the Pastures record where this animal was born",
+      "type": "string"
     },
     "calving_season_id": {
-      "type": "string",
-      "description": "ID of the CalvingSeasons record this animal belongs to \u2014 matched by birth_year"
+      "description": "ID of the CalvingSeasons record for the year this animal was born",
+      "type": "string"
+    },
+    "date_of_birth": {
+      "description": "Date of birth or date first tagged in the field",
+      "format": "date",
+      "type": "string"
+    },
+    "is_archived": {
+      "default": false,
+      "description": "True for sold or deceased animals; hides from active lists but preserves the full record",
+      "type": "boolean"
+    },
+    "mother_animal_number": {
+      "description": "Mother's tag number at the time of entry, for display only. Never used to look up the mother; use mother_id.",
+      "type": "string"
+    },
+    "mother_id": {
+      "description": "Record id of the mother. The only field used to link family.",
+      "type": "string"
+    },
+    "notes": {
+      "description": "Free-text notes: health observations, feeding notes, any field remarks",
+      "type": "string"
+    },
+    "pasture_id": {
+      "description": "ID of the Pastures record where this animal currently lives",
+      "type": "string"
+    },
+    "photo_url": {
+      "description": "URL of uploaded animal photo",
+      "type": "string"
+    },
+    "sex": {
+      "description": "Sex of the animal.",
+      "enum": [
+        "Male",
+        "Female"
+      ],
+      "type": "string"
     },
     "status": {
-      "type": "string",
+      "default": "Alive",
+      "description": "Current status of the animal",
       "enum": [
         "Alive",
         "Sold",
         "Died",
         "Missing"
       ],
-      "default": "Alive",
-      "description": "Current status of the animal"
+      "type": "string"
     },
-    "pasture_id": {
-      "type": "string",
-      "description": "ID of the Pastures record where this animal currently lives \u2014 links to Pastures table"
-    },
-    "born_pasture_id": {
-      "type": "string",
-      "description": "ID of the Pastures record where this animal was born \u2014 links to Pastures table"
+    "tag_number": {
+      "description": "Current ear-tag number. A label, not the identity: the record id identifies the animal for life. A calf carries its mother's tag until it is retagged; only one adult may hold a tag at a time.",
+      "type": "string"
     },
     "twin": {
-      "type": "boolean",
       "default": false,
-      "description": "True if this calf is a twin \u2014 shares the same mother and birth date as another calf"
-    },
-    "notes": {
-      "type": "string",
-      "description": "Free-text notes \u2014 health observations, feeding notes, any field remarks"
-    },
-    "photo_url": {
-      "type": "string",
-      "description": "URL of uploaded animal photo"
-    },
-    "is_archived": {
-      "type": "boolean",
-      "default": false,
-      "description": "True for sold or deceased animals \u2014 hides from active lists but preserves full record"
+      "description": "True if this calf is a twin, sharing the same mother and birth date as another calf",
+      "type": "boolean"
     }
   },
   "required": [
     "tag_number",
     "sex",
     "animal_type"
-  ]
+  ],
+  "type": "object"
 }
