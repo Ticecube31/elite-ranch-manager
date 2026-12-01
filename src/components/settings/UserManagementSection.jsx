@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 const ROLE_META = {
   Owner:     { icon: Star,    color: 'text-amber-600  bg-amber-50',  desc: 'Full access to everything'           },
   Manager:   { icon: Shield,  color: 'text-blue-600   bg-blue-50',   desc: 'Create/edit records, run reports'    },
-  RanchHand: { icon: Hammer,  color: 'text-emerald-600 bg-emerald-50', desc: 'Log calves and perform sorting'   },
+  RanchHand: { icon: Hammer,  color: 'text-primary bg-primary/5', desc: 'Log calves and perform sorting'   },
 };
 
 export default function UserManagementSection() {
@@ -119,7 +119,7 @@ export default function UserManagementSection() {
               </Select>
             </div>
             <Button onClick={handleInvite} disabled={inviting} className="w-full h-14 text-base font-bold">
-              {inviting ? 'Sending...' : '✉️ Send Invitation'}
+              {inviting ? 'Sending...' : 'Send Invitation'}
             </Button>
           </div>
         </SheetContent>

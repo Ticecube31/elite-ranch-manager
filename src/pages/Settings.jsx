@@ -159,18 +159,18 @@ export default function Settings() {
               <DialogTitle className="text-red-600">Delete Account</DialogTitle>
             </DialogHeader>
             <div className="py-4 space-y-3">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 <strong>Warning:</strong> This action cannot be undone. All your data will be permanently deleted.
               </p>
-              <p className="text-sm text-gray-600">
-                Type <code className="bg-gray-100 px-2 py-1 rounded font-mono">DELETE</code> to confirm:
+              <p className="text-sm text-muted-foreground">
+                Type <code className="bg-muted px-2 py-1 rounded font-mono">DELETE</code> to confirm:
               </p>
               <input
                 type="text"
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder="Type DELETE"
-                className="w-full h-10 px-3 rounded-lg border border-gray-300 text-sm"
+                className="w-full h-10 px-3 rounded-lg border border-border text-sm"
               />
             </div>
             <DialogFooter>

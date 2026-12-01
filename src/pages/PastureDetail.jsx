@@ -157,7 +157,7 @@ export default function PastureDetail() {
               </div>
               <div className="h-2 rounded-full bg-white/20">
                 <div
-                  className="h-2 rounded-full bg-white transition-all"
+                  className="h-2 rounded-full bg-card transition-all"
                   style={{ width: `${Math.min(100, ((pasture.current_herd_count ?? 0) / pasture.max_capacity) * 100)}%` }}
                 />
               </div>

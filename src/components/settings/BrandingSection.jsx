@@ -1,3 +1,4 @@
+import { SectionIcon } from '@/components/shared/Icons';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,7 +55,7 @@ export default function BrandingSection({ settings, onSave, uploading, onLogoUpl
             </div>
           ) : (
             <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-border bg-muted flex items-center justify-center">
-              <span className="text-2xl">🐄</span>
+              <span className="text-2xl"><SectionIcon name="herd" /></span>
             </div>
           )}
           <label className="cursor-pointer flex-1">
@@ -82,30 +83,7 @@ export default function BrandingSection({ settings, onSave, uploading, onLogoUpl
         )}
       </div>
 
-      {/* Section Colors */}
-      <div>
-        <Label className="text-sm font-semibold">Section Colors</Label>
-        <p className="text-xs text-muted-foreground mb-3">These colors identify each major section of the app</p>
-        <div className="space-y-3">
-          {SECTION_COLORS.map(({ key, label, default: dflt, desc }) => (
-            <div key={key} className="flex items-center gap-3 bg-muted/50 rounded-xl p-3">
-              <div
-                className="w-10 h-10 rounded-xl shrink-0 shadow-sm border border-border/50"
-                style={{ background: dflt }}
-              />
-              <div className="flex-1">
-                <p className="font-semibold text-sm">{label}</p>
-                <p className="text-xs text-muted-foreground">{desc}</p>
-              </div>
-              <div
-                className="w-8 h-8 rounded-lg border-2 border-border overflow-hidden shrink-0"
-                style={{ background: dflt }}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
+      
       {/* Theme Mode */}
       <div>
         <Label className="text-sm font-semibold">Display Mode</Label>

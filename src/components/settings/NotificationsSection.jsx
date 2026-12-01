@@ -38,7 +38,7 @@ export default function NotificationsSection({ settings, onSave }) {
   };
 
   const NotificationGroup = ({ title, description, items }) => (
-    <div className="border border-gray-200 rounded-2xl p-5 space-y-4">
+    <div className="border border-border rounded-2xl p-5 space-y-4">
       <div>
         <h3 className="font-heading font-bold text-base text-foreground">{title}</h3>
         <p className="text-xs text-muted-foreground mt-1">{description}</p>
@@ -46,7 +46,7 @@ export default function NotificationsSection({ settings, onSave }) {
       <div className="space-y-3">
         {items.map(({ key, label }) => (
           <div key={key} className="flex items-center justify-between">
-            <label className="text-sm font-semibold text-gray-700">{label}</label>
+            <label className="text-sm font-semibold text-foreground">{label}</label>
             <Switch
               checked={notifications[key]}
               onCheckedChange={() => handleToggle(key)}

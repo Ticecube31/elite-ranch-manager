@@ -64,7 +64,7 @@ export default function AppStoreSection({ settings, onSave }) {
           return (
             <div key={id} className="flex items-start gap-3">
               {done
-                ? <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                ? <CheckCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 : <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />}
               <div>
                 <p className={`text-sm font-semibold ${done ? 'text-foreground' : 'text-muted-foreground'}`}>{label}</p>
@@ -79,7 +79,7 @@ export default function AppStoreSection({ settings, onSave }) {
           </p>
           <div className="w-full bg-background rounded-full h-2 mt-1">
             <div
-              className="bg-emerald-500 h-2 rounded-full transition-all"
+              className="bg-primary h-2 rounded-full transition-all"
               style={{ width: `${(completedItems.length / checklist.length) * 100}%` }}
             />
           </div>

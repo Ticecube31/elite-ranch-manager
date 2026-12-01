@@ -71,9 +71,9 @@ export default function DataBackupSection({ settings, onSave }) {
       {/* Offline Mode */}
       <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
         <div className="flex items-center gap-2 mb-1">
-          {offlineEnabled ? <Wifi className="w-5 h-5 text-emerald-500" /> : <WifiOff className="w-5 h-5 text-muted-foreground" />}
+          {offlineEnabled ? <Wifi className="w-5 h-5 text-primary" /> : <WifiOff className="w-5 h-5 text-muted-foreground" />}
           <h3 className="font-heading font-bold text-base">Offline Mode</h3>
-          <span className={`ml-auto text-xs font-semibold px-2 py-1 rounded-full ${offlineEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-muted text-muted-foreground'}`}>
+          <span className={`ml-auto text-xs font-semibold px-2 py-1 rounded-full ${offlineEnabled ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
             {offlineEnabled ? 'On' : 'Off'}
           </span>
         </div>
@@ -85,7 +85,7 @@ export default function DataBackupSection({ settings, onSave }) {
           className="w-full h-12 font-semibold"
           onClick={() => onSave({ offline_mode_enabled: !offlineEnabled })}
         >
-          {offlineEnabled ? '🔴 Turn Off Offline Mode' : '🟢 Enable Offline Mode'}
+          {offlineEnabled ? 'Turn Off Offline Mode' : 'Enable Offline Mode'}
         </Button>
       </div>
 

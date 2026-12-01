@@ -50,21 +50,21 @@ export default function NumericInput({ value, onChange, placeholder, className, 
       {/* Numeric Keypad Modal */}
       {showKeypad && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-black/40" onClick={handleClose}>
-          <div className="w-full bg-white rounded-t-3xl shadow-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px)+60px)] space-y-3 max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+          <div className="w-full bg-card rounded-t-3xl shadow-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px)+60px)] space-y-3 max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             {/* Close button */}
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors"
+                className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             {/* Input display */}
-            <div className="text-center bg-gray-50 rounded-2xl p-4 border border-gray-200">
-              <p className="text-xs text-gray-500 font-semibold mb-1">Tag Number</p>
-              <p className="font-heading font-black text-3xl text-gray-800">{value || '—'}</p>
+            <div className="text-center bg-muted rounded-2xl p-4 border border-border">
+              <p className="text-xs text-muted-foreground font-semibold mb-1">Tag Number</p>
+              <p className="font-heading font-black text-3xl text-foreground">{value || '—'}</p>
             </div>
 
             {/* Keypad */}
@@ -82,7 +82,7 @@ export default function NumericInput({ value, onChange, placeholder, className, 
                 <button
                   type="button"
                   onClick={() => setShowQwerty(true)}
-                  className="w-full h-10 rounded-xl border-2 border-gray-300 text-gray-600 font-semibold text-sm hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                  className="w-full h-10 rounded-xl border-2 border-border text-muted-foreground font-semibold text-sm hover:bg-muted transition-colors flex items-center justify-center gap-2"
                 >
                   <Keyboard className="w-4 h-4" /> Use Keyboard
                 </button>
@@ -103,7 +103,7 @@ export default function NumericInput({ value, onChange, placeholder, className, 
                 <button
                   type="button"
                   onClick={() => setShowQwerty(false)}
-                  className="w-full h-10 rounded-xl border-2 border-gray-300 text-gray-600 font-semibold text-sm hover:bg-gray-50 transition-colors"
+                  className="w-full h-10 rounded-xl border-2 border-border text-muted-foreground font-semibold text-sm hover:bg-muted transition-colors"
                 >
                   Back to Numeric
                 </button>
