@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { format, subDays } from 'date-fns';
 import AnimalForm from '@/components/calving/AnimalForm';
 import { toast } from 'sonner';
-import { updateAnimal, motherOf, fetchEvents, fetchTagHistory, timelineFor } from '@/lib/herd';
+import { updateAnimal, motherOf, fetchEvents, fetchTagHistory, timelineFor, saveErrorMessage } from '@/lib/herd';
 import CalvingSeasonSpreadsheet from '@/components/herd/CalvingSeasonSpreadsheet';
 
 const PURPLE = '#6B2D5E';
@@ -132,7 +132,7 @@ export default function HerdManagement() {
     },
     onError: (err, vars, context) => {
       if (context?.previous) queryClient.setQueryData(['animals'], context.previous);
-      toast.error('Failed to update animal');
+      toast.error(saveErrorMessage(err, 'Failed to update animal'));
     },
   });
 

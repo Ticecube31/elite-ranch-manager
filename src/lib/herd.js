@@ -17,6 +17,64 @@ export const BREEDING_FEMALE_STAGES = ['Heifer', '1st Calf Heifer', 'Cow'];
 
 export const isCalf = (animal) => CALF_STAGES.includes(animal?.animal_type);
 
+/** Logged as a calf on this ranch: still a calf, or grown but linked to its mother. Keeps a retagged heifer in her birth season's count. */
+export const bornOnRanch = (animal) => isCalf(animal) || !!animal?.mother_id;
+
+// ── The one tag rule ────────────────────────────────────────────────────────
+
+const normalTag = (tag) => String(tag || '').trim().toLowerCase();
+const isActive = (animal) => !animal.is_archived && !['Sold', 'Died'].includes(animal.status);
+const describe = (animal) => animal.animal_type + ' #' + animal.tag_number;
+
+function herdError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+/** The message to show for a failed save: the herd rule that refused it, or the fallback. */
+export const saveErrorMessage = (error, fallback) => (error && error.code ? error.message : fallback);
+
+/**
+ * Returns why a tag cannot be used, or null when it can.
+ *  - Only one active adult holds a tag at a time.
+ *  - A calf carries its mother's tag until it is retagged, so a calf may share a tag
+ *    only with its mother and with her other calves.
+ * Sold and died animals do not hold their tag.
+ */
+export function tagConflict(animals, candidate) {
+  const tag = normalTag(candidate.tag_number);
+  if (!tag || !isActive(candidate)) return null;
+  const shown = String(candidate.tag_number).trim();
+  const candidateIsCalf = isCalf(candidate);
+  for (const other of animals) {
+    if (other.id === candidate.id || !isActive(other) || normalTag(other.tag_number) !== tag) continue;
+    const otherIsCalf = isCalf(other);
+    if (!candidateIsCalf && !otherIsCalf) {
+      return 'Tag #' + shown + ' is already on ' + describe(other) + '. Only one adult can hold a tag.';
+    }
+    if (candidateIsCalf && !otherIsCalf && candidate.mother_id !== other.id) {
+      return 'Tag #' + shown + ' belongs to ' + describe(other) + ", who is not this calf's mother. A calf can only share its mother's tag.";
+    }
+    if (!candidateIsCalf && otherIsCalf && other.mother_id !== candidate.id) {
+      return 'Tag #' + shown + ' is carried by a calf of another cow.';
+    }
+    if (candidateIsCalf && otherIsCalf && (!candidate.mother_id || candidate.mother_id !== other.mother_id)) {
+      return 'Tag #' + shown + ' is carried by a calf of another cow.';
+    }
+  }
+  return null;
+}
+
+// The layer refuses a save that breaks the rule, whichever screen it came from.
+async function assertTagAllowed(candidate) {
+  const tag = String(candidate.tag_number || '').trim();
+  if (!tag) return;
+  const holders = await base44.entities.Animals.filter({ tag_number: tag });
+  const message = tagConflict(holders, candidate);
+  if (message) throw herdError('TAG_CONFLICT', message);
+}
+
 // ── Family, by record id only ───────────────────────────────────────────────
 
 export const motherOf = (animals, animal) =>
@@ -189,8 +247,21 @@ export async function updateAnimal(id, data, { reason } = {}) {
     }
   }
 
+  if (before && ['tag_number', 'animal_type', 'status', 'mother_id'].some((field) => changed(before, changes, field))) {
+    await assertTagAllowed({ ...before, ...changes });
+  }
+
   const updated = await base44.entities.Animals.update(id, changes);
   if (before) await recordEvents(await describeChanges(before, changes, { reason, stageReason }));
+
+  // Her calves show her tag for reference; keep that copy current when she is retagged.
+  if (before && changed(before, changes, 'tag_number')) {
+    const calves = await base44.entities.Animals.filter({ mother_id: id });
+    await Promise.all(calves.map((calf) =>
+      base44.entities.Animals.update(calf.id, { mother_animal_number: changes.tag_number })
+    ));
+    if (calves.length) refresh(['animals']);
+  }
   if (stageReason) refresh(['animals']);
   return updated;
 }
@@ -215,6 +286,7 @@ async function promoteMotherAfterCalving(motherId) {
 
 /** Add an animal. A calf is recorded as born, and its mother's stage moves forward. */
 export async function createAnimal(data) {
+  await assertTagAllowed(data);
   const created = await base44.entities.Animals.create(data);
   const born = isCalf(data);
   await recordEvents([{
@@ -258,4 +330,40 @@ export async function recordPregCheck({ animal, result, date, seasonId, notes })
     calving_season_id: seasonId || undefined,
     notes: notes || undefined,
   }], { strict: true });
+}
+
+// ── Deleting ────────────────────────────────────────────────────────────────
+
+/**
+ * Remove an animal entered by mistake, together with its history.
+ * Refused when it has calves on record: mark it Sold or Died instead, which keeps the family link.
+ */
+export async function deleteAnimal(id) {
+  const calves = await base44.entities.Animals.filter({ mother_id: id });
+  if (calves.length) {
+    throw herdError('HAS_CALVES', 'This animal has ' + calves.length + (calves.length === 1 ? ' calf' : ' calves') +
+      ' on record. Mark it Sold or Died instead, so the family link is kept.');
+  }
+  const events = await fetchEvents(id);
+  await Promise.all(events.map((event) => base44.entities.AnimalEvents.delete(event.id)));
+  await base44.entities.Animals.delete(id);
+  refresh(['animal-events', 'tag-history', 'animals']);
+}
+
+/** Delete a sorting session and the sort rows it wrote to each animal's history. */
+export async function deleteSortingSession(id) {
+  const events = await base44.entities.AnimalEvents.filter({ session_id: id });
+  await Promise.all(events.map((event) => base44.entities.AnimalEvents.delete(event.id)));
+  await base44.entities.SortingSessions.delete(id);
+  refresh(['animal-events']);
+}
+
+/** Delete a calving season. Refused while animals born in it are still on record. */
+export async function deleteCalvingSeason(id) {
+  const members = await base44.entities.Animals.filter({ calving_season_id: id });
+  if (members.length) {
+    throw herdError('SEASON_IN_USE', members.length + (members.length === 1 ? ' animal was' : ' animals were') +
+      ' born in this season. Remove or move them before deleting it.');
+  }
+  await base44.entities.CalvingSeasons.delete(id);
 }

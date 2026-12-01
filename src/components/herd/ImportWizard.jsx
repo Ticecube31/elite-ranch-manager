@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Upload, X, ChevronRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { createAnimal } from '@/lib/herd';
+import { createAnimal, isCalf, tagConflict, BREEDING_FEMALE_STAGES } from '@/lib/herd';
 
 const PURPLE = '#6B2D5E';
 const PURPLE_DARK = '#4A1F40';
@@ -321,8 +321,9 @@ export default function ImportWizard({ onClose, onSuccess }) {
       const { mapping, rows, headers, animals, seasons } = data;
       let successCount = 0;
 
-      for (const row of rows) {
-        try {
+        // Build every row first, then add adults before calves so a calf can be linked to its mother
+        const records = [];
+        for (const row of rows) {
           const newRecord = {};
           headers.forEach((h, i) => {
             const fieldKey = mapping[i];
@@ -330,34 +331,55 @@ export default function ImportWizard({ onClose, onSuccess }) {
               newRecord[fieldKey] = row[h] || '';
             }
           });
-
           // Validate required fields
           if (!newRecord.tag_number || !newRecord.sex || !newRecord.animal_type) continue;
-
-          // Check for duplicate
-          if (animals.find(a => a.tag_number === newRecord.tag_number)) continue;
-
-          // Auto-derive birth year and season
-          if (newRecord.date_of_birth) {
-            const year = parseDate(newRecord.date_of_birth).getFullYear();
-            newRecord.birth_year = year;
-            const season = seasons.find(s => s.year === year);
-            if (season) newRecord.calving_season_id = season.id;
-          }
-
-          // Create animal
-          await createAnimal({
-            ...newRecord,
-            status: newRecord.status || 'Alive',
-            is_archived: false,
-          });
-          successCount++;
-        } catch (e) {
-          // Skip failed rows
+          records.push(newRecord);
         }
-      }
+        records.sort((a, b) => Number(isCalf(a)) - Number(isCalf(b)));
 
-      return successCount;
+        const known = [...animals];
+        for (const newRecord of records) {
+          try {
+            // Link the mother by record id; the file only has her tag
+            if (newRecord.mother_animal_number) {
+              const motherTag = String(newRecord.mother_animal_number).trim().toLowerCase();
+              const mother = known.find(a =>
+                BREEDING_FEMALE_STAGES.includes(a.animal_type) && !a.is_archived &&
+                String(a.tag_number).trim().toLowerCase() === motherTag
+              );
+              if (mother) newRecord.mother_id = mother.id;
+            }
+
+            // The one tag rule: a calf may share only its mother's tag
+            if (tagConflict(known, newRecord)) continue;
+
+            // Auto-derive birth year and season
+            if (newRecord.date_of_birth) {
+              const year = parseDate(newRecord.date_of_birth).getFullYear();
+              newRecord.birth_year = year;
+              const season = seasons.find(s => s.year === year);
+              if (season) newRecord.calving_season_id = season.id;
+            }
+
+            // Create animal
+            const created = await createAnimal({
+              ...newRecord,
+              status: newRecord.status || 'Alive',
+              is_archived: false,
+            });
+            known.push({ ...newRecord, id: created.id, status: newRecord.status || 'Alive', is_archived: false });
+            successCount++;
+          } catch (e) {
+            // Skip failed rows
+          }
+        }
+
+        const skipped = rows.length - successCount;
+        if (skipped > 0) {
+          toast.warning(skipped + (skipped === 1 ? ' row was' : ' rows were') + ' skipped: missing tag, sex or type, or a tag another animal already holds');
+        }
+
+        return successCount;
     },
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: ['animals'] });

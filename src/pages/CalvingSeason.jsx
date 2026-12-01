@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import QuickCalfForm from '@/components/calving/QuickCalfForm';
-import { createAnimal, updateAnimal } from '@/lib/herd';
+import { createAnimal, updateAnimal, bornOnRanch, saveErrorMessage } from '@/lib/herd';
 import AnimalForm from '@/components/calving/AnimalForm';
 import AllCalvesView from '@/components/calving/AllCalvesView';
 import CalvingSeasonReports from '@/components/calving/CalvingSeasonReports';
@@ -120,7 +120,7 @@ export default function CalvingSeason() {
     },
     onError: (err, data, context) => {
       if (context?.previous) queryClient.setQueryData(['animals'], context.previous);
-      toast.error('Failed to save calf');
+      toast.error(saveErrorMessage(err, 'Failed to save calf'));
     },
   });
 
@@ -142,7 +142,7 @@ export default function CalvingSeason() {
     },
     onError: (err, vars, context) => {
       if (context?.previous) queryClient.setQueryData(['animals'], context.previous);
-      toast.error('Failed to update animal');
+      toast.error(saveErrorMessage(err, 'Failed to update animal'));
     },
   });
 
@@ -175,7 +175,7 @@ export default function CalvingSeason() {
   const seasonAnimals = animals.filter(a =>
     selectedSeasonId === 'all' ? true : a.calving_season_id === selectedSeasonId
   );
-  const calves = seasonAnimals.filter(a => ['Calf - Heifer', 'Calf - Steer'].includes(a.animal_type));
+  const calves = seasonAnimals.filter(bornOnRanch);
   const maleCalves   = calves.filter(a => a.sex === 'Male').length;
   const femaleCalves = calves.filter(a => a.sex === 'Female').length;
 
@@ -183,7 +183,7 @@ export default function CalvingSeason() {
   const recentActivity = (() => {
     const seasonAnimalIds = new Set(seasonAnimals.map(a => a.id));
     // "Added" entries from animals themselves
-    const added = seasonAnimals.map(a => ({
+    const added = calves.map(a => ({
       animal: a,
       action: 'Added',
       summary: a.animal_type,

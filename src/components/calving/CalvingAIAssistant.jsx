@@ -1,3 +1,4 @@
+import { bornOnRanch } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Sparkles, Send, Loader2, Baby, TrendingUp } from 'lucide-react';
@@ -13,7 +14,7 @@ function buildContext(animals, seasons, pastures, selectedSeasonId) {
       ? a.calving_season_id === selectedSeasonId
       : true
   );
-  const calves = seasonAnimals.filter(a => ['Calf - Heifer', 'Calf - Steer'].includes(a.animal_type));
+  const calves = seasonAnimals.filter(bornOnRanch);
   const cows   = seasonAnimals.filter(a => ['Cow', '1st Calf Heifer', 'Heifer'].includes(a.animal_type));
 
   const males   = calves.filter(a => a.sex === 'Male').length;

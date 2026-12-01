@@ -1,3 +1,4 @@
+import { deleteCalvingSeason, saveErrorMessage } from '@/lib/herd';
 import React, { useState, useMemo, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -140,7 +141,7 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.CalvingSeasons.delete(id),
+    mutationFn: (id) => deleteCalvingSeason(id),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['calving-seasons'] }); toast.success('Season deleted'); },
   });
 
@@ -150,9 +151,13 @@ export default function CalvingSeasonSpreadsheet({ onBack }) {
   };
 
   const handleDelete = async () => {
-    await deleteMutation.mutateAsync(deleteTarget.id);
+    try {
+      await deleteMutation.mutateAsync(deleteTarget.id);
+      setSelected(prev => { const n = new Set(prev); n.delete(deleteTarget.id); return n; });
+    } catch (error) {
+      toast.error(saveErrorMessage(error, 'Failed to delete season'));
+    }
     setDeleteTarget(null);
-    setSelected(prev => { const n = new Set(prev); n.delete(deleteTarget.id); return n; });
   };
 
   const toggleSelect = (id) => setSelected(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });

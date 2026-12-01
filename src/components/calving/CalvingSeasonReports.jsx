@@ -1,3 +1,4 @@
+import { bornOnRanch } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
@@ -19,7 +20,7 @@ export default function CalvingSeasonReports({ animals = [], seasons = [], pastu
   // Get all calves in season
   const calfList = useMemo(() => {
     return animals.filter(a => 
-      ['Calf - Heifer', 'Calf - Steer'].includes(a.animal_type) &&
+      bornOnRanch(a) &&
       a.calving_season_id === pickedSeasonId
     );
   }, [animals, pickedSeasonId]);

@@ -102,7 +102,7 @@ function AddressSearch() {
         setQuery('');
         setOpen(false);
       } else {
-        alert('Location not found');
+        toast.error('Location not found');
       }
     } finally {
       setSearching(false);

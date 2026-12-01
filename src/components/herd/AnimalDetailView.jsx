@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import AnimalForm from '@/components/calving/AnimalForm';
 import FamilyTree from '@/components/herd/FamilyTree';
-import { updateAnimal, motherOf, calvesOf, fetchEvents, fetchTagHistory, timelineFor } from '@/lib/herd';
+import { updateAnimal, motherOf, calvesOf, fetchEvents, fetchTagHistory, timelineFor, saveErrorMessage } from '@/lib/herd';
 import { logAudit } from '@/lib/auditLogger';
 
 const PURPLE = '#6B2D5E';
@@ -200,7 +200,7 @@ export default function AnimalDetailView({ animalId, onNavigateToAnimal }) {
       } else if (error?.message?.includes('Permission')) {
         toast.error('You do not have permission to update this animal');
       } else {
-        toast.error('Failed to update animal');
+        toast.error(saveErrorMessage(error, 'Failed to update animal'));
       }
     },
   });

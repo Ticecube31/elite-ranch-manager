@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { createAnimal, updateAnimal, BREEDING_FEMALE_STAGES } from '@/lib/herd';
+import { createAnimal, updateAnimal, BREEDING_FEMALE_STAGES, tagConflict, saveErrorMessage, deleteAnimal } from '@/lib/herd';
 
 const PURPLE = '#6B2D5E';
 const PURPLE_DARK = '#4A1F40';
@@ -239,8 +239,8 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
     if (!form.tag_number.trim()) { toast.error('Tag number required'); return; }
     if (!form.sex) { toast.error('Sex required'); return; }
     if (!form.animal_type) { toast.error('Animal type required'); return; }
-    const dup = existingAnimals.find(a => a.tag_number === form.tag_number.trim());
-    if (dup) { toast.error(`Tag #${form.tag_number} already exists`); return; }
+    const tagProblem = tagConflict(existingAnimals, { ...form, tag_number: form.tag_number.trim() });
+    if (tagProblem) { toast.error(tagProblem); return; }
     setSaving(true);
     const parsedBirthYear = Number(form.birth_year);
     const birthYear = Number.isNaN(parsedBirthYear) || parsedBirthYear <= 0
@@ -482,7 +482,7 @@ export default function MasterSpreadsheet({ onBack }) {
     },
   });
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Animals.delete(id),
+    mutationFn: (id) => deleteAnimal(id),
     onSuccess: (data, id) => {
       queryClient.setQueryData(['animals'], (oldAnimals) => oldAnimals.filter(animal => animal.id !== id));
       queryClient.invalidateQueries({ queryKey: ['animals'] });
@@ -523,6 +523,10 @@ export default function MasterSpreadsheet({ onBack }) {
     if (field === 'animal_type' && SEX_FOR_TYPE[newValue]) {
       data.sex = SEX_FOR_TYPE[newValue];
     }
+    if (field === 'tag_number' || field === 'animal_type') {
+      const tagProblem = tagConflict(animals, { ...animal, ...data });
+      if (tagProblem) { toast.error(tagProblem); return; }
+    }
     try {
       await updateMutation.mutateAsync({ id: animal.id, data });
     } catch (error) {
@@ -531,7 +535,7 @@ export default function MasterSpreadsheet({ onBack }) {
       } else if (error?.message?.includes('Permission')) {
         toast.error('You do not have permission to update this animal');
       } else {
-        toast.error('Failed to update animal');
+        toast.error(saveErrorMessage(error, 'Failed to update animal'));
       }
       queryClient.invalidateQueries({ queryKey: ['animals'] });
     }
@@ -547,7 +551,7 @@ export default function MasterSpreadsheet({ onBack }) {
         toast.error('Animal not found — it may have already been deleted');
         setDeleteTarget(null);
       } else {
-        toast.error('Failed to delete animal');
+        toast.error(saveErrorMessage(error, 'Failed to delete animal'));
       }
       queryClient.invalidateQueries({ queryKey: ['animals'] });
     }

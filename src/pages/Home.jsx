@@ -1,3 +1,4 @@
+import { bornOnRanch } from '@/lib/herd';
 import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useEffect, useState } from 'react';
 import { Baby, ArrowLeftRight, Beef, Settings, TreePine, HeartPulse, Rows3 } from 'lucide-react';
@@ -44,7 +45,7 @@ export default function Home() {
   const statsValues = {
     totalAnimals:   animals.filter(a => (a.status ?? 'Alive') === 'Alive' && !a.is_archived).length,
     calvesThisYear: animals.filter(a =>
-      a.animal_type?.startsWith('Calf') &&
+      bornOnRanch(a) &&
       (a.birth_year ?? (a.date_of_birth ? parseDate(a.date_of_birth).getFullYear() : null)) === currentYear
     ).length,
     activeSessions: sessions.filter(s =>

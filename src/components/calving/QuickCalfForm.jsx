@@ -1,4 +1,4 @@
-import { createAnimal } from '@/lib/herd';
+import { createAnimal, tagConflict, saveErrorMessage } from '@/lib/herd';
 import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -58,42 +58,22 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
     }
   }, [dateOfBirth, seasons]);
 
-  const duplicates = animals.filter(
-    a => a.tag_number === tagNumber && a.id !== undefined && !['Cow', '1st Calf Heifer', 'Heifer', 'Bull'].includes(a.animal_type)
-  );
-  const isDuplicate = duplicates.length > 0 && !twin;
+  // The one tag rule: a calf may share only its mother's tag (lib/herd.js)
+  const tagProblem = tagNumber.trim() && sex
+    ? tagConflict(animals, { tag_number: tagNumber, animal_type: sex === 'Male' ? 'Calf - Steer' : 'Calf - Heifer', mother_id: motherId })
+    : null;
+  const isDuplicate = !!tagProblem;
 
   const handleAddCow = async () => {
     if (!newCowForm.tag_number.trim()) { toast.error('Tag number required'); return; }
     if (!newCowForm.animal_type) { toast.error('Animal type required'); return; }
 
+    const cowTagProblem = tagConflict(animals, { tag_number: newCowForm.tag_number, animal_type: newCowForm.animal_type });
+    if (cowTagProblem) { toast.error(cowTagProblem); return; }
+
     setCreatingCow(true);
     const birthYear = newCowForm.birth_year ? Number(newCowForm.birth_year) : undefined;
-    const normalizedTag = newCowForm.tag_number.trim().toLowerCase();
-    const animalsWithSameTag = animals.filter(
-      a => a.tag_number?.trim().toLowerCase() === normalizedTag
-    );
 
-    if (animalsWithSameTag.length > 0 && !birthYear) {
-      toast.error('Birth year is required when reusing an existing tag number');
-      setCreatingCow(false);
-      return;
-    }
-
-    const animalsWithSameBirthYear = animalsWithSameTag.filter((a) => {
-      const existingBirthYear = a.birth_year || (a.date_of_birth ? parseDate(a.date_of_birth).getFullYear() : undefined);
-      return existingBirthYear && birthYear && existingBirthYear === birthYear;
-    });
-
-    if (animalsWithSameBirthYear.length > 0) {
-      const shouldContinue = window.confirm(
-        `Tag #${newCowForm.tag_number} already exists for birth year ${birthYear}. Do you want to add another animal with this same tag and birth year?`
-      );
-      if (!shouldContinue) {
-        setCreatingCow(false);
-        return;
-      }
-    }
     
     try {
       const created = await createAnimal({
@@ -117,7 +97,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
       setMotherId(created.id);
       suggestCalfTagFromMother(newCowForm.tag_number.trim());
     } catch (err) {
-      toast.error('Failed to create cow');
+      toast.error(saveErrorMessage(err, 'Failed to create cow'));
     }
     setCreatingCow(false);
   };
@@ -163,6 +143,11 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
 
     if (motherInSameSeasonYear) {
       toast.error('Selected mother is from the same calving season year as this calf');
+      return;
+    }
+
+    if (tagProblem) {
+      toast.error(tagProblem);
       return;
     }
 
@@ -295,7 +280,7 @@ export default function QuickCalfForm({ animals = [], seasons = [], pastures = [
         />
         {isDuplicate && (
           <p className="text-xs text-orange-600 mt-1 font-semibold">
-            ⚠️ Tag #{tagNumber} already exists — mark as Twin if this is a twin calf
+              {tagProblem}
           </p>
         )}
         {motherId && tagNumber && validMothers.find(m => m.id === motherId)?.tag_number === tagNumber && (

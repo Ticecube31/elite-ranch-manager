@@ -1,3 +1,4 @@
+import { tagConflict } from '@/lib/herd';
 import { parseDate, todayLocal } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -142,29 +143,6 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
     const ruleError = validateSexType(form.sex, form.animal_type);
     if (ruleError) { toast.error(ruleError); return; }
 
-    const normalizedTag = form.tag_number.trim().toLowerCase();
-    const animalsWithSameTag = existingAnimals.filter(
-      a => a.tag_number?.trim().toLowerCase() === normalizedTag && a.id !== animal?.id
-    );
-
-    if (animalsWithSameTag.length > 0) {
-      const formBirthYear = form.date_of_birth ? parseDate(form.date_of_birth).getFullYear() : undefined;
-      const animalsWithSameBirthYear = animalsWithSameTag.filter((a) => {
-        const existingBirthYear = a.birth_year || (a.date_of_birth ? parseDate(a.date_of_birth).getFullYear() : undefined);
-        return existingBirthYear && formBirthYear && existingBirthYear === formBirthYear;
-      });
-
-      if (animalsWithSameBirthYear.length > 0) {
-        const shouldContinue = window.confirm(
-          `Tag #${form.tag_number} already exists for birth year ${formBirthYear}. Do you want to add another animal with this same tag and birth year?`
-        );
-        if (!shouldContinue) return;
-      } else if (!formBirthYear) {
-        toast.error('Birth year is required when reusing an existing tag number');
-        return;
-      }
-    }
-
     // Mother required for Calf types
     const isCalfType = ['Calf - Steer', 'Calf - Heifer'].includes(form.animal_type);
     if (isCalfType && !form.mother_id?.trim()) {
@@ -187,6 +165,10 @@ export default function AnimalForm({ animal, onSave, onCancel, existingAnimals =
       }
       form.mother_id = mother.id;
     }
+
+    // The one tag rule (lib/herd.js), checked once the mother is known
+    const tagProblem = tagConflict(existingAnimals, { ...form, id: animal?.id });
+    if (tagProblem) { toast.error(tagProblem); return; }
 
     setSaving(true);
     await onSave({

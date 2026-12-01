@@ -1,3 +1,4 @@
+import { deleteSortingSession } from '@/lib/herd';
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -168,7 +169,7 @@ export default function CalfSortingDashboard() {
   };
 
   const deleteSessionMutation = useMutation({
-    mutationFn: (id) => base44.entities.SortingSessions.delete(id),
+    mutationFn: (id) => deleteSortingSession(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sorting-sessions'] });
       toast.success('Session deleted');

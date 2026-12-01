@@ -1,3 +1,4 @@
+import { bornOnRanch } from '@/lib/herd';
 import { parseDate } from '@/lib/utils';
 import React, { useState, useMemo, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
@@ -104,7 +105,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
 
   // Pastures that have calves (+ Unknown bucket)
   const pastureOptions = useMemo(() => {
-    const calfList = calves.filter(a => ['Calf - Heifer', 'Calf - Steer'].includes(a.animal_type));
+    const calfList = calves.filter(bornOnRanch);
     const ids = new Set(calfList.map(a => a.pasture_id).filter(Boolean));
     const list = pastures.filter(p => ids.has(p.id));
     const hasUnknown = calfList.some(a => !a.pasture_id);
@@ -112,7 +113,7 @@ export default function AllCalvesView({ calves = [], pastures = [], seasons = []
   }, [calves, pastures]);
 
   const filtered = useMemo(() => {
-    let list = calves.filter(a => ['Calf - Heifer', 'Calf - Steer'].includes(a.animal_type));
+    let list = calves.filter(bornOnRanch);
 
     // Search
     if (search.trim()) {
