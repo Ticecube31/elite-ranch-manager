@@ -1,16 +1,19 @@
 import { parseDate } from '@/lib/utils';
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
+import { toast } from 'sonner';
 import PastureCard from '@/components/pastures/PastureCard';
 import PastureMap from '@/components/pastures/PastureMap';
 import MoveCowsSheet from '@/components/pastures/MoveCowsSheet';
+import PastureEditSheet from '@/components/pastures/PastureEditSheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const TABS = ['Map', 'Overview'];
 const TODAY = new Date();
+const NEW_PASTURE = { status: 'Active' };
 
 function getDaysValue(pasture, isActive) {
   if (isActive) {
@@ -30,8 +33,10 @@ function getDaysValue(pasture, isActive) {
 }
 
 export default function PastureManagement() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('Overview');
   const [showMoveCows, setShowMoveCows] = useState(false);
+  const [showAdd, setShowAdd] = useState(false);
   const [sortOrder, setSortOrder] = useState('status');
 
   const { data: pastures = [] } = useQuery({
@@ -39,6 +44,26 @@ export default function PastureManagement() {
     queryFn: () => base44.entities.Pastures.list('pasture_name'),
     initialData: [],
   });
+
+  const handleAddPasture = async (form) => {
+    const name = form.pasture_name.trim();
+    if (pastures.some(p => p.pasture_name?.trim().toLowerCase() === name.toLowerCase())) {
+      toast.error(`Pasture "${name}" already exists`);
+      return;
+    }
+    const data = { pasture_name: name, status: form.status || 'Active', current_herd_count: 0 };
+    if (form.acreage !== '' && form.acreage != null) data.acreage = form.acreage;
+    if (form.max_capacity !== '' && form.max_capacity != null) data.max_capacity = form.max_capacity;
+    if (form.notes?.trim()) data.notes = form.notes.trim();
+    try {
+      await base44.entities.Pastures.create(data);
+      queryClient.invalidateQueries({ queryKey: ['pastures'] });
+      toast.success(`Pasture "${name}" added`);
+      setShowAdd(false);
+    } catch {
+      toast.error('Pasture not saved');
+    }
+  };
 
   const enriched = pastures.map(p => {
     const isActive = (p.current_herd_count ?? 0) > 0;
@@ -61,21 +86,19 @@ export default function PastureManagement() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
+    <div className="min-h-screen flex flex-col bg-background">
 
-      {/* ── Tabs ─────────────────────────────────────────── */}
+      {/* ── Tabs ─────────────────────────────────────────────── */}
       <div className="px-4 pt-5 pb-3">
-        <div className="flex gap-1 p-1 rounded-2xl" style={{ background: 'rgba(255,255,255,0.5)' }}>
+        <div className="flex gap-1 p-1 rounded-2xl bg-muted">
           {TABS.map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className="flex-1 h-9 rounded-xl font-heading font-bold text-sm transition-all active:scale-95"
-              style={{
-                background: activeTab === tab ? 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))' : 'transparent',
-                color: activeTab === tab ? '#fff' : 'rgba(0,0,0,0.6)',
-                boxShadow: activeTab === tab ? '0 2px 12px rgba(21,101,192,0.5)' : 'none',
-              }}
+              className={`flex-1 h-9 rounded-xl font-heading font-bold text-sm transition-all active:scale-95 ${
+                activeTab === tab ? 'text-white shadow-md' : 'text-muted-foreground'
+              }`}
+              style={activeTab === tab ? { background: 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))' } : undefined}
             >
               {tab}
             </button>
@@ -83,15 +106,15 @@ export default function PastureManagement() {
         </div>
       </div>
 
-      {/* ── Tab Content ──────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-4 pb-[calc(8rem+env(safe-area-inset-bottom,0px))]">
+      {/* ── Tab Content ────────────────────────────────────────── */}
+      <div className="flex-1 px-4 pb-28">
 
         {activeTab === 'Overview' && (
           <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="font-heading font-black text-[hsl(var(--foreground))] text-2xl tracking-wide uppercase">Pasture Overview</h2>
+            <div className="flex items-center justify-between mb-2 gap-3">
+              <h2 className="font-heading font-black text-foreground text-2xl tracking-wide uppercase">Pasture Overview</h2>
               <Select value={sortOrder} onValueChange={setSortOrder}>
-                <SelectTrigger className="h-8 w-36 text-xs font-bold border-0 rounded-xl" style={{ background: 'rgba(255,255,255,0.7)', color: 'hsl(var(--foreground))' }}>
+                <SelectTrigger className="h-8 w-36 shrink-0 text-xs font-bold rounded-xl bg-card border border-border text-foreground">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -108,8 +131,8 @@ export default function PastureManagement() {
             {sorted.length === 0 && (
               <div className="text-center py-16">
                 <p className="text-2xl mb-2">🌾</p>
-                <p className="font-heading font-bold text-lg text-[hsl(var(--foreground))]">No pastures yet</p>
-                <p className="text-sm mt-1" style={{ color: 'rgba(0,0,0,0.5)' }}>Tap + to add your first pasture</p>
+                <p className="font-heading font-bold text-lg text-foreground">No pastures yet</p>
+                <p className="text-sm mt-1 text-muted-foreground">Tap + to add your first pasture</p>
               </div>
             )}
             {sorted.map(p => (
@@ -130,21 +153,25 @@ export default function PastureManagement() {
         )}
       </div>
 
-      {/* ── Bottom Action Buttons (Overview only) ────────────────────────── */}
+      {/* ── Bottom Action Buttons (Overview only, just above the tab bar) ─── */}
       {activeTab === 'Overview' && (
-        <div className="fixed bottom-0 left-0 right-0 px-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-3" style={{ background: 'linear-gradient(to top, rgba(212,232,247,1) 70%, transparent)' }}>
-          <div className="flex gap-3">
+        <div
+          className="fixed left-0 right-0 bottom-[var(--tabbar-h)] z-30 px-4 pt-3 pb-3"
+          style={{ background: 'linear-gradient(to top, hsl(var(--background)) 70%, transparent)' }}
+        >
+          <div className="flex gap-3 max-w-2xl mx-auto">
             <button
               className="flex-1 h-14 rounded-2xl flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform font-heading font-bold text-white text-base"
-              style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-deep)))', boxShadow: '0 4px 20px rgba(192,89,42,0.6)' }}
+              style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-deep)))' }}
               onClick={() => setShowMoveCows(true)}
             >
               ⇄ Move Cows
             </button>
             <button
+              aria-label="Add pasture"
               className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg active:scale-[0.98] transition-transform"
-              style={{ background: 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))', boxShadow: '0 4px 20px rgba(21,101,192,0.5)' }}
-              onClick={() => {/* Add pasture — phase 3.2 */}}
+              style={{ background: 'linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)))' }}
+              onClick={() => setShowAdd(true)}
             >
               <Plus className="w-7 h-7 text-white stroke-[2.5px]" />
             </button>
@@ -153,6 +180,7 @@ export default function PastureManagement() {
       )}
 
       <MoveCowsSheet open={showMoveCows} onOpenChange={setShowMoveCows} pastures={pastures} />
+      <PastureEditSheet open={showAdd} onOpenChange={setShowAdd} pasture={NEW_PASTURE} onSave={handleAddPasture} />
 
     </div>
   );

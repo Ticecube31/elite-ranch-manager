@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { LogOut, Trash2, Palette, Users, Smartphone, Database, ClipboardList, Info, Bell } from 'lucide-react';
+import { LogOut, Trash2, Palette, Users, Smartphone, Database, ClipboardList, Bell } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -33,7 +33,13 @@ export default function Settings() {
   const { data: settingsList = [] } = useQuery({
     queryKey: ['ranch-settings'],
     queryFn: () => base44.entities.RanchSettings.list(),
-    initialData: [],
+  });
+
+  // Sign Out and Delete Account only apply to someone who is signed in.
+  const { data: user } = useQuery({
+    queryKey: ['signed-in-user'],
+    queryFn: () => base44.auth.me().catch(() => null),
+    staleTime: 5 * 60 * 1000,
   });
 
   const settings = settingsList[0] || {};
@@ -49,20 +55,29 @@ export default function Settings() {
       queryClient.invalidateQueries({ queryKey: ['ranch-settings'] });
       toast.success('Settings saved!');
     },
+    onError: () => {
+      toast.error('Settings not saved');
+    },
   });
 
   const handleLogoUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setUploading(true);
-    const { file_url } = await base44.integrations.Core.UploadFile({ file });
-    await saveMutation.mutateAsync({ ...settings, logo_url: file_url });
-    setUploading(false);
-    toast.success('Logo uploaded!');
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      await saveMutation.mutateAsync({ logo_url: file_url });
+      toast.success('Logo uploaded!');
+    } catch {
+      toast.error(navigator.onLine === false ? 'Uploading a logo needs a connection' : 'Logo upload failed');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSave = (data) => {
-    saveMutation.mutate({ ...settings, ...data });
+    saveMutation.mutate(data);
   };
 
   const handleDeleteAccount = async () => {
@@ -88,18 +103,19 @@ export default function Settings() {
         <p className="text-sm text-muted-foreground mt-1">Ranch branding, users, App Store, and data management</p>
       </div>
 
-      {/* Tab Bar */}
-      <div className="sticky top-[var(--app-header-h)] z-30 bg-background/95 backdrop-blur border-b border-border px-4">
-        <div className="flex gap-1 overflow-x-auto no-scrollbar py-2">
+      {/* Tab Bar: two rows of three on a phone, one row on wider screens */}
+      <div className="sm:sticky sm:top-[var(--app-header-h)] z-30 bg-background/95 backdrop-blur border-b border-border px-4">
+        <div className="grid grid-cols-3 gap-1.5 py-2 sm:flex sm:gap-1 sm:overflow-x-auto no-scrollbar">
           {TABS.map(({ id, icon: Icon, label }) => (
             <button
               key={id}
               onClick={() => setActiveTab(id)}
+              aria-current={activeTab === id ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all shrink-0',
+                'flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all sm:shrink-0',
                 activeTab === id
                   ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  : 'text-muted-foreground bg-muted/60 sm:bg-transparent hover:bg-muted hover:text-foreground'
               )}
             >
               <Icon className="w-4 h-4" />
@@ -110,43 +126,49 @@ export default function Settings() {
       </div>
 
       {/* Tab Content */}
-       <div className="px-4 py-6 space-y-4">
-         {activeTab === 'notifications' && (
-           <NotificationsSection settings={settings} onSave={handleSave} />
-         )}
-         {activeTab === 'branding' && (
-           <BrandingSection
-             settings={settings}
-             onSave={handleSave}
-             uploading={uploading}
-             onLogoUpload={handleLogoUpload}
-           />
-         )}
-         {activeTab === 'users' && <UserManagementSection />}
-         {activeTab === 'appstore' && (
-           <AppStoreSection settings={settings} onSave={handleSave} />
-         )}
-         {activeTab === 'data' && (
-           <DataBackupSection settings={settings} onSave={handleSave} />
-         )}
-         {activeTab === 'audit' && <AuditLogSection />}
+      <div className="px-4 py-6 space-y-4">
+        {activeTab === 'notifications' && (
+          <NotificationsSection settings={settings} onSave={handleSave} />
+        )}
+        {activeTab === 'branding' && (
+          <BrandingSection
+            // Remount once the saved settings arrive, so the form starts from the saved ranch name
+            key={settings.id || 'unsaved'}
+            settings={settings}
+            onSave={handleSave}
+            uploading={uploading}
+            onLogoUpload={handleLogoUpload}
+          />
+        )}
+        {activeTab === 'users' && <UserManagementSection />}
+        {activeTab === 'appstore' && (
+          <AppStoreSection settings={settings} onSave={handleSave} />
+        )}
+        {activeTab === 'data' && (
+          <DataBackupSection settings={settings} onSave={handleSave} />
+        )}
+        {activeTab === 'audit' && <AuditLogSection />}
 
-        {/* Account Actions — always visible */}
+        {/* Account Actions — only when signed in */}
         <div className="pt-4 border-t border-border space-y-3">
-          <Button
-            variant="destructive"
-            onClick={() => base44.auth.logout('/')}
-            className="w-full h-14 text-base font-bold"
-          >
-            <LogOut className="w-5 h-5 mr-2" /> Sign Out
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={() => setShowDeleteDialog(true)}
-            className="w-full h-12 text-sm font-bold bg-red-700 hover:bg-red-800"
-          >
-            <Trash2 className="w-4 h-4 mr-2" /> Delete Account
-          </Button>
+          {user && (
+            <>
+              <Button
+                variant="destructive"
+                onClick={() => base44.auth.logout('/')}
+                className="w-full h-14 text-base font-bold"
+              >
+                <LogOut className="w-5 h-5 mr-2" /> Sign Out
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => setShowDeleteDialog(true)}
+                className="w-full h-12 text-sm font-bold bg-red-700 hover:bg-red-800"
+              >
+                <Trash2 className="w-4 h-4 mr-2" /> Delete Account
+              </Button>
+            </>
+          )}
           <p className="text-center text-xs text-muted-foreground">
             Elite Ranch Manager · v0.4.0 · Built on Base44
           </p>

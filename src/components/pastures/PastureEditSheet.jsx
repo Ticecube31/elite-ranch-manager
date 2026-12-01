@@ -7,10 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+/** Edits a pasture; given a pasture with no id, adds a new one. */
 export default function PastureEditSheet({ open, onOpenChange, pasture, onSave, onDelete }) {
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const isNew = !pasture?.id;
 
   useEffect(() => {
     if (pasture) setForm({
@@ -27,22 +29,28 @@ export default function PastureEditSheet({ open, onOpenChange, pasture, onSave, 
   const handleSave = async () => {
     if (!form.pasture_name?.trim()) return;
     setSaving(true);
-    await onSave(form);
-    setSaving(false);
+    try {
+      await onSave(form);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async () => {
     if (!window.confirm(`Delete "${form.pasture_name}"? This cannot be undone.`)) return;
     setDeleting(true);
-    await onDelete();
-    setDeleting(false);
+    try {
+      await onDelete();
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="h-[85vh] rounded-t-3xl overflow-y-auto pb-10">
         <SheetHeader className="mb-5">
-          <SheetTitle className="font-heading text-xl">Edit Pasture</SheetTitle>
+          <SheetTitle className="font-heading text-xl">{isNew ? 'New Pasture' : 'Edit Pasture'}</SheetTitle>
         </SheetHeader>
         <div className="space-y-4 px-1">
           <div>
@@ -52,11 +60,11 @@ export default function PastureEditSheet({ open, onOpenChange, pasture, onSave, 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-sm font-semibold">Acreage</Label>
-              <Input type="number" value={form.acreage || ''} onChange={e => set('acreage', parseFloat(e.target.value) || '')} className="h-12 mt-1" placeholder="acres" />
+              <Input type="number" inputMode="decimal" value={form.acreage || ''} onChange={e => set('acreage', parseFloat(e.target.value) || '')} className="h-12 mt-1" placeholder="acres" />
             </div>
             <div>
               <Label className="text-sm font-semibold">Max Capacity</Label>
-              <Input type="number" value={form.max_capacity || ''} onChange={e => set('max_capacity', parseInt(e.target.value) || '')} className="h-12 mt-1" placeholder="head" />
+              <Input type="number" inputMode="numeric" value={form.max_capacity || ''} onChange={e => set('max_capacity', parseInt(e.target.value) || '')} className="h-12 mt-1" placeholder="head" />
             </div>
           </div>
           <div>
@@ -75,13 +83,14 @@ export default function PastureEditSheet({ open, onOpenChange, pasture, onSave, 
           </div>
           <div className="flex gap-3">
             <Button onClick={handleSave} disabled={saving || !form.pasture_name?.trim()} className="flex-1 h-14 text-base font-bold">
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? 'Saving...' : isNew ? 'Add Pasture' : 'Save Changes'}
             </Button>
-            {onDelete && (
-              <Button 
-                onClick={handleDelete} 
-                disabled={deleting || !pasture?.id} 
+            {onDelete && !isNew && (
+              <Button
+                onClick={handleDelete}
+                disabled={deleting}
                 variant="destructive"
+                aria-label="Delete pasture"
                 className="h-14 px-4 flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
