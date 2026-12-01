@@ -211,10 +211,11 @@ async function appFile(request) {
 
 const fontRequest = (url) => fetch(url, { mode: 'cors', credentials: 'omit' });
 
-/** The Google Fonts the stylesheet imports (Latin letters only), so text looks the same offline. */
+/** The Google Fonts the stylesheet imports (Latin letters only), so text looks the same offline.
+ *  The address holds semicolons (wght@400;500;...), so it ends only at a quote, bracket or space. */
 async function saveFonts(css) {
   const cache = await caches.open(FONT_CACHE);
-  const imports = [...css.matchAll(/@import\s*(?:url\()?\s*["']?(https:\/\/fonts\.googleapis\.com\/[^"')\s;]+)/g)].map((match) => match[1]);
+  const imports = [...css.matchAll(/@import\s*(?:url\()?\s*["']?(https:\/\/fonts\.googleapis\.com\/[^"')\s]+)/g)].map((match) => match[1]);
   for (const url of imports) {
     try {
       let sheet = await cache.match(url);
@@ -249,5 +250,8 @@ async function font(event) {
     event.waitUntil(fresh.catch(() => {}));
     return saved;
   }
-  return fresh;
+  // Nothing saved and no signal: an empty stylesheet (the phone's own fonts are used) or a plain miss.
+  return fresh.catch(() => (url.includes('fonts.googleapis.com')
+    ? new Response('', { headers: { 'content-type': 'text/css' } })
+    : Response.error()));
 }
