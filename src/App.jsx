@@ -51,6 +51,9 @@ import HerdFamilyTree from '@/pages/HerdFamilyTree';
 import CalvingSeasonSpreadsheet from '@/components/herd/CalvingSeasonSpreadsheet';
 import SortedAnimalsTable from '@/pages/SortedAnimalsTable';
 
+// Toasts appear just under the header (which already clears the iPhone status bar).
+const TOAST_OFFSET = { top: 'calc(var(--app-header-h) + 8px)' };
+
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
@@ -110,7 +113,7 @@ function App() {
           </ThemeProvider>
         </Router>
         <Toaster />
-        <SonnerToaster position="top-center" offset={64} richColors closeButton />
+        <SonnerToaster position="top-center" offset={TOAST_OFFSET} mobileOffset={TOAST_OFFSET} richColors closeButton />
       </QueryClientProvider>
     </AuthProvider>
   )
