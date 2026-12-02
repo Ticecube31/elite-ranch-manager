@@ -197,3 +197,18 @@ main .fixed.inset-0.z-50.items-end {
   padding: 0 !important;
 }
 .pasture-label-tooltip::before { display: none !important; }
+
+/* Screen change: a short fade so the switch reads as movement without holding up the tap.
+   Opacity only: a transform here would shift the screen's fixed bars while it plays. Fill mode
+   backwards, not both: a finished animation left in effect would keep the page in its own layer,
+   and the pop-ups inside it would then fall under the header and tab bar. */
+.route-enter {
+  animation: route-enter 140ms ease-out backwards;
+}
+@keyframes route-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-enter { animation: none; }
+}
