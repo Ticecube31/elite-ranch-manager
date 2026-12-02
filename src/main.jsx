@@ -19,6 +19,9 @@ setChangeHandler(() => {
 
 registerServiceWorker();
 
+// Temporary (performance work): removed in the next build.
+window.__ranchSource = () => import('@/lib/__srcdump.js');
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <App />
 )
