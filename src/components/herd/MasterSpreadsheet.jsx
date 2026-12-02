@@ -1,13 +1,12 @@
 import { EmptyGlyph, SectionIcon } from '@/components/shared/Icons';
 import { parseDate } from '@/lib/utils';
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useDeferredValue, memo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft, Plus, Download, Upload, Search, X, ChevronUp, ChevronDown,
   Trash2, CheckSquare, Square, Camera, AlertTriangle, ExternalLink, Save, GripHorizontal
 } from 'lucide-react';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import AnimalDetailView from '@/components/herd/AnimalDetailView';
 import ImportWizard from '@/components/herd/ImportWizard';
 import ChildrenCell from '@/components/herd/ChildrenCell';
@@ -27,6 +26,31 @@ const PURPLE_LIGHT = 'hsl(var(--primary-soft))';
 const ANIMAL_TYPES = ['Cow', '1st Calf Heifer', 'Heifer', 'Calf - Heifer', 'Bull', 'Calf - Steer'];
 const STATUSES = ['Alive', 'Sold', 'Died', 'Missing'];
 const MIN_BIRTH_YEAR = 1900;
+const NO_CALVES = [];
+
+const DEFAULT_WIDTHS = {
+  tag_number: 100, sex: 70, animal_type: 140, mother_animal_number: 120,
+  date_of_birth: 130, birth_year: 100, status: 100, pasture_id: 150, born_pasture_id: 150,
+  twin: 70, children: 180, notes: 250, photo_url: 44, is_archived: 100, created_date: 110,
+};
+
+const COLS = [
+  { key: 'tag_number', label: 'Tag #' },
+  { key: 'sex', label: 'Sex' },
+  { key: 'animal_type', label: 'Type' },
+  { key: 'mother_animal_number', label: 'Mother #' },
+  { key: 'date_of_birth', label: 'Date Tagged' },
+  { key: 'birth_year', label: 'Birth Year' },
+  { key: 'status', label: 'Status' },
+  { key: 'pasture_id', label: 'Location' },
+  { key: 'born_pasture_id', label: 'Born Pasture' },
+  { key: 'twin', label: 'Twin' },
+  { key: 'children', label: 'Children' },
+  { key: 'notes', label: 'Notes' },
+  { key: 'photo_url', label: 'Photo' },
+  { key: 'is_archived', label: 'Archived' },
+  { key: 'created_date', label: 'Created' },
+];
 
 const SEX_FOR_TYPE = {
   'Cow': 'Female', '1st Calf Heifer': 'Female', 'Heifer': 'Female', 'Calf - Heifer': 'Female',
@@ -393,6 +417,113 @@ function AddRowModal({ pastures, seasons, existingAnimals, onSave, onClose }) {
   );
 }
 
+// ── One spreadsheet row ───────────────────────────────────────────────────────
+// Rows are memoized: typing in the search box or editing one cell re-renders only the rows whose
+// data changed. Handlers come through `actions`, an object whose identity never changes.
+
+const FIRST_ROWS = 60;   // rows drawn when the sheet opens or the filter changes
+const MORE_ROWS = 120;   // rows added each time the list scrolls near its end
+
+const SpreadsheetRow = memo(function SpreadsheetRow({ animal, isSelected, columns, pastureName, bornPastureName, pastureOptions, calves, actions }) {
+  const update = (field) => (v) => actions.current.handleCellUpdate(animal, field, v);
+  return (
+    <div
+      className={`flex ${isSelected ? 'bg-primary/10' : 'bg-card'}`}
+      style={{ borderBottom: '1px solid #ccc', contentVisibility: 'auto', containIntrinsicSize: 'auto 49px' }}
+    >
+      {/* Checkbox */}
+      <div style={{ width: 40, minWidth: 40, maxWidth: 40, borderRight: '1px solid #ccc' }} className="flex items-center justify-center shrink-0 py-2">
+        <button onClick={() => actions.current.toggleSelect(animal.id)}>
+          {isSelected
+            ? <CheckSquare className="w-5 h-5" style={{ color: PURPLE }} />
+            : <Square className="w-5 h-5 text-muted-foreground/40" />}
+        </button>
+      </div>
+
+      {columns.map(({ key, width }) => (
+        <div key={key} style={{ width, minWidth: width, maxWidth: width, borderRight: '1px solid #ccc' }} className="px-2 py-2 shrink-0 text-sm overflow-hidden flex items-center">
+          {key === 'tag_number' && <CellText value={animal.tag_number} onCommit={update('tag_number')} />}
+          {key === 'sex' && <CellSelect value={animal.sex} options={['Male', 'Female']} onCommit={update('sex')} />}
+          {key === 'animal_type' && <CellSelect value={animal.animal_type} options={ANIMAL_TYPES} onCommit={update('animal_type')} />}
+          {key === 'mother_animal_number' && (
+            <CellText value={animal.mother_animal_number} onCommit={(v) => actions.current.handleMotherTag(animal, v)} placeholder="—" />
+          )}
+          {key === 'date_of_birth' && <CellDate value={animal.date_of_birth} onCommit={update('date_of_birth')} />}
+          {key === 'birth_year' && <span className="text-sm">{animal.birth_year || '—'}</span>}
+          {key === 'status' && (
+            <div className={`text-xs font-bold px-2 py-0.5 rounded-full inline-block ${statusBadgeColor(animal.status)}`}>
+              <CellSelect value={animal.status} options={STATUSES} onCommit={update('status')} />
+            </div>
+          )}
+          {key === 'pasture_id' && (
+            <CellSelect value={pastureName} options={pastureOptions} onCommit={(v) => actions.current.handlePastureName(animal, v)} />
+          )}
+          {key === 'born_pasture_id' && <span className="text-sm">{bornPastureName || '—'}</span>}
+          {key === 'twin' && <span className="text-sm">{animal.twin ? '✓' : '—'}</span>}
+          {key === 'children' && (
+            <ChildrenCell
+              animalId={animal.id}
+              animal={animal}
+              calves={calves}
+              getAnimals={() => actions.current.animals}
+              onAddChild={(childId) => actions.current.addChild(animal, childId)}
+              onRemoveChild={(childId) => actions.current.removeChild(childId)}
+            />
+          )}
+          {key === 'notes' && <CellText value={animal.notes} onCommit={update('notes')} placeholder="—" />}
+          {key === 'photo_url' && (
+            <div className="flex items-center justify-center">
+              <CellPhoto value={animal.photo_url} onCommit={update('photo_url')} />
+            </div>
+          )}
+          {key === 'is_archived' && <span className="text-sm">{animal.is_archived ? '✓' : '—'}</span>}
+          {key === 'created_date' && (
+            <span className="text-xs text-muted-foreground">{animal.created_date ? format(new Date(animal.created_date), 'MM/dd/yy') : '—'}</span>
+          )}
+        </div>
+      ))}
+
+      {/* View detail */}
+      <div style={{ width: 32, minWidth: 32, maxWidth: 32, borderRight: '1px solid #ccc' }} className="flex items-center justify-center shrink-0">
+        <button onClick={() => actions.current.openDetail(animal.id)} className="p-1.5 hover:bg-muted" title="View Details">
+          <ExternalLink className="w-4 h-4" style={{ color: PURPLE }} />
+        </button>
+      </div>
+      {/* Delete */}
+      <div style={{ width: 40, minWidth: 40, maxWidth: 40 }} className="flex items-center justify-center shrink-0">
+        <button onClick={() => actions.current.askDelete(animal)} className="p-1.5 hover:bg-muted">
+          <Trash2 className="w-4 h-4 text-red-300 hover:text-red-500" />
+        </button>
+      </div>
+    </div>
+  );
+});
+
+function statusBadgeColor(s) {
+  if (s === 'Alive') return 'bg-primary/10 text-primary';
+  if (s === 'Sold') return 'bg-blue-100 text-blue-700';
+  if (s === 'Died') return 'bg-red-100 text-red-700';
+  return 'bg-yellow-100 text-yellow-700';
+}
+
+/** Draws more rows as the list scrolls toward its end. Keyed by the row count, so each new
+ *  sentinel checks again at once (a fast scroll can leave it in view after rows are added). */
+function LoadMoreSentinel({ onVisible }) {
+  const ref = useRef(null);
+  const callback = useRef(onVisible);
+  callback.current = onVisible;
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) callback.current();
+    }, { rootMargin: '1200px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className="h-px" aria-hidden="true" />;
+}
+
 // ── Main Component ────────────────────────────────────────────────────────────
 
 export default function MasterSpreadsheet({ onBack }) {
@@ -410,7 +541,7 @@ export default function MasterSpreadsheet({ onBack }) {
   const [visibleCols, setVisibleCols] = useState(new Set(['tag_number', 'sex', 'animal_type', 'mother_animal_number', 'date_of_birth', 'status', 'pasture_id', 'notes', 'children']));
   const [showColMenu, setShowColMenu] = useState(false);
   const [resizing, setResizing] = useState(null);
-  const [sortedAnimals, setSortedAnimals] = useState([]);
+  const [shownCount, setShownCount] = useState(FIRST_ROWS);
   const [colOrder, setColOrder] = useState(['tag_number', 'sex', 'animal_type', 'mother_animal_number', 'date_of_birth', 'birth_year', 'status', 'pasture_id', 'born_pasture_id', 'twin', 'children', 'notes', 'photo_url', 'is_archived', 'created_date']);
   const [draggedCol, setDraggedCol] = useState(null);
   const [columnFilters, setColumnFilters] = useState({});
@@ -491,7 +622,19 @@ export default function MasterSpreadsheet({ onBack }) {
     },
   });
 
-  const getPastureName = (pid) => pastures.find(p => p.id === pid)?.pasture_name || '';
+  const pastureNames = useMemo(() => new Map(pastures.map((p) => [p.id, p.pasture_name])), [pastures]);
+  const pastureOptions = useMemo(() => pastures.map((p) => p.pasture_name), [pastures]);
+  const getPastureName = (pid) => pastureNames.get(pid) || '';
+  // Each cow's calves, worked out once for the whole sheet instead of once per row.
+  const calvesByMother = useMemo(() => {
+    const map = new Map();
+    animals.forEach((a) => {
+      if (!a.mother_id) return;
+      if (!map.has(a.mother_id)) map.set(a.mother_id, []);
+      map.get(a.mother_id).push(a);
+    });
+    return map;
+  }, [animals]);
 
   // The Mother # cell takes a tag number but stores the link by record id.
   const handleMotherTag = async (animal, tag) => {
@@ -613,9 +756,11 @@ export default function MasterSpreadsheet({ onBack }) {
     return a.status === filterChip;
   };
 
+  // The search box updates at once; the list follows a moment later, so typing never stutters.
+  const deferredSearch = useDeferredValue(search);
   const filtered = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
     let list = animals.filter(a => {
-      const q = search.toLowerCase();
       return !q || [a.tag_number, a.sex, a.animal_type, a.mother_animal_number, a.status, getPastureName(a.pasture_id), a.notes]
         .some(v => v?.toString().toLowerCase().includes(q));
     }).filter(chipMatch);
@@ -628,12 +773,10 @@ export default function MasterSpreadsheet({ onBack }) {
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return list;
-  }, [animals, search, filterChip, sortCol, sortDir]);
+  }, [animals, deferredSearch, filterChip, sortCol, sortDir, pastureNames]);
 
-  // Save sorted animals for reordering
-  useEffect(() => {
-    setSortedAnimals([...filtered]);
-  }, [filtered]);
+  // A new search, filter or sort starts again from the top rows.
+  useEffect(() => { setShownCount(FIRST_ROWS); }, [deferredSearch, filterChip, sortCol, sortDir]);
 
   // Load saved column order on mount
   useEffect(() => {
@@ -661,17 +804,6 @@ export default function MasterSpreadsheet({ onBack }) {
       delete next[col];
       return next;
     });
-  };
-
-  const handleDragEnd = (result) => {
-    const { source, destination } = result;
-    if (!destination) return;
-    if (source.index === destination.index) return;
-
-    const reordered = [...sortedAnimals];
-    const [moved] = reordered.splice(source.index, 1);
-    reordered.splice(destination.index, 0, moved);
-    setSortedAnimals(reordered);
   };
 
   const handleSaveLayout = () => {
@@ -716,6 +848,50 @@ export default function MasterSpreadsheet({ onBack }) {
     setDraggedCol(null);
   };
 
+  // Same array between renders unless the layout changes, so the memoized rows can skip work.
+  const visibleColumns = useMemo(
+    () => colOrder.filter((key) => visibleCols.has(key) && COLS.some((c) => c.key === key)).map((key) => ({ key, width: colWidths[key] || DEFAULT_WIDTHS[key] || 80 })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [colOrder, visibleCols, colWidths],
+  );
+
+  // Handlers the rows call; one object for the life of the sheet, refreshed on every render.
+  const actions = useRef({});
+  actions.current = {
+    animals,
+    handleCellUpdate,
+    handleMotherTag,
+    toggleSelect,
+    openDetail: setDetailAnimalId,
+    askDelete: setDeleteTarget,
+    handlePastureName: (animal, name) => {
+      const p = pastures.find((x) => x.pasture_name === name);
+      handleCellUpdate(animal, 'pasture_id', p?.id || '');
+    },
+    addChild: async (mother, childId) => {
+      const child = animals.find(a => a.id === childId);
+      if (!child?.id) return;
+      try {
+        await handleCellUpdate(child, 'mother_animal_number', mother.tag_number);
+        await handleCellUpdate(child, 'mother_id', mother.id);
+      } catch (e) {
+        console.error('Error adding child:', e);
+        toast.error('Failed to add child');
+      }
+    },
+    removeChild: async (childId) => {
+      const child = animals.find(a => a.id === childId);
+      if (!child?.id) return;
+      try {
+        await handleCellUpdate(child, 'mother_animal_number', '');
+        await handleCellUpdate(child, 'mother_id', '');
+      } catch (e) {
+        console.error('Error removing child:', e);
+        toast.error('Failed to remove child');
+      }
+    },
+  };
+
   // ── Detail view ───────────────────────────────────────────
   if (detailAnimalId) {
     return (
@@ -750,29 +926,6 @@ export default function MasterSpreadsheet({ onBack }) {
 
 
 
-  const DEFAULT_WIDTHS = {
-    tag_number: 100, sex: 70, animal_type: 140, mother_animal_number: 120,
-    date_of_birth: 130, birth_year: 100, status: 100, pasture_id: 150, born_pasture_id: 150,
-    twin: 70, children: 180, notes: 250, photo_url: 44, is_archived: 100, created_date: 110,
-  };
-
-  const COLS = [
-    { key: 'tag_number', label: 'Tag #' },
-    { key: 'sex', label: 'Sex' },
-    { key: 'animal_type', label: 'Type' },
-    { key: 'mother_animal_number', label: 'Mother #' },
-    { key: 'date_of_birth', label: 'Date Tagged' },
-    { key: 'birth_year', label: 'Birth Year' },
-    { key: 'status', label: 'Status' },
-    { key: 'pasture_id', label: 'Location' },
-    { key: 'born_pasture_id', label: 'Born Pasture' },
-    { key: 'twin', label: 'Twin' },
-    { key: 'children', label: 'Children' },
-    { key: 'notes', label: 'Notes' },
-    { key: 'photo_url', label: 'Photo' },
-    { key: 'is_archived', label: 'Archived' },
-    { key: 'created_date', label: 'Created' },
-  ];
 
   const getColWidth = (key) => colWidths[key] || DEFAULT_WIDTHS[key] || 80;
 
@@ -788,12 +941,6 @@ export default function MasterSpreadsheet({ onBack }) {
     });
   };
 
-  const statusBadgeColor = (s) => {
-    if (s === 'Alive') return 'bg-primary/10 text-primary';
-    if (s === 'Sold') return 'bg-blue-100 text-blue-700';
-    if (s === 'Died') return 'bg-red-100 text-red-700';
-    return 'bg-yellow-100 text-yellow-700';
-  };
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: PURPLE_BG }}>
@@ -1001,146 +1148,28 @@ export default function MasterSpreadsheet({ onBack }) {
               <div style={{ width: 40, minWidth: 40, maxWidth: 40 }} className="shrink-0" />
             </div>
 
-            {/* Rows with DragDropContext for row reordering */}
-            <DragDropContext onDragEnd={handleDragEnd}>
-              <Droppable droppableId="animals-list">
-                {(provided, snapshot) => (
-                  <div ref={provided.innerRef} {...provided.droppableProps}>
-                    {sortedAnimals.map((animal, idx) => (
-                      <Draggable key={animal.id} draggableId={animal.id} index={idx}>
-                        {(provided, snapshot) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                            className={`flex transition-all ${snapshot.isDragging ? 'bg-blue-100 shadow-lg' : selected.has(animal.id) ? 'bg-primary/10' : 'bg-card'}`}
-                            style={{ borderBottom: '1px solid #ccc', ...provided.draggableProps.style }}
-                          >
-                            {/* Checkbox */}
-                            <div style={{ width: 40, minWidth: 40, maxWidth: 40, borderRight: '1px solid #ccc' }} className="flex items-center justify-center shrink-0 py-2">
-                              <button onClick={() => toggleSelect(animal.id)}>
-                                {selected.has(animal.id)
-                                  ? <CheckSquare className="w-5 h-5" style={{ color: PURPLE }} />
-                                  : <Square className="w-5 h-5 text-muted-foreground/40" />}
-                              </button>
-                            </div>
-
-                            {/* Dynamic cells in column order */}
-                            {colOrder.map(colKey => {
-                              const col = COLS.find(c => c.key === colKey);
-                              if (!col || !visibleCols.has(col.key)) return null;
-                              const width = getColWidth(col.key);
-
-                              return (
-                                <div key={colKey} style={{ width, minWidth: width, maxWidth: width, borderRight: '1px solid #ccc' }} className="px-2 py-2 shrink-0 text-sm overflow-hidden flex items-center">
-                                  {col.key === 'tag_number' && (
-                                    <CellText value={animal.tag_number} onCommit={v => handleCellUpdate(animal, 'tag_number', v)} />
-                                  )}
-                                  {col.key === 'sex' && (
-                                    <CellSelect value={animal.sex} options={['Male', 'Female']} onCommit={v => handleCellUpdate(animal, 'sex', v)} />
-                                  )}
-                                  {col.key === 'animal_type' && (
-                                    <CellSelect value={animal.animal_type} options={ANIMAL_TYPES} onCommit={v => handleCellUpdate(animal, 'animal_type', v)} />
-                                  )}
-                                  {col.key === 'mother_animal_number' && (
-                                    <CellText value={animal.mother_animal_number} onCommit={v => handleMotherTag(animal, v)} placeholder="—" />
-                                  )}
-                                  {col.key === 'date_of_birth' && (
-                                    <CellDate value={animal.date_of_birth} onCommit={v => handleCellUpdate(animal, 'date_of_birth', v)} />
-                                  )}
-                                  {col.key === 'birth_year' && (
-                                    <span className="text-sm">{animal.birth_year || '—'}</span>
-                                  )}
-                                  {col.key === 'status' && (
-                                    <div className={`text-xs font-bold px-2 py-0.5 rounded-full inline-block ${statusBadgeColor(animal.status)}`}>
-                                      <CellSelect value={animal.status} options={STATUSES} onCommit={v => handleCellUpdate(animal, 'status', v)} />
-                                    </div>
-                                  )}
-                                  {col.key === 'pasture_id' && (
-                                    <CellSelect
-                                      value={getPastureName(animal.pasture_id)}
-                                      options={pastures.map(p => p.pasture_name)}
-                                      onCommit={v => {
-                                        const p = pastures.find(p => p.pasture_name === v);
-                                        handleCellUpdate(animal, 'pasture_id', p?.id || '');
-                                      }}
-                                    />
-                                  )}
-                                  {col.key === 'born_pasture_id' && (
-                                    <span className="text-sm">{getPastureName(animal.born_pasture_id) || '—'}</span>
-                                  )}
-                                  {col.key === 'twin' && (
-                                    <span className="text-sm">{animal.twin ? '✓' : '—'}</span>
-                                  )}
-                                  {col.key === 'children' && (
-                                    <ChildrenCell 
-                                      animalId={animal.id} 
-                                      animals={animals}
-                                      onAddChild={async (childId) => {
-                                        const child = animals.find(a => a.id === childId);
-                                        if (child && child.id) {
-                                          try {
-                                            await handleCellUpdate(child, 'mother_animal_number', animal.tag_number);
-                                            await handleCellUpdate(child, 'mother_id', animal.id);
-                                          } catch (e) {
-                                            console.error('Error adding child:', e);
-                                            toast.error('Failed to add child');
-                                          }
-                                        }
-                                      }}
-                                      onRemoveChild={async (childId) => {
-                                        const child = animals.find(a => a.id === childId);
-                                        if (child && child.id) {
-                                          try {
-                                            await handleCellUpdate(child, 'mother_animal_number', '');
-                                            await handleCellUpdate(child, 'mother_id', '');
-                                          } catch (e) {
-                                            console.error('Error removing child:', e);
-                                            toast.error('Failed to remove child');
-                                          }
-                                        }
-                                      }}
-                                    />
-                                  )}
-                                  {col.key === 'notes' && (
-                                    <CellText value={animal.notes} onCommit={v => handleCellUpdate(animal, 'notes', v)} placeholder="—" />
-                                  )}
-                                  {col.key === 'photo_url' && (
-                                    <div className="flex items-center justify-center">
-                                      <CellPhoto value={animal.photo_url} onCommit={v => handleCellUpdate(animal, 'photo_url', v)} />
-                                    </div>
-                                  )}
-                                  {col.key === 'is_archived' && (
-                                    <span className="text-sm">{animal.is_archived ? '✓' : '—'}</span>
-                                  )}
-                                  {col.key === 'created_date' && (
-                                    <span className="text-xs text-muted-foreground">{animal.created_date ? format(new Date(animal.created_date), 'MM/dd/yy') : '—'}</span>
-                                  )}
-                                </div>
-                              );
-                            })}
-
-                            {/* View detail */}
-                            <div style={{ width: 32, minWidth: 32, maxWidth: 32, borderRight: '1px solid #ccc' }} className="flex items-center justify-center shrink-0">
-                              <button onClick={() => setDetailAnimalId(animal.id)} className="p-1.5 hover:bg-muted" title="View Details">
-                                <ExternalLink className="w-4 h-4" style={{ color: PURPLE }} />
-                              </button>
-                            </div>
-                            {/* Delete */}
-                            <div style={{ width: 40, minWidth: 40, maxWidth: 40 }} className="flex items-center justify-center shrink-0">
-                              <button onClick={() => setDeleteTarget(animal)} className="p-1.5 hover:bg-muted">
-                                <Trash2 className="w-4 h-4 text-red-300 hover:text-red-500" />
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
+            {/* Rows: the first ones at once, the rest as the list scrolls */}
+            <div>
+              {filtered.slice(0, shownCount).map((animal) => (
+                <SpreadsheetRow
+                  key={animal.id}
+                  animal={animal}
+                  isSelected={selected.has(animal.id)}
+                  columns={visibleColumns}
+                  pastureName={pastureNames.get(animal.pasture_id) || ''}
+                  bornPastureName={pastureNames.get(animal.born_pasture_id) || ''}
+                  pastureOptions={pastureOptions}
+                  calves={animal.sex === 'Female' ? calvesByMother.get(animal.id) || NO_CALVES : NO_CALVES}
+                  actions={actions}
+                />
+              ))}
+              {shownCount < filtered.length && (
+                <>
+                  <LoadMoreSentinel key={shownCount} onVisible={() => setShownCount((n) => Math.min(filtered.length, n + MORE_ROWS))} />
+                  <p className="text-center text-xs text-muted-foreground py-3">Showing {shownCount} of {filtered.length}…</p>
+                </>
+              )}
+            </div>
           </div>
           )}
           </div>
