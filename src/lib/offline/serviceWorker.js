@@ -36,6 +36,18 @@ async function register() {
 
 let updateShown = false;
 
+/** Asks the worker to save the release whose main script is `entry`; resolves when done (or after 10 s). */
+function saveRelease(entry) {
+  return new Promise((resolve) => {
+    const worker = navigator.serviceWorker.controller;
+    if (!worker || typeof MessageChannel === 'undefined') return resolve();
+    const channel = new MessageChannel();
+    const timer = setTimeout(resolve, 10000);
+    channel.port1.onmessage = () => { clearTimeout(timer); resolve(); };
+    worker.postMessage({ type: 'save-app', entry }, [channel.port2]);
+  });
+}
+
 async function checkForUpdate(registration) {
   if (updateShown || navigator.onLine === false) return;
   registration.update().catch(() => {});
@@ -50,7 +62,8 @@ async function checkForUpdate(registration) {
       toast('A new version of the app is ready', {
         id: 'app-update',
         duration: Infinity,
-        action: { label: 'Reload', onClick: () => window.location.reload() },
+        // The phone opens its saved copy of the app, so save the new release before reloading.
+        action: { label: 'Reload', onClick: () => saveRelease(latest).then(() => window.location.reload()) },
       });
     }
   } catch {
@@ -76,6 +89,9 @@ export function registerServiceWorker() {
     navigator.serviceWorker.ready
       .then((ready) => ready.active?.postMessage({ type: 'save-app', entry: entryScript(document) }))
       .catch(() => {});
+
+    // The saved copy opens first, so look for a newer release right after opening.
+    setTimeout(() => checkForUpdate(registration), 3000);
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) checkForUpdate(registration);

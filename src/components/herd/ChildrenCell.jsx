@@ -1,32 +1,38 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Plus, X } from 'lucide-react';
 
 const PURPLE = 'hsl(var(--primary))';
 
-export default function ChildrenCell({ animalId, animals, onAddChild, onRemoveChild }) {
+/**
+ * Calves of one animal, with a menu to link another animal as her calf.
+ * The spreadsheet passes `animal`, her `calves` and `getAnimals`, so a row costs nothing until its
+ * menu is opened; `animals` alone (the older form) still works.
+ */
+export default function ChildrenCell({ animalId, animal, calves: givenCalves, animals, getAnimals, onAddChild, onRemoveChild }) {
   const [showMenu, setShowMenu] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [search, setSearch] = useState('');
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
-  
-  // Get current animal and check if female
-  const currentAnimal = animals.find(a => a.id === animalId);
-  const isFemale = currentAnimal?.sex === 'Female';
-  
-  // Find all calves with this animal as mother (strict mother_id relationship)
-  const calves = isFemale ? animals.filter(a => a.mother_id === animalId) : [];
-  
-  // Get potential children (animals not already linked as calves)
-  const potentialChildren = animals.filter(a => 
-    a.id !== animalId && 
-    !calves.find(c => c.id === a.id)
-  );
 
-  // Filter by search
-  const filteredChildren = potentialChildren.filter(a =>
-    a.tag_number.toString().includes(search) || a.animal_type.toLowerCase().includes(search.toLowerCase())
-  );
+  const allAnimals = () => (getAnimals ? getAnimals() : animals) || [];
+  const currentAnimal = animal || allAnimals().find(a => a.id === animalId);
+  const isFemale = currentAnimal?.sex === 'Female';
+
+  // Calves with this animal as mother (strict mother_id relationship)
+  const calves = !isFemale ? [] : givenCalves || allAnimals().filter(a => a.mother_id === animalId);
+
+  // The animals that could be linked: worked out only while the menu is open
+  const filteredChildren = useMemo(() => {
+    if (!showMenu) return [];
+    const linked = new Set(calves.map((c) => c.id));
+    const q = search.toLowerCase();
+    return allAnimals().filter(a =>
+      a.id !== animalId && !linked.has(a.id) &&
+      (String(a.tag_number ?? '').includes(search) || String(a.animal_type ?? '').toLowerCase().includes(q))
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showMenu, search, calves, animalId]);
 
   const handleAddChild = (childId) => {
     onAddChild?.(childId);
