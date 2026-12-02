@@ -3,8 +3,7 @@ import { Toaster as SonnerToaster } from 'sonner'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { lazy, Suspense, useEffect } from 'react';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -12,21 +11,13 @@ function ScrollToTop() {
   return null;
 }
 
-// Route wrapper with Framer Motion slide transitions
+// Each screen fades in quickly. The old screen leaves at once (no exit animation to wait for).
 function RouteTransition({ children }) {
-  const location = useLocation();
+  const { pathname } = useLocation();
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -20 }}
-        transition={{ duration: 0.3 }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div key={pathname} className="route-enter">
+      <Suspense fallback={<PageLoading />}>{children}</Suspense>
+    </div>
   );
 }
 import PageNotFound from './lib/PageNotFound';
@@ -36,26 +27,66 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import AppLayout from '@/components/layout/AppLayout';
 import { ThemeProvider } from '@/lib/ThemeContext';
 import Home from '@/pages/Home';
-import CalvingSeason from '@/pages/CalvingSeason.jsx';
-import CalfSortingDashboard from '@/pages/CalfSortingDashboard';
-import PreSessionSetup from '@/pages/PreSessionSetup';
-import FastSortingInputScreen from '@/pages/FastSortingInputScreen';
-import PastureManagement from '@/pages/PastureManagement';
-import PastureDetail from '@/pages/PastureDetail';
-import Settings from '@/pages/Settings';
-import AIAssistant from '@/pages/AIAssistant';
-import PregChecking from '@/pages/PregChecking';
-import PregResults from '@/pages/PregResults';
-import HerdManagement from '@/pages/HerdManagement';
-import HerdFamilyTree from '@/pages/HerdFamilyTree';
-import CalvingSeasonSpreadsheet from '@/components/herd/CalvingSeasonSpreadsheet';
-import SortedAnimalsTable from '@/pages/SortedAnimalsTable';
+
+// Every screen but Home loads on first use, so the app opens without parsing code for maps,
+// charts, PDFs and spreadsheets. Once the app is idle all of them are loaded in the background,
+// so moving between tabs never waits, and the offline copy holds every screen.
+const pages = {
+  // Preloaded in this order: the tabs first, the large Calving screen (charts, PDF) after them.
+  HerdManagement: () => import('@/pages/HerdManagement'),
+  CalfSortingDashboard: () => import('@/pages/CalfSortingDashboard'),
+  PastureManagement: () => import('@/pages/PastureManagement'),
+  PregChecking: () => import('@/pages/PregChecking'),
+  FastSortingInputScreen: () => import('@/pages/FastSortingInputScreen'),
+  PreSessionSetup: () => import('@/pages/PreSessionSetup'),
+  PastureDetail: () => import('@/pages/PastureDetail'),
+  CalvingSeason: () => import('@/pages/CalvingSeason.jsx'),
+  PregResults: () => import('@/pages/PregResults'),
+  HerdFamilyTree: () => import('@/pages/HerdFamilyTree'),
+  SortedAnimalsTable: () => import('@/pages/SortedAnimalsTable'),
+  Settings: () => import('@/pages/Settings'),
+  AIAssistant: () => import('@/pages/AIAssistant'),
+};
+const CalvingSeason = lazy(pages.CalvingSeason);
+const CalfSortingDashboard = lazy(pages.CalfSortingDashboard);
+const PreSessionSetup = lazy(pages.PreSessionSetup);
+const FastSortingInputScreen = lazy(pages.FastSortingInputScreen);
+const PastureManagement = lazy(pages.PastureManagement);
+const PastureDetail = lazy(pages.PastureDetail);
+const Settings = lazy(pages.Settings);
+const AIAssistant = lazy(pages.AIAssistant);
+const PregChecking = lazy(pages.PregChecking);
+const PregResults = lazy(pages.PregResults);
+const HerdManagement = lazy(pages.HerdManagement);
+const HerdFamilyTree = lazy(pages.HerdFamilyTree);
+const SortedAnimalsTable = lazy(pages.SortedAnimalsTable);
+
+function usePreloadPages() {
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    const handle = idle(() => {
+      // One at a time, so a tap during preloading is not held up.
+      Object.values(pages).reduce((chain, load) => chain.then(() => load().catch(() => {})), Promise.resolve());
+    }, { timeout: 4000 });
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(handle) : clearTimeout(handle));
+  }, []);
+}
+
+// Shown only if a screen is opened before its code has loaded.
+function PageLoading() {
+  return (
+    <div className="flex justify-center py-16">
+      <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+    </div>
+  );
+}
 
 // Toasts appear just under the header (which already clears the iPhone status bar).
 const TOAST_OFFSET = { top: 'calc(var(--app-header-h) + 8px)' };
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  usePreloadPages();
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (

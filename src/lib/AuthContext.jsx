@@ -9,6 +9,36 @@ const AuthContext = createContext();
 // this long (with no signal they fail at once). Screens then work from the herd on the phone.
 const SETTINGS_WAIT_MS = 4000;
 
+// The last answer to the start-up check is kept on the phone, so the app opens at once on later
+// launches and repeats the check in the background (it rarely changes).
+const SETTINGS_KEY = 'ranch_public_settings';
+const USER_KEY = 'ranch_signed_in_user'; // written by api/base44Client.js
+
+function readSaved(key) {
+  try {
+    const value = window.localStorage.getItem(key);
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSettings(settings) {
+  try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage blocked */ }
+}
+
+function forgetSettings() {
+  try { window.localStorage.removeItem(SETTINGS_KEY); } catch { /* storage blocked */ }
+}
+
+function appErrorFor(appError) {
+  const reason = appError?.data?.extra_data?.reason;
+  if (appError?.status !== 403 || !reason) return null;
+  if (reason === 'auth_required') return { type: 'auth_required', message: 'Authentication required' };
+  if (reason === 'user_not_registered') return { type: 'user_not_registered', message: 'User not registered for this app' };
+  return { type: reason, message: appError.message };
+}
+
 function withTimeout(promise, ms) {
   let timer;
   const timeout = new Promise((_, reject) => {
@@ -26,8 +56,59 @@ export const AuthProvider = ({ children }) => {
   const [appPublicSettings, setAppPublicSettings] = useState(null); // Contains only { id, public_settings }
 
   useEffect(() => {
-    checkAppState();
+    if (!openFromSaved()) checkAppState();
   }, []);
+
+  const settingsClient = () => createAxiosClient({
+    baseURL: `/api/apps/public`,
+    headers: { 'X-App-Id': appParams.appId },
+    token: appParams.token,
+    interceptResponses: true,
+  });
+
+  /** Opens the app straight away from the last start-up check; returns false when there is none. */
+  const openFromSaved = () => {
+    const saved = readSaved(SETTINGS_KEY);
+    const savedUser = appParams.token ? readSaved(USER_KEY) : null;
+    if (!saved || (appParams.token && !savedUser)) return false;
+    setAppPublicSettings(saved);
+    if (savedUser) {
+      setUser(savedUser);
+      setIsAuthenticated(true);
+    }
+    setIsLoadingAuth(false);
+    setIsLoadingPublicSettings(false);
+    checkInBackground();
+    return true;
+  };
+
+  /** The start-up check, run behind an app that is already open. Only a definite answer changes anything. */
+  const checkInBackground = async () => {
+    try {
+      const publicSettings = await settingsClient().get(`/prod/public-settings/by-id/${appParams.appId}`);
+      saveSettings(publicSettings);
+      setAppPublicSettings(publicSettings);
+    } catch (appError) {
+      const error = appErrorFor(appError);
+      if (error) {
+        forgetSettings();
+        setAuthError(error);
+      }
+      return;
+    }
+    if (!appParams.token) return;
+    try {
+      const currentUser = await base44.auth.me();
+      setUser(currentUser);
+      setIsAuthenticated(true);
+    } catch (error) {
+      if (error?.status === 401 || error?.status === 403) {
+        forgetSettings();
+        setIsAuthenticated(false);
+        setAuthError({ type: 'auth_required', message: 'Authentication required' });
+      }
+    }
+  };
 
   const checkAppState = async () => {
     try {
@@ -51,6 +132,7 @@ export const AuthProvider = ({ children }) => {
           SETTINGS_WAIT_MS
         );
         setAppPublicSettings(publicSettings);
+        saveSettings(publicSettings);
 
         // If we got the app public settings successfully, check if user is authenticated
         if (appParams.token) {
