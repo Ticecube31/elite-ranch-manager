@@ -3,8 +3,10 @@
  *
  * Every screen reads and writes through base44.entities, and base44Client.js routes those
  * calls through here.
- *  - Reads: the server answers when it can, and its answer refreshes the copy kept on the
- *    phone (IndexedDB). With no signal, or no answer within READ_WAIT_MS, the copy answers.
+ *  - Reads: once a table is on the phone (IndexedDB), the phone copy answers at once and the
+ *    table is brought up to date in the background (at most once every FRESH_MS); when that
+ *    download changes anything, the screens re-read. Before the first download, the server
+ *    answers, or the copy after READ_WAIT_MS with a weak signal.
  *  - Writes: sent straight to the server when there is signal and nothing else is waiting.
  *    Otherwise the change is saved on the phone, shown at once, and queued; the queue is
  *    sent in order when the signal returns.
@@ -26,6 +28,9 @@ let READ_WAIT_MS = 4000;        // weak signal: answer from the phone after this
 let WRITE_WAIT_MS = 8000;       // weak signal: keep the change on the phone after this long
 let PROBE_MS = 15000;           // while offline, how often to check for signal
 const REFRESH_EVERY_MS = 2 * 60 * 1000;
+// A read answered from the phone downloads its table again only when the last download is older
+// than this, so moving between tabs costs no data and never waits on the signal.
+const FRESH_MS = 60 * 1000;
 const SLOW = Symbol('slow');
 
 // Field defaults the server fills in, so records made offline look the same in lists and counts.
@@ -60,6 +65,8 @@ let flushTimer = null;
 let queueTimer = null;
 let stopped = false;
 const dirty = new Set();
+const revalidating = {};  // entity -> background download in progress
+const writeEpoch = {};    // entity -> count of server answers applied, to spot writes during a download
 const listeners = new Set();
 
 OFFLINE_ENTITIES.forEach((name) => { base[name] = new Map(); });
@@ -189,7 +196,9 @@ function sortRows(rows, sort) {
       const result = compare(getPath(a, key), getPath(b, key));
       if (result !== 0) return result * dir;
     }
-    return 0;
+    // Ties (records saved in one batch share a timestamp) fall back to record id, so the order
+    // stays the same from one read to the next.
+    return compare(a.id, b.id) * (keys[0] ? keys[0].dir : 1);
   });
 }
 
@@ -445,11 +454,44 @@ function absorb(entity, kind, args, result) {
   return didChange;
 }
 
+/**
+ * Downloads one table again in the background when the copy on the phone is older than FRESH_MS.
+ * The screens are told only when something changed. A download that overlaps a save to the same
+ * table is dropped (it may predate the save); the next read starts a fresh one.
+ */
+function revalidate(entity, { force = false } = {}) {
+  if (stopped || !online || downloading || revalidating[entity]) return;
+  if (!force && Date.now() - (meta.fullAt[entity] || 0) < FRESH_MS) return;
+  const epoch = writeEpoch[entity] || 0;
+  revalidating[entity] = (async () => {
+    try {
+      const rows = await listAll(entity);
+      if ((writeEpoch[entity] || 0) !== epoch || downloading) return;
+      const before = signature(entity);
+      base[entity] = new Map(rows.filter((record) => record && record.id).map((record) => [record.id, record]));
+      meta.fullAt[entity] = Date.now();
+      bump();
+      markDirty(entity);
+      if (signature(entity) !== before) changed([entity]);
+    } catch (error) {
+      if (isNetworkError(error)) goOffline();
+    } finally {
+      delete revalidating[entity];
+    }
+  })();
+}
+
 async function read(entity, kind, rawArgs) {
   await readyPromise;
   const args = resolveIds(rawArgs);
   const local = () => localRead(entity, kind, args);
   if (!online || hasTemp(args)) return local();
+
+  // The whole table is on the phone: answer from it now and refresh it in the background.
+  if (meta.fullAt[entity] && !QUEUE_ONLY.has(entity) && (kind !== 'get' || view(entity).has(args.id))) {
+    revalidate(entity);
+    return local();
+  }
 
   const network = callRead(entity, kind, args).then((result) => {
     const didChange = absorb(entity, kind, args, result);
@@ -493,6 +535,7 @@ function send(op) {
 
 /** Records the server's answer for a change that reached it. */
 function settle(op, result) {
+  writeEpoch[op.entity] = (writeEpoch[op.entity] || 0) + 1;
   const map = base[op.entity];
   if (QUEUE_ONLY.has(op.entity)) {
     if (op.type === 'create' && op.queued && result && result.id && op.id !== result.id) mapId(op.id, result.id);
@@ -607,6 +650,7 @@ async function write(entity, type, rawId, rawData) {
   }
   if (outcome !== SLOW) {
     settle(op, outcome.result);
+    changed([op.entity]);
     return outcome.result;
   }
   // No answer yet. Keep the change on the phone; the request may still land, so the queue waits for it.
@@ -621,9 +665,11 @@ async function bulkCreate(entity, rows) {
   if (online && outbox.length === 0 && !hasTemp(rows)) {
     try {
       const result = await sdk[entity].bulkCreate(rows);
+      writeEpoch[entity] = (writeEpoch[entity] || 0) + 1;
       (Array.isArray(result) ? result : []).forEach((record) => { if (record && record.id) base[entity].set(record.id, record); });
       bump();
       markDirty(entity);
+      changed([entity]);
       return result;
     } catch (error) {
       if (!isNetworkError(error)) throw error;
@@ -755,7 +801,9 @@ export async function refresh({ force = false } = {}) {
   const changedNames = [];
   try {
     for (const name of due) {
+      const epoch = writeEpoch[name] || 0;
       const rows = await listAll(name);
+      if ((writeEpoch[name] || 0) !== epoch) continue; // a save landed meanwhile: the next read refreshes it
       const before = signature(name);
       base[name] = new Map(rows.filter((record) => record && record.id).map((record) => [record.id, record]));
       meta.fullAt[name] = Date.now();
