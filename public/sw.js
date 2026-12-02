@@ -1,23 +1,24 @@
 /* Elite Ranch Manager: lets the app open on the phone with no signal.
  *
- * Pages: the network answers when it can (within NAV_WAIT_MS); otherwise the copy of the app
- * saved on the phone opens. A page that loads from the network is saved with the app files it
- * names, and it replaces the previous copy only once those files are saved, so the saved copy
- * always opens.
+ * Pages: the copy of the app saved on the phone opens at once, signal or not, and the page is
+ * fetched in the background to save any newer release (the app then offers "Reload"). With
+ * nothing saved yet, the network answers. A page that loads from the network is saved with the
+ * app files it names, and it replaces the previous copy only once those files are saved, so the
+ * saved copy always opens.
  * App files (/assets/): their names change with every release, so a saved file never goes stale.
  * Fonts: served from the phone and refreshed in the background.
  * Data (/api/) is left to the app, which keeps its own copy of the herd (src/lib/offline).
  *
  * public/sw.js is an identical copy: the host may serve the worker at either address.
  */
-const SHELL_CACHE = 'ranch-shell-v1';
+const SHELL_CACHE = 'ranch-shell-v1';  // keep: holds the saved app between releases
 const ASSET_CACHE = 'ranch-assets-v1';
 const FONT_CACHE = 'ranch-fonts-v1';
 const KNOWN_CACHES = [SHELL_CACHE, ASSET_CACHE, FONT_CACHE];
 const SHELL_KEY = '/__ranch_shell__';
 const RELEASES_KEY = '/__ranch_releases__';
 const NAV_WAIT_MS = 4000;
-const MAX_ASSETS = 80;
+const MAX_ASSETS = 160; // two releases of ~40 files each, plus room
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const KEPT_HEADERS = ['content-type', 'content-security-policy', 'permissions-policy', 'referrer-policy', 'x-content-type-options'];
 // Sign-in and platform pages always come from the network.
@@ -41,15 +42,17 @@ self.addEventListener('activate', (event) => {
 });
 
 // The page asks for the app to be saved after it registers the worker (its own load came
-// before the worker was running). It names its main script, so an up-to-date copy is kept.
+// before the worker was running), and again before it reloads into a new release. It names the
+// main script it wants, so an up-to-date copy is kept; a reply port is told when saving is done.
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type !== 'save-app') return;
+  const reply = event.ports && event.ports[0];
   event.waitUntil((async () => {
     const saved = await caches.open(SHELL_CACHE).then((cache) => cache.match(SHELL_KEY));
     if (saved && data.entry && (await saved.text()).includes(data.entry)) return;
     await saveApp();
-  })().catch(() => {}));
+  })().catch(() => {}).finally(() => reply && reply.postMessage('saved')));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -67,7 +70,7 @@ self.addEventListener('fetch', (event) => {
   if (FONT_HOSTS.includes(url.hostname)) event.respondWith(font(event));
 });
 
-// ── Pages ──────────────────────────────────────────────────────────────────
+// ── Pages ──────────────────────────────────────────────────────────────────────────
 
 function isAppPage(response) {
   return Boolean(response) && response.ok && response.type === 'basic' && !response.redirected &&
@@ -91,17 +94,20 @@ function openPage(event) {
     throw error;
   });
 
-  return Promise.race([network, wait(NAV_WAIT_MS).then(() => null)])
+  network.catch(() => {}); // with a saved copy open, a failed background fetch is expected
+  return caches.open(SHELL_CACHE)
+    .then((cache) => cache.match(SHELL_KEY))
     .catch(() => null)
-    .then(async (response) => {
-      if (response && response.status < 500) return response;
-      const saved = await caches.open(SHELL_CACHE).then((cache) => cache.match(SHELL_KEY));
+    .then((saved) => {
       if (saved) return saved;
-      return response || network; // nothing saved yet: wait for the network after all
+      // Nothing saved yet: the network, or a server error page after NAV_WAIT_MS of nothing.
+      return Promise.race([network, wait(NAV_WAIT_MS).then(() => null)])
+        .catch(() => null)
+        .then((response) => response || network);
     });
 }
 
-// ── Saving the app ───────────────────────────────────────────────────────────
+// ── Saving the app ───────────────────────────────────────────────────────────────
 
 let saving = Promise.resolve();
 
@@ -155,17 +161,21 @@ async function storeRelease(response) {
 
   const assets = await caches.open(ASSET_CACHE);
   const all = new Set(pageFiles);
-  // The main script names the rest of the app (other chunks, images); the stylesheet names fonts.
-  for (const file of pageFiles) {
-    const saved = await cachedOrFetch(assets, file);
-    if (!saved || !/\.(js|css)$/.test(file)) continue;
-    const text = await saved.clone().text();
-    filesIn(text, file).forEach((name) => all.add(name));
-    if (file.endsWith('.css')) await saveFonts(text);
-  }
   const missing = new Set();
-  for (const file of all) {
-    if (!(await cachedOrFetch(assets, file))) missing.add(file);
+  // Each script names the scripts it loads later (screens load on first use, and some of those
+  // load their own parts, such as the PDF maker), so every script found is read in turn.
+  // The stylesheet names the fonts.
+  const queue = [...pageFiles];
+  while (queue.length) {
+    const file = queue.shift();
+    const saved = await cachedOrFetch(assets, file);
+    if (!saved) { missing.add(file); continue; }
+    if (!/\.(js|css)$/.test(file)) continue;
+    const text = await saved.clone().text();
+    filesIn(text, file).forEach((name) => {
+      if (!all.has(name)) { all.add(name); queue.push(name); }
+    });
+    if (file.endsWith('.css')) await saveFonts(text);
   }
   // Switch to this release only once the files the page itself loads are on the phone.
   if (pageFiles.some((file) => missing.has(file))) return;
@@ -198,7 +208,7 @@ async function recordRelease(shell, assets, files) {
   }
 }
 
-// ── App files and fonts ────────────────────────────────────────────────────
+// ── App files and fonts ────────────────────────────────────────────────────────
 
 async function appFile(request) {
   const cache = await caches.open(ASSET_CACHE);
